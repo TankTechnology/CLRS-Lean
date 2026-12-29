@@ -124,6 +124,28 @@ theorem IsWalkFrom.ne_nil {s v : V} {p : List V} (h : G.IsWalkFrom s v p) : p �
   rintro rfl
   simpa using h.head
 
+/-- Extend a walk by a single edge. -/
+lemma IsWalkFrom.append_step {s u : V} {p : List V} {v : V}
+    (hp : G.IsWalkFrom s u p) (h_edge : G.Adj u v) :
+    G.IsWalkFrom s v (p ++ [v]) := by
+  refine ⟨hp.chain.append (List.isChain_singleton v) ?_, ?_, by simp⟩
+  · intro x hx y hy
+    simp [hp.last] at hx
+    simp at hy
+    subst x
+    subst y
+    exact h_edge
+  · rw [List.head?_append_of_ne_nil _ hp.ne_nil]
+    exact hp.head
+
+/-- The weight of a walk extended by a single edge. -/
+lemma walkWeight_append_step {s u : V} {p : List V} {v : V}
+    (hp : G.IsWalkFrom s u p) (h_edge : G.Adj u v) :
+    (walkWeight G.w (p ++ [v]) : WithTop ℝ) =
+      (walkWeight G.w p : WithTop ℝ) + (G.w u v : WithTop ℝ) := by
+  rcases List.getLast?_eq_some_iff.mp hp.last with ⟨q, rfl⟩
+  simp [walkWeight_concat G.w q u v]
+
 /-! ## The Bellman-Ford relaxation dynamic program -/
 
 /-- One synchronous relaxation round: relax every incoming edge of every vertex.
@@ -299,28 +321,10 @@ theorem exists_walk_of_relaxDist (s : V) :
           rw [hu_eq, h, WithTop.top_add]
         rcases ih u with htop | ⟨q, hq, hqlen, hqw⟩
         · exact absurd htop hutop
-        · have hqne : q ≠ [] := hq.ne_nil
-          have hgl : q.getLast hqne = u := by
-            have := List.getLast?_eq_some_getLast hqne
-            rw [hq.last] at this
-            exact (Option.some.inj this).symm
-          refine ⟨q ++ [v], ?_, ?_, ?_⟩
-          · refine ⟨?_, ?_, ?_⟩
-            · refine List.IsChain.append hq.chain (List.isChain_singleton v) ?_
-              intro x hx y hy
-              have hxu : x = u := by
-                rw [Option.mem_def, hq.last] at hx
-                exact (Option.some.inj hx).symm
-              have hyv : y = v := Eq.symm (by simpa using hy)
-              subst hxu; subst hyv
-              exact hedge
-            · rw [List.head?_append_of_ne_nil _ hqne]; exact hq.head
-            · simp
+        · refine ⟨q ++ [v], IsWalkFrom.append_step G hq hedge, ?_, ?_⟩
           · simp only [List.length_append, List.length_cons, List.length_nil]
             omega
-          · rw [hu_eq, walkWeight_append_singleton G.w q hqne v, hgl]
-            push_cast
-            rw [hqw]
+          · rw [hu_eq, walkWeight_append_step G hq hedge, hqw]
 
 /-! ## No negative cycles and cycle removal -/
 
@@ -471,6 +475,16 @@ These are exactly CLRS's defining properties of {lit}`δ`. -/
 def IsShortestDist (s v : V) (d : WithTop ℝ) : Prop :=
   (∀ p, G.IsWalkFrom s v p → d ≤ (walkWeight G.w p : WithTop ℝ)) ∧
     (d = ⊤ ∨ ∃ p, G.IsWalkFrom s v p ∧ (walkWeight G.w p : WithTop ℝ) = d)
+
+/-- The triangle inequality only requires shortest-distance witnesses at the two
+endpoints. In particular, individual edge weights may be negative. -/
+theorem IsShortestDist.le_add_edge {s u v : V} {du dv : WithTop ℝ}
+    (hu : G.IsShortestDist s u du) (hv : G.IsShortestDist s v dv) (he : G.Adj u v) :
+    dv ≤ du + (G.w u v : WithTop ℝ) := by
+  rcases hu.2 with rfl | ⟨p, hp, hw⟩
+  · simp
+  · have h := hv.1 _ (IsWalkFrom.append_step G hp he)
+    rwa [walkWeight_append_step G hp he, hw] at h
 
 /-- **CLRS Theorem 22.4, distance part.** Absence of negative cycles reachable
 from the source suffices for exact distances after {lit}`|V| - 1` rounds. -/

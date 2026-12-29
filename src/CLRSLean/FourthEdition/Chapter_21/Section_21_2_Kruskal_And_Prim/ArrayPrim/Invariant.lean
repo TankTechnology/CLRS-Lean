@@ -138,15 +138,28 @@ theorem advance_invariant {G : FiniteGraph (Fin n) E} (adj : Adjacency G)
       rw [hcell] at hp
       contradiction
 
-/-- Selecting a finite parent yields a real crossing edge and its outside vertex. -/
-theorem Invariant.selected {G : FiniteGraph (Fin n) E} {adj : Adjacency G}
+theorem Invariant.crossing_key {G : FiniteGraph (Fin n) E} {adj : Adjacency G}
     {w : E → Nat} {S : Finset (Fin n)} {q : Cells n E} (h : Invariant adj w S q)
-    (indices : List (Fin n)) (hfull : ∀ v, v ∈ indices)
-    {u : Fin n} {c : Cell E} {e : E}
-    (hs : (scan q indices).choice = some (u,c)) (hp : c.parent = some e) :
+    {e : E} (he : e ∈ G.edges) (hc : G.toGraph.Crosses S e) :
+    ∃ v, (read q v).active = true ∧ (read q v).key ≤ (w e : Key) := by
+  let v := outsideVertex G.toGraph S e
+  have hv := (h.active v).2 (outsideVertex_not_mem hc)
+  refine ⟨v,hv,?_⟩
+  rcases hc with hc | hc
+  · apply h.covers (G.src e) hc.1 v e _ hv
+    apply (adj.mem_iff _ _ _).2
+    exact ⟨he, Or.inl ⟨rfl, by simp [v, outsideVertex, hc.1]⟩⟩
+  · apply h.covers (G.dst e) hc.1 v e _ hv
+    apply (adj.mem_iff _ _ _).2
+    exact ⟨he, Or.inr ⟨rfl, by simp [v, outsideVertex, hc.2]⟩⟩
+
+/-- Selecting a finite parent yields a real crossing edge and its outside vertex. -/
+theorem Invariant.selected_minimum {G : FiniteGraph (Fin n) E} {adj : Adjacency G}
+    {w : E → Nat} {S : Finset (Fin n)} {q : Cells n E} (h : Invariant adj w S q)
+    {u : Fin n} {e : E} (hmin : IsMinimum q u) (hp : (read q u).parent = some e) :
     e ∈ G.edges ∧ G.toGraph.Crosses S e ∧ outsideVertex G.toGraph S e = u ∧
       ∀ f ∈ G.edges, G.toGraph.Crosses S f → w e ≤ w f := by
-  obtain ⟨_,rfl,hu,hmin⟩ := scan_some q _ u c hs
+  obtain ⟨hu,hle⟩ := hmin
   obtain ⟨x,hx,he,hkey⟩ := h.parent u e hu hp
   have hout := (h.active u).1 hu
   obtain ⟨heG,heEnds⟩ := adj.mem_iff x u e |>.1 he
@@ -158,22 +171,20 @@ theorem Invariant.selected {G : FiniteGraph (Fin n) E} {adj : Adjacency G}
   · rcases heEnds with ⟨hsrc,hdst⟩ | ⟨hdst,hsrc⟩ <;>
       simp [outsideVertex, hsrc, hdst, hx, hout]
   · intro f hf hfc
-    let v := outsideVertex G.toGraph S f
-    have hv : v ∉ S := outsideVertex_not_mem hfc
-    have hvc := (h.active v).2 hv
-    have hcover : (read q v).key ≤ (w f : Key) := by
-      rcases hfc with hfc | hfc
-      · have hm : (v,f) ∈ adj.rows[(G.src f).val] := by
-          apply (adj.mem_iff _ _ _).2
-          exact ⟨hf, Or.inl ⟨rfl, by simp [v, outsideVertex, hfc.1]⟩⟩
-        exact h.covers _ hfc.1 v f hm hvc
-      · have hsrc : G.src f ∉ S := hfc.2
-        have hm : (v,f) ∈ adj.rows[(G.dst f).val] := by
-          apply (adj.mem_iff _ _ _).2
-          exact ⟨hf, Or.inr ⟨rfl, by simp [v, outsideVertex, hsrc]⟩⟩
-        exact h.covers _ hfc.1 v f hm hvc
-    have hm := hmin v (hfull v) hvc
+    obtain ⟨v,hv,hcover⟩ := h.crossing_key hf hfc
+    have hm := hle v hv
     rw [hkey] at hm
     exact_mod_cast hm.trans hcover
+
+/-- Specialization to a complete array scan. -/
+theorem Invariant.selected {G : FiniteGraph (Fin n) E} {adj : Adjacency G}
+    {w : E → Nat} {S : Finset (Fin n)} {q : Cells n E} (h : Invariant adj w S q)
+    (indices : List (Fin n)) (hfull : ∀ v, v ∈ indices)
+    {u : Fin n} {c : Cell E} {e : E}
+    (hs : (scan q indices).choice = some (u,c)) (hp : c.parent = some e) :
+    e ∈ G.edges ∧ G.toGraph.Crosses S e ∧ outsideVertex G.toGraph S e = u ∧
+      ∀ f ∈ G.edges, G.toGraph.Crosses S f → w e ≤ w f := by
+  obtain ⟨rfl,hu⟩ := scan_minimum hfull hs
+  exact h.selected_minimum hu hp
 
 end CLRS.MST.ExecutablePrim.ArrayPrim

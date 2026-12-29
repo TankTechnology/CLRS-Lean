@@ -35,8 +35,9 @@ Main results:
   correctness statement** — the folded distances are exactly the single-source
   shortest-path distances {lit}`δ(s, ·)`, characterized by {lit}`IsShortestDist`.
 - {lit}`CLRS.Chapter24.WeightedGraph.sum_outdegree` and
-  {lit}`CLRS.Chapter24.WeightedGraph.dagSSSPWork_eq`: the {lit}`|V| + |E|` = {lit}`Θ(V + E)`
-  work bound — one pass touches each vertex once and each edge once.
+  {lit}`CLRS.Chapter24.WeightedGraph.dagSSSPWork_eq`: the independent {lit}`|V| + |E|`
+  budget counts one visit per vertex and outgoing edge. It excludes order
+  construction and is not an execution counter for {lit}`dagRelax`.
 
 Notation conventions used in this section:
 
@@ -266,30 +267,12 @@ theorem relaxFrom_isRealizable (s : V) (d : V → WithTop ℝ) (u : V)
   · rw [hm]
     by_cases hadj : G.Adj u v
     · rw [if_pos hadj]
-      by_cases hdu : d u = ⊤
-      · left; rw [hdu, WithTop.top_add]
-      · rcases hd u with htop | ⟨q, hq, hqw⟩
-        · exact absurd htop hdu
-        · right
-          have hqne : q ≠ [] := hq.ne_nil
-          have hgl : q.getLast hqne = u := by
-            have hh := List.getLast?_eq_some_getLast hqne
-            rw [hq.last] at hh
-            exact (Option.some.inj hh).symm
-          refine ⟨q ++ [v], ⟨?_, ?_, ?_⟩, ?_⟩
-          · refine List.IsChain.append hq.chain (List.isChain_singleton v) ?_
-            intro a ha b hb
-            have hau : a = u := by
-              rw [Option.mem_def, hq.last] at ha
-              exact (Option.some.inj ha).symm
-            have hbv : b = v := Eq.symm (by simpa using hb)
-            subst hau; subst hbv
-            exact hadj
-          · rw [List.head?_append_of_ne_nil _ hqne]; exact hq.head
-          · simp
-          · rw [walkWeight_append_singleton G.w q hqne v, hgl]
-            push_cast
-            rw [hqw]
+      rcases hd u with htop | ⟨q, hq, hqw⟩
+      · left
+        rw [htop, WithTop.top_add]
+      · right
+        refine ⟨q ++ [v], IsWalkFrom.append_step G hq hadj, ?_⟩
+        rw [walkWeight_append_step G hq hadj, hqw]
     · rw [if_neg hadj]; left; rfl
 
 /-- Realizability is preserved by the whole {lit}`relaxFrom` fold. -/

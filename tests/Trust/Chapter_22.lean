@@ -9,6 +9,8 @@ import CLRSLean.FourthEdition.Chapter_22
 
 #assert_axioms CLRS.Chapter24.WeightedGraph.relaxDist_isShortestDist
 #assert_axioms CLRS.Chapter24.WeightedGraph.bellmanFordWork_le
+#assert_axioms CLRS.Chapter24.WeightedGraph.IsShortestDist.le_add_edge
+#assert_axioms CLRS.Chapter24.WeightedGraph.dijkstraSettle_invariant
 #assert_axioms CLRS.Chapter24.WeightedGraph.dijkstraLoop_correct
 
 example : CLRS.Chapter24.WeightedGraph.dijkstraWork 4 5 = 27 := by

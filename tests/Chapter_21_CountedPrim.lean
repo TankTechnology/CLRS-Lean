@@ -42,6 +42,20 @@ example : ArrayPrim.cellWork triangleRun ≤ 2 * 3 * 3 + 5 * 3 + 6 * 3 :=
   ArrayPrim.execute_cost_bound triangleAdj ![10,1,2] 0
 example : (ArrayPrim.execute triangleAdj (fun _ => 0) 0).edges.length = 2 := by decide
 
+-- Reversing a complete scan can change which tied vertex wins. Both
+-- witnesses must satisfy exactly the same queue-independent premise.
+open ArrayPrim in
+private def tied : Cells 3 (Fin 3) :=
+  (advance triangleAdj (fun _ => 0) (initialCells 3).1 0).cells
+
+open ArrayPrim in
+example : IsMinimum tied 1 ∧ IsMinimum tied 2 := by
+  constructor
+  · exact (scan_minimum (indices := [0,1,2]) (by decide)
+      (c := read tied 1) (q := tied) (u := 1) (by decide)).2
+  · exact (scan_minimum (indices := [2,1,0]) (by decide)
+      (c := read tied 2) (q := tied) (u := 2) (by decide)).2
+
 -- Parallel edges and a self-loop: the best parallel edge survives; loop incidences are scanned.
 private def parallel : FiniteGraph (Fin 2) (Fin 3) where
   src := fun _ => 0
