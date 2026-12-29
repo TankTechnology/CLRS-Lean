@@ -19,6 +19,7 @@ example : CLRS.MST.kruskal (fun _ _ => true) [1, 2] ∅ = ({1, 2} : Finset Nat) 
 #assert_axioms CLRS.MST.ExecutablePrim.ArrayPrim.execute_cost_bound
 #assert_axioms CLRS.MST.ExecutablePrim.ArrayPrim.execute_edgeVisits_le
 #assert_axioms CLRS.MST.ExecutablePrim.ArrayPrim.execute_extracts_le
+#assert_axioms CLRS.MST.ExecutablePrim.ArrayPrim.Invariant.advance_minimum
 
 #assert_axioms CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute_correct
 #assert_axioms CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute_minimum_spanning_tree

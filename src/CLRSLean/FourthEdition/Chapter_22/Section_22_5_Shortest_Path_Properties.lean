@@ -105,46 +105,16 @@ theorem noPath_iff_top (hNC : G.NoNegCycle) (s v : V) :
 {lit}`(u, v)` yields a walk to {lit}`v`. -/
 theorem IsWalkFrom.append_edge {s u v : V} {p : List V} (hp : G.IsWalkFrom s u p)
     (huv : (u, v) ∈ G.edges) :
-    G.IsWalkFrom s v (p ++ [v]) := by
-  refine ⟨?_, ?_, ?_⟩
-  · refine List.IsChain.append hp.chain (by simp) ?_
-    intro x hx y hy
-    simp [hp.last] at hx
-    simp at hy
-    subst x
-    subst y
-    simpa [WeightedGraph.Adj] using huv
-  · have hpne : p ≠ [] := hp.ne_nil
-    simpa [List.head?_append_of_ne_nil p hpne] using hp.head
-  · have hpne : p ≠ [] := hp.ne_nil
-    simp [List.getLast?_append_of_ne_nil p]
+    G.IsWalkFrom s v (p ++ [v]) :=
+  IsWalkFrom.append_step G hp huv
 
 /-- **Triangle inequality** (Lemma 22.11): for every edge {lit}`(u, v)`,
 {lit}`δ(s, v) ≤ δ(s, u) + w(u, v)`. -/
 theorem shortestDist_triangleInequality (hNC : G.NoNegCycle) (s u v : V)
     (huv : (u, v) ∈ G.edges) :
     G.shortestDist s v ≤ G.shortestDist s u + (G.w u v : WithTop ℝ) := by
-  have hsu := G.shortestDist_isShortestDist hNC s u
-  have hsv := G.shortestDist_isShortestDist hNC s v
-  by_cases htop : G.shortestDist s u = (⊤ : WithTop ℝ)
-  · -- δ(s,u) = ⊤ : RHS is ⊤
-    rw [htop]
-    exact le_top
-  · rcases hsu.2 with htop' | ⟨p, hp, hpw⟩
-    · exact False.elim (htop htop')
-    · -- p is an s→u walk of weight δ(s,u); append the edge (u,v)
-      have hpv : G.IsWalkFrom s v (p ++ [v]) := IsWalkFrom.append_edge G hp huv
-      have hw : (walkWeight G.w (p ++ [v]) : WithTop ℝ) =
-          (walkWeight G.w p : WithTop ℝ) + (G.w u v : WithTop ℝ) := by
-        have hpne : p ≠ [] := hp.ne_nil
-        have hlast : p.getLast hpne = u := by
-          -- p is an s→u walk, so p.getLast? = some u
-          simpa [List.getLast?_eq_some_getLast hpne] using hp.last
-        rw [walkWeight_append_singleton G.w p hpne v, hlast]
-        simp
-      have hle := hsv.1 (p ++ [v]) hpv
-      rw [hw, hpw] at hle
-      exact hle
+  exact IsShortestDist.le_add_edge G (G.shortestDist_isShortestDist hNC s u)
+    (G.shortestDist_isShortestDist hNC s v) huv
 
 /-! ## Triangle inequality along a walk -/
 

@@ -1,6 +1,5 @@
 import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.IndexedMin
 import CLRSLean.FourthEdition.Chapter_22.Section_22_3_Dijkstra.SparseRows
-import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.DijkstraCore
 
 /-!
 # Sparse Dijkstra with an indexed tournament queue
@@ -21,21 +20,6 @@ appear only in the proof.
 namespace CLRS.Chapter24.WeightedGraph
 open CLRS.IndexedQueue
 variable {n : ℕ} {G : WeightedGraph (Fin n)}
-
-theorem SparseRows.total (rows : SparseRows G) :
-    ∑ u : Fin n, (rows.data[u.val]).length = G.edges.card := by
-  rw [Finset.card_eq_sum_card_fiberwise (f := Prod.fst) (t := Finset.univ)
-    (s := G.edges) (by intro x _; simp)]
-  refine Finset.sum_congr rfl fun u _ => ?_
-  rw [← List.toFinset_card_of_nodup (rows.nodup u)]
-  apply Finset.card_bij (fun v _ => (u,v))
-  · intro v hv
-    simp [← rows.mem, List.mem_toFinset.mp hv]
-  · simp
-  · rintro ⟨x,y⟩ h
-    simp only [Finset.mem_filter] at h
-    have he : x = u := h.2
-    subst x; exact ⟨y, by simpa [rows.mem] using h.1, rfl⟩
 
 namespace Sparse
 noncomputable section

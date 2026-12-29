@@ -113,6 +113,11 @@ def negativeRows : negative.SparseRows where
   mem := by decide
   nodup := by decide
 
+-- The implementation and reference solver also agree on an unreachable pair.
+example : negative.johnsonAllPairsDist negative_noNegCycle 1 0 =
+    negative.johnsonDist negative_noNegCycle 1 0 :=
+  negative.johnsonAllPairsDist_eq_johnsonDist negative_noNegCycle 1 0
+
 example : ∃ a, (negative.sparseJohnson negativeRows).1 = some a ∧
     a[0][1] = (-7 : WithTop ℝ) ∧ a[1][0] = ⊤ := by
   obtain ⟨a,ha,hget⟩ := negative.sparseJohnson_read negativeRows negative_noNegCycle
@@ -137,6 +142,18 @@ def isolatedRows : isolated.SparseRows where
   data := #v[[], [1]]
   mem := by decide
   nodup := by decide
+
+-- The augmented graph has three vertices and three edges. The final
+-- negative-cycle check adds a third scan after two relaxation rounds.
+example : isolated.johnsonAugmentedGraph.bellmanFordWork = 6 ∧
+    (isolated.johnsonAugmentedGraph.bellmanFordWithCost none).2 = 9 := by
+  rw [bellmanFordWork, johnsonAugmentedGraph_edges_card,
+    johnsonAugmented_bellmanFord_edgeVisits]
+  simp [isolated]
+
+-- The direct edge gives a finite relaxation value even on a failing run.
+example : isolated.johnsonAugmentedGraph.relaxDist none 2 (some 1) ≠ ⊤ := by
+  simpa using isolated.johnsonRelaxDist_finite 1
 
 example : isolated.sparseJohnson isolatedRows = (none, 9) := by
   have hbad : ¬ isolated.NoNegCycle := by

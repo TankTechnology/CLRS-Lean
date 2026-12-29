@@ -24,30 +24,12 @@ namespace CLRS.Chapter24.WeightedGraph
 section SuperSource
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : WeightedGraph V)
 
-theorem isWalkFrom_johnson_lift {s v : V} {p : List V} (hp : G.IsWalkFrom s v p) :
-    G.johnsonAugmentedGraph.IsWalkFrom (some s) (some v) (p.map some) := by
-  refine ⟨?_, by simp [hp.head], by simp [hp.last]⟩
-  simp [List.isChain_map, Adj]
-  exact hp.chain
-
-theorem walkWeight_johnson_lift (p : List V) :
-    walkWeight G.johnsonAugmentedGraph.w (p.map some) = walkWeight G.w p := by
-  induction p with
-  | nil => rfl
-  | cons u us ih =>
-    cases us with
-    | nil => rfl
-    | cons v vs =>
-      simp only [List.map_cons, walkWeight_cons_cons] at ih ⊢
-      rw [ih]
-      rfl
-
-theorem noNegCycle_johnsonAugmentedGraph_iff :
-    G.johnsonAugmentedGraph.NoNegCycle ↔ G.NoNegCycle := by
-  refine ⟨?_, G.noNegCycle_johnsonAugmentedGraph⟩
-  intro h v p hp
-  rw [← G.walkWeight_johnson_lift p]
-  exact h _ _ (G.isWalkFrom_johnson_lift hp)
+/-- The checked super-source run visits each augmented edge in every
+relaxation round and once more in the negative-cycle scan. -/
+theorem johnsonAugmented_bellmanFord_edgeVisits :
+    (G.johnsonAugmentedGraph.bellmanFordWithCost none).2 =
+      (Fintype.card V + 1) * (Fintype.card V + G.edges.card) := by
+  rw [bellmanFordWithCost_edgeVisits, Fintype.card_option, johnsonAugmentedGraph_edges_card]
 
 theorem johnson_bellmanFord_eq_none_iff :
     G.johnsonAugmentedGraph.bellmanFord none = none ↔ ¬ G.NoNegCycle := by
@@ -197,7 +179,7 @@ theorem sparseJohnson_failed (h : ¬ G.NoNegCycle) :
     G.sparseJohnson rows = (none, (n + 1) * (n + G.edges.card)) := by
   have hf := G.johnson_bellmanFord_eq_none_iff.mpr h
   unfold bellmanFord at hf
-  simp [sparseJohnson, hf, bellmanFordWithCost_edgeVisits, johnsonAugmentedGraph_edges_card]
+  simp [sparseJohnson, hf, johnsonAugmented_bellmanFord_edgeVisits]
 
 theorem sparseJohnson_succeeded (hNC : G.NoNegCycle) :
     G.sparseJohnson rows =
@@ -206,7 +188,7 @@ theorem sparseJohnson_succeeded (hNC : G.NoNegCycle) :
         (allRows G rows (G.johnsonPotential hNC)).2) := by
   have hs := G.johnson_bellmanFord_success hNC
   unfold bellmanFord at hs
-  simp [sparseJohnson, hs, bellmanFordWithCost_edgeVisits, johnsonAugmentedGraph_edges_card,
+  simp [sparseJohnson, hs, johnsonAugmented_bellmanFord_edgeVisits,
     G.potentialOf_eq hNC]
 
 theorem sparseJohnson_eq_none_iff : (G.sparseJohnson rows).1 = none ↔ ¬ G.NoNegCycle := by

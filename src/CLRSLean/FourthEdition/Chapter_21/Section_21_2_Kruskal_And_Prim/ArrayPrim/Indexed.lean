@@ -6,8 +6,8 @@ import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.ArrayPrim
 
 A fixed slot per vertex avoids searching for the address of a decreased
 key. The stored adjacency rows, cell updates and parent invariant are
-shared with array Prim. Only the proof uses a hypothetical scan to transfer
-the light-edge lemma, with the tournament winner first to resolve ties.
+shared with array Prim. Both implementations prove that the selected cell
+is an active minimum. The cut argument allows either choice on a tie.
 
 Work counts initialized cells, settled vertices, adjacency visits and
 tournament update frames. Reading a cached winner, mapping identifiers
@@ -38,12 +38,20 @@ theorem off_row (w : E → Nat) (q : Cells n E) (es : List (Fin n × E))
     simp only [relax]
     split_ifs <;> simp [Ne.symm hv.1]
 
+theorem active_minimum {q : Cells n E} {t : Heap n Key} (h : t.Represents (key q))
+    {u : Fin n} {k : Key} (hw : t.best = some (u,k)) : IsMinimum q u := by
+  obtain ⟨hu, hm⟩ := h.minimum hw
+  simp [key] at hu
+  refine ⟨hu.1, fun v hv => ?_⟩
+  rw [hu.2]
+  exact hm v _ (by simp [key, hv])
+
+/-- A scan with the tournament winner first agrees with its tie choice. -/
 theorem winner {q : Cells n E} {t : Heap n Key} (h : t.Represents (key q))
     {u : Fin n} {k : Key} (hw : t.best = some (u,k)) :
     (read q u).active = true ∧
       (scan q (u :: List.finRange n)).choice = some (u,read q u) := by
-  obtain ⟨hu, hm⟩ := h.minimum hw
-  simp [key] at hu
+  have hu := active_minimum h hw
   refine ⟨hu.1, ?_⟩
   rw [scan]
   cases hs : (scan q (List.finRange n)).choice with
@@ -51,8 +59,7 @@ theorem winner {q : Cells n E} {t : Heap n Key} (h : t.Represents (key q))
   | some p =>
     obtain ⟨v,c⟩ := p
     obtain ⟨_,rfl,hv,_⟩ := scan_some _ _ _ _ hs
-    have hle := hm v (read q v).key (by simp [key, hv])
-    simp [hu.1, hu.2, hle]
+    simp [hu.1, hu.2 v hv]
 
 variable [LinearOrder E] {G : FiniteGraph (Fin n) E}
 
@@ -108,7 +115,7 @@ theorem run_work (adj : Adjacency G) (w : E → Nat) (fuel : ℕ)
       cases hp : (read q u).parent with
       | none => exact Nat.zero_le _
       | some e =>
-        have hu := (winner h hw).1
+        have hu := (active_minimum h hw).1
         have he := ih _ _ (refresh adj w h u)
         rw [remaining_advance] at he
         rw [← remaining_deactivate _ _ _ hu, Nat.add_comm _ (price adj u)]
@@ -154,43 +161,25 @@ theorem run_correct {G : FiniteGraph (Fin n) E} (adj : Adjacency G)
   | succ fuel ih =>
     cases hw : t.best with
     | none =>
-      have hs : (scan q (List.finRange n)).choice = none := by
-        apply (scan_none _ _).2
-        intro v _
-        simpa [key] using hq.no_live hw v
-      have hc := hinv.stop_covers _ (by simp) root hroot (C.mem_self A root)
-        hconnected (Or.inl hs)
+      have hc := hinv.covers_of_stop root hroot (C.mem_self A root) hconnected
+        (Or.inl fun v => by simpa [key] using hq.no_live hw v)
       simpa [run, hw, prim] using And.intro (show G.PrimTrace C w root [] A from trivial) hc
     | some pair =>
       rcases pair with ⟨u,k⟩
-      have hs := (winner hq hw).2
-      have hfull : ∀ v, v ∈ u :: List.finRange n := by simp
+      have hu := active_minimum hq hw
       cases hp : (read q u).parent with
       | none =>
-        have hc := hinv.stop_covers _ hfull root hroot (C.mem_self A root)
-          hconnected (Or.inr ⟨u,_,hs,hp⟩)
+        have hc := hinv.covers_of_stop root hroot (C.mem_self A root)
+          hconnected (Or.inr ⟨u,hu,hp⟩)
         simpa [run, hw, hp, prim] using And.intro (show G.PrimTrace C w root [] A from trivial) hc
       | some e =>
-        obtain ⟨he,hcross,houtside,hlight⟩ := hinv.selected _ hfull hs hp
-        have hcomp : C.component (insert e A) root = insert u (C.component A root) := by
-          rw [component_insert_crossing hexact hcross hA, houtside]
-        have hnext : Invariant adj w (C.component (insert e A) root)
-            (advance adj w q u).cells := by
-          rw [hcomp]
-          exact advance_invariant adj w _ q u hinv
-        have hnextA : ∀ f ∈ insert e A,
-            G.src f ∈ C.component (insert e A) root ∧ G.dst f ∈ C.component (insert e A) root := by
-          intro f hf
-          rw [hcomp]
-          rcases mem_insert.mp hf with rfl | hf
-          · simpa [houtside] using endpoints_insert hcross
-          · exact ⟨mem_insert_of_mem (hA f hf).1, mem_insert_of_mem (hA f hf).2⟩
-        have hprogress := crossing_uncovered_lt hexact he hcross
+        obtain ⟨he,hcross,hlight,hnext,hnextA,hprogress⟩ :=
+          hinv.advance_minimum hexact (hall A) hA hu hp
         have rest := ih (insert e A) (advance adj w q u).cells _
           (refresh adj w hq u) hnext hnextA (by omega)
         constructor
         · simp only [run, hw, hp]
-          exact ⟨he,hcross,fun f hc => hlight f (hall A f hc) hc,rest.1⟩
+          exact ⟨he,hcross,hlight,rest.1⟩
         · simpa [run, hw, hp, prim] using rest.2
 
 theorem execute_correct {G : FiniteGraph (Fin n) E} (adj : Adjacency G)
@@ -200,10 +189,7 @@ theorem execute_correct {G : FiniteGraph (Fin n) E} (adj : Adjacency G)
     (hroot : root ∈ G.vertices) (hconnected : G.Spans G.edges) :
     G.PrimTrace C w root (execute adj w root).1 ∅ ∧
       G.vertices ⊆ C.component (prim (execute adj w root).1 ∅) root := by
-  have hinv : Invariant adj w (C.component ∅ root)
-      (advance adj w (initialCells n).1 root).cells := by
-    rw [component_empty C hexact root]
-    simpa using advance_invariant adj w ∅ (initialCells n).1 root (initialCells_invariant adj w)
+  have hinv := initial_advance_invariant adj w root hexact
   apply run_correct adj C w root hexact hall hroot hconnected n ∅ _ _ (Heap.build_rep _) hinv
   · simp
   · exact (Finset.card_le_card (Finset.subset_univ _)).trans (by simp)
