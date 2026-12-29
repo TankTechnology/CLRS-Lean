@@ -17,4 +17,18 @@ example (A B C : Language Bool)
     ∃ f : List Bool → List Bool, PolyTimeComputable id id f ∧ (∀ x, x ∈ A ↔ f x ∈ C) :=
   PolyTimeReducible.trans hAB hBC
 
+example (x : List Bool) : pairEncoding [] x = none :: x.map some := by
+  simp [pairEncoding]
+
+example (A B : Language Bool) (ha : A ∈ ClassP Bool) (hb : B ∈ ClassP Bool) :
+    A ⊆ A ∪ B ∧ B ⊆ A ∪ B ∧ A ∪ B ∈ ClassP Bool :=
+  ⟨Set.subset_union_left, Set.subset_union_right, ClassP_union A B ha hb⟩
+
+example (A B C : Language Bool)
+    (hAB : PolyTimeReducible A B) (hBC : PolyTimeReducible B C) :
+    ∃ f : List Bool → List Bool, PolyTimeComputable id id f ∧
+      (∀ x ∈ A, f x ∈ C) ∧ (∀ x, f x ∈ C → x ∈ A) := by
+  obtain ⟨f, hp, he⟩ := PolyTimeReducible.trans hAB hBC
+  exact ⟨f, hp, fun x => (he x).mp, fun x => (he x).mpr⟩
+
 end CLRS.Chapter34

@@ -34,4 +34,24 @@ example (input : List CNFSym) :
     (threeCNFToGeneralCliqueMap input).length ≤ 64 * (input.length + 1) ^ 3 :=
   ⟨threeCNFToGeneralCliqueMap_mem_iff input, threeCNFToGeneralCliqueMap_length input⟩
 
+example : threeCNFToGeneralCliqueMap (encCNF oneClause) ∈ GeneralCLIQUE := by
+  apply (threeCNFToGeneralCliqueMap_mem_iff _).mpr
+  change IsThreeCNF _ ∧ CnfSatisfiable _
+  rw [decodeCNF_encCNF]
+  exact ⟨by simp [IsThreeCNF, oneClause],
+    ⟨fun _ => true, by simp [evalCNF, evalClause, evalLit, oneClause]⟩⟩
+
+example : threeCNFToGeneralCliqueMap (encCNF tooWide) ∉ GeneralCLIQUE := by
+  intro h
+  have hw := ((threeCNFToGeneralCliqueMap_mem_iff _).mp h).1
+  simp [decodeCNF_encCNF, IsThreeCNF, tooWide] at hw
+
+-- A stray end marker is skipped by the total decoder, yielding the empty CNF.
+example : threeCNFToGeneralCliqueMap [.endMark] ∈ GeneralCLIQUE := by
+  apply (threeCNFToGeneralCliqueMap_mem_iff _).mpr
+  have he : decodeCNF [.endMark] = [] := by simp [decodeCNF]
+  change IsThreeCNF _ ∧ CnfSatisfiable _
+  rw [he]
+  exact ⟨by simp [IsThreeCNF], ⟨fun _ => false, by simp [evalCNF]⟩⟩
+
 end CLRS.Chapter34

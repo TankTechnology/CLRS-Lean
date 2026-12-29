@@ -36,3 +36,39 @@ example (input : List CLRS.Chapter34.CliqueSym) :
   CLRS.Chapter34.cliqueToVertexCoverMap_mem_VERTEXCOVER_iff input
 
 #assert_axioms CLRS.Chapter34.threeCNFToGeneralCliqueMap_mem_iff
+
+-- §34.1 Polynomial time
+#assert_axioms CLRS.Chapter34.ClassP_union
+open CLRS.Chapter34 in
+example {Γ : Type} [Inhabited Γ] (L₁ L₂ : CLRS.Chapter34.Language Γ) :
+    L₁ ∈ ClassP Γ →
+      L₂ ∈ ClassP Γ → L₁ ∪ L₂ ∈ ClassP Γ :=
+  CLRS.Chapter34.ClassP_union L₁ L₂
+
+-- §34.2 Polynomial-time verification
+#assert_axioms CLRS.Chapter34.ClassP_subset_ClassNP
+open CLRS.Chapter34 in
+example {Γ : Type} [Inhabited Γ] :
+    ClassP Γ ⊆ ClassNP Γ :=
+  CLRS.Chapter34.ClassP_subset_ClassNP
+
+-- §34.3 NP-completeness and reducibility
+#assert_axioms CLRS.Chapter34.PolyTimeReducible.trans
+open CLRS.Chapter34 in
+example {Γ₁ Γ₂ Γ₃ : Type} {L₁ : CLRS.Chapter34.Language Γ₁} {L₂ : CLRS.Chapter34.Language Γ₂}
+    {L₃ : CLRS.Chapter34.Language Γ₃} :
+    PolyTimeReducible L₁ L₂ →
+      PolyTimeReducible L₂ L₃ → PolyTimeReducible L₁ L₃ :=
+  CLRS.Chapter34.PolyTimeReducible.trans
+
+-- §34.4 NP-completeness proofs
+open CLRS.Chapter34 in
+example :
+    NPComplete CLIQUE :=
+  CLRS.Chapter34.CLIQUE_npComplete
+
+open CLRS.Chapter34 in
+example (input : List CNFSym) :
+    threeCNFToGeneralCliqueMap input ∈ GeneralCLIQUE ↔
+      input ∈ ThreeCNFSat :=
+  CLRS.Chapter34.threeCNFToGeneralCliqueMap_mem_iff input

@@ -116,4 +116,27 @@ example (a n : ℕ) (hn : 1 < n) (h : Nat.Coprime a n) :
     a ^ Nat.totient n ≡ 1 [MOD n] :=
   euler_theorem hn h
 
+example : ∃! r : ℕ, 17 = 3 * 5 + r ∧ r < 5 := by
+  obtain ⟨q, hr, _⟩ := division_theorem 17 5 (by decide)
+  have hq : q = 3 := by
+    obtain ⟨r, ⟨he, hlt⟩, _⟩ := hr
+    omega
+  exact hq ▸ hr
+
+example : 17 = 3 * 5 + 2 ∧ 2 < 5 ∧ ¬ 0 < 0 := by decide
+example : ¬ Nat.Coprime 4 6 := by decide
+
+example : ∃ x : ℕ, 4 * x ≡ 2 [MOD 6] :=
+  (modular_linear_solvable 4 2 6).mpr (by decide)
+
+example : Nat.gcd 4 6 ∣ 2 :=
+  (modular_linear_solvable 4 2 6).mp ⟨2, by decide⟩
+
+-- Both solutions lie in the same residue class.
+example : 8 ≠ 23 ∧ 8 ≡ 23 [MOD 3 * 5] := by
+  obtain ⟨x, _, _, hu⟩ := chinese_remainder (n := 3) (m := 5) (a := 2) (b := 3) (by decide)
+  exact ⟨by decide, (hu 8 (by decide) (by decide)).symm.trans (hu 23 (by decide) (by decide))⟩
+
+example : Nat.Coprime 5 1 ∧ ¬ 1 < 1 := by decide
+
 end CLRS.Chapter31
