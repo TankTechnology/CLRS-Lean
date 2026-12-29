@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import csv
 from pathlib import Path
 import re
@@ -12,6 +13,11 @@ from scripts.lean_source import strip_lean_comments_and_strings
 
 ROOT = Path(__file__).resolve().parents[1]
 TRUST = re.compile(r"^#assert_axioms[ \t]+(CLRS\.\S+)", re.M)
+# Trust files use top-level examples with indented continuations. Require a
+# result type outside the binders, even for examples with a local let or have.
+EXAMPLE = re.compile(r"^example\b.*?(?=^\S|\Z)", re.M | re.S)
+RESULT_TYPE = re.compile(r"(?:^example|[\])}])\s*:(?!=)")
+APPLICATION = re.compile(r":=\s*(CLRS\.[\w.'?!]+)(?=\s|$)")
 SECTION = re.compile(r"\.Chapter_(\d+)\.Section_\d+_(\d+)_")
 REGRESSION = re.compile(r"Chapter_([0-9]{2})_[A-Za-z0-9_]+\.lean")
 CONTRACT_FIELDS = {
@@ -64,9 +70,17 @@ def regression_cases(root: Path = ROOT) -> set[str]:
             if row["regression"]}
 
 
+def name_suffixes(name: str):
+    """Enumerate valid qualified suffixes, from the short name to the full name."""
+    parts = name.split(".")
+    for i in reversed(range(len(parts))):
+        yield ".".join(parts[i:])
+
+
 def load_contracts(root=ROOT):
     """Validate stable IDs, chapter ownership and links to elaborated examples."""
     rows = contract_rows(root)
+    suffixes = Counter(s for name in {r["declaration"] for r in rows} for s in name_suffixes(name))
     sections = {section_id(module) for module in canonical_sections()}
     ids, contracts, targets = set(), {}, {}
     cases = {}
@@ -74,6 +88,9 @@ def load_contracts(root=ROOT):
         test = f"tests/Trust/Chapter_{chapter:02d}.lean"
         text = strip_lean_comments_and_strings((root / test).read_text(encoding="utf-8"))
         names = TRUST.findall(text)
+        typed = {name for example in EXAMPLE.findall(text)
+                 if RESULT_TYPE.search(example.partition(":=")[0])
+                 for name in APPLICATION.findall(example)}
         if chapter > 1 and not names:
             raise ValueError(f"No public trust declarations in {test}")
         for name in names:
@@ -89,7 +106,7 @@ def load_contracts(root=ROOT):
                     or any(not v.strip() for k, v in row.items() if k != "regression")):
                 raise ValueError(f"Invalid or duplicate proof contract: {key}")
             # Lean checks the proposition. Reject bare #check commands and comments.
-            if not re.search(r":=\s*" + re.escape(name) + r"(?=\s|$)", text):
+            if name not in typed:
                 raise ValueError(f"{test}: missing typed contract for {name}")
             regression = row["regression"]
             if regression not in cases:
@@ -98,8 +115,10 @@ def load_contracts(root=ROOT):
                     raise ValueError(f"Unknown regression: {regression}")
                 code = strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
                 cases[regression] = re.sub(r"(?m)^[ \t]*#.*$", "", code)
-            short = re.escape(name.rsplit(".", 1)[1])
-            if not re.search(rf"(?<![\w'?!]){short}(?![\w'?!])", cases[regression]):
+            # A unique short name also supports field notation such as G.bfsState_correct.
+            # Shared names must include a distinguishing namespace in the application.
+            suffix = next((s for s in name_suffixes(name) if suffixes[s] == 1), name)
+            if not re.search(rf"(?<![\w'?!]){re.escape(suffix)}(?![\w'?!])", cases[regression]):
                 raise ValueError(f"{regression}: missing use of {name}")
             ids.add(key)
             contracts[name] = row

@@ -20,3 +20,7 @@ example : optThreshold 5 = 1 ∧
   rw [hk, probHireBest_eq 5 1 (by decide) (by decide),
     probHireBest_eq 5 2 (by decide) (by decide)]
   norm_num [harmonic, Finset.sum_range_succ]
+
+-- Sampling the entire population leaves no candidate to hire.
+example (n : ℕ) (hn : 0 < n) : probHireBest n n = 0 := by
+  rw [probHireBest_eq n n hn le_rfl, sub_self, mul_zero]

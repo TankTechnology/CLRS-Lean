@@ -30,3 +30,18 @@ example (T : ℕ → ℝ) (h0 : T 0 ≤ 3) (hs : ∀ n, T (n+1) ≤ T n + 2) :
   · intro n ih
     push_cast
     linarith [hs n]
+
+example (T : ℕ → ℝ) (h0 : T 0 = 3)
+    (hs : ∀ n, T n + 1 ≤ T (n+1) ∧ T (n+1) ≤ T n + 2) (k : ℕ) :
+    3 + k ≤ T k ∧ T k ≤ 3 + 2 * k := by
+  have h := substitution_sandwich T (fun n => 3 + n) (fun n => 3 + 2 * n)
+    (by simp [h0]) (by simp [h0])
+    (by intro n ih; push_cast; linarith [(hs n).1])
+    (by intro n ih; push_cast; linarith [(hs n).2])
+  exact ⟨h.1 k, h.2 k⟩
+
+-- The same increment with an initial value of four violates the upper envelope at zero.
+example : ¬ IsUpperBound (fun n => 4 + n) (fun n => 3 + 2 * n) := by
+  intro h
+  have hzero := h 0
+  norm_num at hzero

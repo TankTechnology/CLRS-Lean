@@ -17,3 +17,13 @@ open CLRS.Probability in
 example : fintypeExpect (fun π : Equiv.Perm (Fin 1) =>
     ∑ i : Fin 1, CLRS.Chapter05.indicator (π i = i)) = 1 :=
   expectedFixedPoints_eq_one (n := 1) (by decide)
+
+example : expectedHiresByIndicators 0 = 0 := by
+  rw [expectedHiresByIndicators_eq_harmonic]
+  norm_num [CLRS.Chapter05.harmonic]
+
+-- The expected fixed-point count needs a nonempty carrier.
+open CLRS.Probability in
+example : fintypeExpect (fun π : Equiv.Perm (Fin 0) =>
+    ∑ i : Fin 0, CLRS.Chapter05.indicator (π i = i)) = 0 := by
+  simp [fintypeExpect]

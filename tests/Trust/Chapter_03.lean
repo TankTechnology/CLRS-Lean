@@ -27,3 +27,27 @@ example {f g : ℕ → ℝ} (hf : ∀ᶠ n in atTop, 0 ≤ f n) (hg : ∀ᶠ n i
       ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∃ n₀ : ℕ, ∀ n, n₀ ≤ n →
         0 ≤ f n ∧ 0 ≤ g n ∧ c₁ * g n ≤ f n ∧ f n ≤ c₂ * g n :=
   CLRS.Chapter03.isBigTheta_iff_clrs hf hg
+
+-- §3.2 Asymptotic notation: formal definitions
+#assert_axioms CLRS.Chapter03.isLittleO_iff_clrs_strict
+open CLRS.Chapter03 in
+example {f g : ℕ → ℝ} :
+    (∀ᶠ (n : ℕ) in Filter.atTop, 0 ≤ f n) →
+      (∀ᶠ (n : ℕ) in Filter.atTop, 0 < g n) →
+        (isLittleO f g ↔
+          ∀ (c : ℝ), 0 < c → ∃ n₀, ∀ (n : ℕ), n₀ ≤ n → 0 ≤ f n ∧ f n < c * g n) :=
+  CLRS.Chapter03.isLittleO_iff_clrs_strict
+
+-- §3.3 Standard notations and common functions
+open CLRS.Chapter03 in
+example :
+    (isLittleO (fun n => ↑(lgStar n)) fun n => Real.log ↑n) ∧
+      (isLittleO (fun _ => 1) fun n => Real.log ↑n) ∧
+        (isLittleO (fun n => Real.log (Real.log ↑n)) fun n => Real.log ↑n) ∧
+          (isLittleO (fun n => Real.log ↑n) fun n => ↑n) ∧
+            (∀ {a b : ℝ}, a < b → isLittleO (fun n => ↑n ^ a) fun n => ↑n ^ b) ∧
+              (∀ (a : ℝ), isLittleO (fun n => ↑n ^ a) nPowLog) ∧
+                (isLittleO nPowLog fun n => 2 ^ n) ∧
+                  (isLittleO (fun n => 2 ^ n) fun n => ↑n.factorial) ∧
+                    isLittleO (fun n => ↑n.factorial) fun n => ↑n ^ n :=
+  CLRS.Chapter03.complete_growth_hierarchy
