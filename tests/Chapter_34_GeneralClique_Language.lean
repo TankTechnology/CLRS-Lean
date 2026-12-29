@@ -25,11 +25,24 @@ private theorem oneEdgeClique_hasClique : oneEdgeClique.HasClique := by
 
 example : encodeCliqueInstance oneEdgeClique ∈ GeneralCLIQUE := by
   exact (encodeCliqueInstance_mem_generalCLIQUE_iff oneEdgeClique).2
-    ⟨by native_decide, oneEdgeClique_hasClique⟩
+    ⟨by decide, oneEdgeClique_hasClique⟩
 
-example : encodeCliqueInstance duplicateEdgeInstance ∉ GeneralCLIQUE := by
+-- Repeated normalized records preserve the represented graph.
+example : encodeCliqueInstance duplicateEdgeInstance ∈ GeneralCLIQUE := by
+  apply (encodeCliqueInstance_mem_generalCLIQUE_iff duplicateEdgeInstance).2
+  refine ⟨by decide, ?_⟩
+  simpa [CliqueInstance.HasClique, CliqueInstance.Adj, duplicateEdgeInstance, oneEdgeClique]
+    using oneEdgeClique_hasClique
+
+-- A loop remains invalid even when the required clique exists without it.
+private def loopInstance : CliqueInstance where
+  vertexCount := 2
+  targetSize := 2
+  edges := [(0, 1), (0, 0)]
+
+example : encodeCliqueInstance loopInstance ∉ GeneralCLIQUE := by
   rw [encodeCliqueInstance_mem_generalCLIQUE_iff]
-  exact fun h => (by native_decide : ¬ duplicateEdgeInstance.WellFormed) h.1
+  exact fun h => (by decide : ¬ loopInstance.WellFormed) h.1
 
 example : ([.certificateMark] : List CliqueSym) ∉ GeneralCLIQUE := by
   simp [GeneralCLIQUE, decodeCliqueInstance]

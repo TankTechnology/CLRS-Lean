@@ -37,3 +37,6 @@ import CLRSLean.FourthEdition.Chapter_04
 #assert_axioms CLRS.Chapter04.normalized_tail_upper_of_eventual_regularity
 #assert_axioms CLRS.Chapter04.master_case3_of_eventual_regularity
 #assert_axioms CLRS.Chapter04.akraBazzi_bigTheta_nonneg
+
+#assert_axioms CLRS.Chapter04.exactPower_expansion
+#assert_axioms CLRS.Chapter04.continuousWork_leaf_term

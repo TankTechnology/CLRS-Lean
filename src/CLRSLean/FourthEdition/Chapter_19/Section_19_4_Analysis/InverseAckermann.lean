@@ -1759,7 +1759,7 @@ theorem run_amortized_le {n : Nat} (m : Costed.Machine n)
 
 /--
 The final CLRS Chapter 19 bound for the real Batteries implementation:
-initialization plus {lit}`m` finds/unions costs {lit}`O((m+n) alpha(n))`.
+{lit}`m` finds/unions after singleton initialization cost {lit}`O((m+n) alpha(n))`.
 -/
 theorem run_cost_le_inverseAckermann (n : Nat)
     (ops : List (Costed.Operation n)) :

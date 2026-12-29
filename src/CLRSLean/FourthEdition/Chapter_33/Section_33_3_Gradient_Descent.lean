@@ -29,8 +29,8 @@ Main results:
   additive `η²·G²` term coming from a bound `‖∇f‖ ≤ G` on the gradient norm.
 - Theorem `gdIterates_potential_le` / `sum_suboptimality_le`: the telescoping
   potential chain over `K` steps and the resulting total-suboptimality bound.
-- Theorem `avgIterate_suboptimality_le` (Theorem 33.8): the **convergence
-  bound** — if `x*` minimizes `f`, then the average `x̄` of the first `K`
+- Theorem `avgIterate_suboptimality_le` (Theorem 33.8): the **finite-horizon
+  objective bound** — if `x*` minimizes `f`, then the average `x̄` of the first `K`
   iterates satisfies
   `f(x̄) - f(x*) ≤ ‖x₀ - x*‖² / (2·η·K) + η·G² / 2`.
 
@@ -41,8 +41,8 @@ chord inequality `(f(x + t(y-x)) - f(x)) / t ≤ f(y) - f(x)`.  This feeds the
 per-step potential inequality `‖x_{k+1} - x*‖² ≤ ‖x_k - x*‖² -
 2η(f(x_k) - f(x*)) + η²G²`, which telescopes over the `K` steps and combines
 with Jensen's inequality for the average iterate to give the convergence
-bound.  The bound is stated for the average iterate; individual iterates can
-overshoot, and only the amortized progress is guaranteed to converge.
+bound. A fixed positive step leaves a residual term. Choosing a fresh step
+for each horizon gives convergence of objective values as proved below.
 
 Notation conventions used in this section:
 
@@ -255,7 +255,7 @@ lemma sum_suboptimality_le {x₀ xstar : E} {η G : ℝ} {f : E → ℝ}
     exact le_rfl)
 
 /--
-**Convergence bound (Theorem 33.8).**  If `x*` minimizes `f`, then the average
+**Finite-horizon bound (Theorem 33.8).** For any comparator `x*`, the average
 iterate `x̄` of the first `K` iterates satisfies
 
 `f(x̄) - f(x*) ≤ ‖x₀ - x*‖²/(2·η·K) + η·G²/2`.
@@ -322,6 +322,38 @@ theorem avgIterate_suboptimality_le {x₀ xstar : E} {η G : ℝ} {f : E → ℝ
       ‖x₀ - xstar‖ ^ 2 / (2 * η * K) + η * G ^ 2 / 2 := by
     field_simp [hKc, hη.ne']
   exact le_trans hfinal (le_of_eq hsimpl)
+
+open Filter
+
+variable {x₀ xstar : E} {G : ℝ} {f : E → ℝ}
+
+/-- With one fixed step of 1/√K throughout a K-step run, the gap is O(1/√K). -/
+theorem avgIterate_horizon_rate (hf : ConvexOn ℝ Set.univ f) (hd : ∀ y, DifferentiableAt ℝ f y)
+    (hG : ∀ y, ‖gradient f y‖ ≤ G) {K : ℕ} (hK : 0 < K) :
+    f (avgIterate (1 / Real.sqrt K) x₀ f K) - f xstar ≤
+      ((‖x₀ - xstar‖ ^ 2 + G ^ 2) / 2) / Real.sqrt K := by
+  have hp : 0 < (K : ℝ) := by exact_mod_cast hK
+  have hs : 0 < Real.sqrt K := Real.sqrt_pos.mpr hp
+  apply (avgIterate_suboptimality_le hf hd
+    (show 0 < 1 / Real.sqrt (K : ℝ) by positivity) hG hK).trans
+  apply le_of_eq
+  have hsq := Real.sq_sqrt hp.le
+  field_simp
+  nlinarith [congrArg (fun t : ℝ => ‖x₀ - xstar‖ ^ 2 * t) hsq]
+
+/-- Each horizon starts a new run. Only the objective gap is asserted to converge. -/
+theorem objectiveGap_tendsto_zero (x₀ : E)
+    (hf : ConvexOn ℝ Set.univ f) (hd : ∀ y, DifferentiableAt ℝ f y)
+    (hG : ∀ y, ‖gradient f y‖ ≤ G) (hmin : ∀ y, f xstar ≤ f y) :
+    Tendsto (fun K : ℕ => f (avgIterate (1 / Real.sqrt K) x₀ f K) - f xstar)
+      atTop (nhds 0) := by
+  have ht : Tendsto (fun K : ℕ => Real.sqrt K) atTop atTop :=
+    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (tendsto_const_nhds.div_atTop ht (a := (‖x₀ - xstar‖ ^ 2 + G ^ 2) / 2))
+  · exact Eventually.of_forall fun _ => sub_nonneg.mpr (hmin _)
+  · filter_upwards [eventually_gt_atTop (0 : ℕ)] with K hK
+    exact avgIterate_horizon_rate hf hd hG hK
 
 end GradientDescent
 

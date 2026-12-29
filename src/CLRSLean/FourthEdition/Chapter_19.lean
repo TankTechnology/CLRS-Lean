@@ -51,6 +51,9 @@ the representative reached after the preceding commands. Adding one abstract
 command event gives {lit}`m + n log₂ n`; this is a pointer-change charge, not the
 runtime of enumerating the audit ledger or a concrete linked-list allocator.
 
+The forest inverse-Ackermann bound starts from a singleton forest. The operation
+counter excludes its construction. Initial potential enters the proof separately.
+
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.
 -/
