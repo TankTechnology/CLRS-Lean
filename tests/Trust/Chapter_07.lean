@@ -6,6 +6,8 @@ import CLRSLean.FourthEdition.Chapter_07
 #check CLRS.Chapter07.partitionOnArray_correct
 #check CLRS.Chapter07.partitionOnArray_pivot
 #check CLRS.Chapter07.partitionOnArray_correct_with_pivot
+#check CLRS.Chapter07.lomutoPartition_correct
+#check CLRS.Chapter07.lomutoPartition_whole_correct
 #check CLRS.Chapter07.quickSort_correct
 #check CLRS.Chapter07.sum_compared_prob_eq_expectedComparisons
 #check CLRS.Chapter07.expectedRunningTime_isBigTheta_nlogn
@@ -18,6 +20,8 @@ import CLRSLean.FourthEdition.Chapter_07
 #assert_axioms CLRS.Chapter07.partitionOnArray_correct
 #assert_axioms CLRS.Chapter07.partitionOnArray_pivot
 #assert_axioms CLRS.Chapter07.partitionOnArray_correct_with_pivot
+#assert_axioms CLRS.Chapter07.lomutoPartition_correct
+#assert_axioms CLRS.Chapter07.lomutoPartition_whole_correct
 #assert_axioms CLRS.Chapter07.quickSort_correct
 #assert_axioms CLRS.Chapter07.sum_compared_prob_eq_expectedComparisons
 #assert_axioms CLRS.Chapter07.expectedRunningTime_isBigTheta_nlogn
@@ -50,3 +54,24 @@ example : ¬ PartitionOnArraySpec #[3, 2] (#[2, 3], 1) := by
   exact (by decide : (#[2, 3] : Array Nat)[1]? ≠ some 2) hpivot
 
 example : partitionOnArray #[2, 3, 2] = (#[2, 2, 3], 1) := by decide
+
+example (a : Array Nat) (p r : Nat) (hpr : p ≤ r) (hr : r < a.size) :
+    let out := lomutoPartition a p r hpr hr
+    ((out.array.toList.drop p).take (r + 1 - p)).Perm
+      ((a.toList.drop p).take (r + 1 - p)) ∧
+    out.comparisons = r - p ∧ out.swaps = out.pivotIndex - p + 1 := by
+  have spec := CLRS.Chapter07.lomutoPartition_correct a p r hpr hr
+  exact ⟨spec.segment_perm, spec.comparisons, spec.swaps⟩
+
+-- Equal keys move left. The high keys follow swap order, with sentinels
+-- outside the segment and a nontrivial final pivot exchange.
+example : lomutoPartition #[99, 4, 8, 3, 5, 3, 77] 1 5 =
+    ⟨#[99, 3, 3, 4, 5, 8, 77], 2, 4, 2⟩ := by decide
+
+example : lomutoPartition #[9, 2, 8] 1 1 = ⟨#[9, 2, 8], 1, 0, 1⟩ := by decide
+
+example : lomutoPartitionWhole #[] = ⟨#[], 0, 0, 0⟩ := by decide
+
+example : lomutoPartitionWhole #[2, 2, 2] = ⟨#[2, 2, 2], 2, 2, 3⟩ := by decide
+
+example : lomutoPartitionWhole #[3, 2, 1] = ⟨#[1, 2, 3], 0, 2, 1⟩ := by decide

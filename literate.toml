@@ -352,6 +352,9 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort",
   "CLRSLean.FourthEdition.Chapter_07.Section_07_4_Analysis_Of_Quicksort",
 ]
+"CLRSLean.FourthEdition.Chapter_07.Section_07_1_Description_Of_Quicksort" = [
+  "CLRSLean.FourthEdition.Chapter_07.Section_07_1_Description_Of_Quicksort.IndexedPartition",
+]
 "CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort" = [
   "CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.Comparison_Probability",
 ]
@@ -521,6 +524,10 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
 ]
 "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components" = [
   "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.MergeSortCongr",
+  "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearDFS",
+  "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearSCC",
+  "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearTranspose",
+  "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearKosaraju",
 ]
 "CLRSLean.FourthEdition.Chapter_21" = [
   "CLRSLean.FourthEdition.Chapter_21.Section_21_1_Growing_Minimum_Spanning_Trees",
@@ -2730,6 +2737,9 @@ title = "Chapter 7. Quicksort"
 [modules."CLRSLean.FourthEdition.Chapter_07.Section_07_1_Description_Of_Quicksort"]
 title = "7.1. Description of Quicksort"
 
+[modules."CLRSLean.FourthEdition.Chapter_07.Section_07_1_Description_Of_Quicksort.IndexedPartition"]
+title = "Indexed Lomuto Partition"
+
 [modules."CLRSLean.FourthEdition.Chapter_07.Section_07_2_Performance_Of_Quicksort"]
 title = "7.2. Performance of Quicksort"
 
@@ -3113,6 +3123,18 @@ title = "20.5. Strongly Connected Components"
 [modules."CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.MergeSortCongr"]
 title = "Merge-Sort Congruence"
 
+[modules."CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearDFS"]
+title = "DFS Finish Stacks"
+
+[modules."CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearSCC"]
+title = "Collecting Components in Two Passes"
+
+[modules."CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearTranspose"]
+title = "Building the Transpose"
+
+[modules."CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearKosaraju"]
+title = "Linear Work for Kosaraju’s Algorithm"
+
 [modules."CLRSLean.FourthEdition.Chapter_21"]
 title = "Chapter 21. Minimum Spanning Trees"
 
@@ -3281,6 +3303,8 @@ title = "26.2. Matrix Costs — Monotonicity"
 title = "26.2. Matrix Costs — Power-of-Two Bounds"
 [modules."CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMatrix.Costs.AllInputBounds"]
 title = "26.2. Matrix Costs — All-Input Asymptotics"
+[modules."CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMatrix.Padding"]
+title = "26.2. Zero Padding for Arbitrary Matrix Dimensions"
 [modules."CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMerge"]
 title = "26.3. Parallel Merge"
 [modules."CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMerge.Definitions"]

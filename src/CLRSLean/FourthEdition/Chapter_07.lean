@@ -18,19 +18,22 @@ under {lit}`CLRSLean.FourthEdition.Chapter_07`.  Declarations retain the
 and its {lit}`Section_07_*` modules forward to these sources during the
 compatibility period.
 
-Chapter 7 now has four compiler-clean proof layers: the functional quicksort
-correctness spine, a deterministic comparison-count upper bound, the
-expected-comparison recurrence with a named closed form and harmonic bounds,
-and an explicit finite random-priority semantics whose pair trace is proved
-pointwise equal to the recursive quicksort comparison counter and whose
-expected comparison count is proved equal to that closed form.
+Chapter 7 covers functional quicksort, an indexed array partition loop, and
+deterministic and randomized comparison counts. The operational proof links
+the finite random-priority model to the recursive comparison counter and
+identifies its expectation with the closed form from the recurrence.
 
 ## Sections
 
-* 7.1 Description of quicksort: {lit}`proved` for the current functional-list
-  model, scan-state partition loop, and returned pivot-index wrapper with an
-  explicit adjacent-swap trace. For a nonempty array, the whole-array wrapper
-  places the input's last element at the returned index. Main results:
+* 7.1 Description of quicksort. The [indexed partition loop](CLRSLean/FourthEdition/Chapter_07/Section_07_1_Description_Of_Quicksort/IndexedPartition/) swaps keys
+  in the inclusive array segment {lit}`[p, r]` and leaves the rest unchanged.
+  It places the original rightmost key at index {lit}`q` after exactly
+  {lit}`r - p` comparisons and {lit}`q - p + 1` swap calls, including
+  self-swaps. The whole-array version and the stable list model satisfy
+  the same pivot and region bounds. The main results include
+  {lit}`CLRS.Chapter07.lomutoPartition_correct`,
+  {lit}`CLRS.Chapter07.LomutoSpec.segment_perm`,
+  {lit}`CLRS.Chapter07.lomutoPartition_whole_correct`,
   {lit}`CLRS.Chapter07.partitionAround_left_eq_filter`,
   {lit}`CLRS.Chapter07.partitionAround_right_eq_filter`,
   {lit}`CLRS.Chapter07.partitionAround_correct`,
@@ -89,7 +92,8 @@ expected comparison count is proved equal to that closed form.
 
 ## Current Gaps
 
-* Index-level mutable-array {lit}`PARTITION` loop refinement and RAM cost model.
+* Full recursive indexed-array quicksort, allocation costs and a RAM cost
+  model. The comparison and swap counts cover the indexed partition loop.
 * Sharp {lit}`n log n` tail bound (Chernoff/Hoeffding) and lower bound
   ({lit}`Omega(n log n)` for comparison sorting).
 

@@ -102,3 +102,48 @@ example (n : Nat) :
   have hempty : ∀ u v, ¬ G.Adj u v := by simp [G, CLRS.Chapter22.Graph.Adj]
   rw [G.kosarajuComponentsWithFilterCost_cost_eq_sq_of_no_edges hempty]
   simp [G]
+
+#assert_axioms CLRS.Chapter22.Graph.finishOrderWithCost_spec
+#assert_axioms CLRS.Chapter22.Graph.finishOrderWithCost_isTopologicalOrder
+#assert_axioms CLRS.Chapter22.Graph.transposeWithCost_result
+#assert_axioms CLRS.Chapter22.Graph.transposeWithCost_cost_eq
+#assert_axioms CLRS.Chapter22.Graph.kosarajuLinear_isSCCPartition
+#assert_axioms CLRS.Chapter22.Graph.kosarajuLinear_cost_eq
+
+example {V : Type} [DecidableEq V] (G : Graph V) :
+    G.finishOrderWithCost.1.Perm G.vertices.toList ∧
+    G.finishOrderWithCost.1.Pairwise (fun u v => Graph.finishTime G.dfs v < Graph.finishTime G.dfs u) ∧
+    G.finishOrderWithCost.2 = 2 * G.vertices.card + G.edgeCount :=
+  CLRS.Chapter22.Graph.finishOrderWithCost_spec G
+
+example {V : Type} [DecidableEq V] (G : Graph V) :
+    G.IsSCCPartition G.kosarajuLinear.1 :=
+  CLRS.Chapter22.Graph.kosarajuLinear_isSCCPartition G
+
+example {V : Type} [DecidableEq V] (G : Graph V) :
+    G.kosarajuLinear.2 = 5 * G.vertices.card + 3 * G.edgeCount :=
+  CLRS.Chapter22.Graph.kosarajuLinear_cost_eq G
+
+-- On the same family as the quadratic filter regression, each phase is linear.
+example (n : Nat) :
+    let G : Graph (Fin n) :=
+      { vertices := Finset.univ
+        adj := fun _ => ∅
+        adj_sub := by simp
+        adj_outside := by simp }
+    G.kosarajuLinear.2 = 5 * n := by
+  intro G
+  rw [G.kosarajuLinear_cost_eq]
+  simp [G, Graph.edgeCount]
+
+-- A self-loop contributes an edge to the transpose and to both DFS scans.
+example :
+    let G : Graph (Fin 1) :=
+      { vertices := Finset.univ
+        adj := fun _ => Finset.univ
+        adj_sub := by simp
+        adj_outside := by simp }
+    G.kosarajuLinear.2 = 8 := by
+  intro G
+  rw [G.kosarajuLinear_cost_eq]
+  simp [G, Graph.edgeCount]

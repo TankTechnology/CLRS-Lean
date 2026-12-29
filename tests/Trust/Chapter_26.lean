@@ -11,6 +11,10 @@ import CLRSLean.FourthEdition.Chapter_26
 #assert_axioms CLRS.Chapter27.pMergeSort_correct
 #assert_axioms CLRS.Chapter27.strassenWork_allInput_bigTheta
 #assert_axioms CLRS.Chapter27.pMatMul_correct
+#assert_axioms CLRS.Chapter27.pAddPadded_correct
+#assert_axioms CLRS.Chapter27.pMatMulPadded_correct
+#assert_axioms CLRS.Chapter27.pMatMulPadded_work_bigTheta
+#assert_axioms CLRS.Chapter27.pMatMulPadded_span_bigTheta
 
 example (R : Type*) [Ring R] (k : ℕ) (A B : CLRS.Chapter04.SqMat R k) :
     (CLRS.Chapter27.pMatMul R k A B).value = A * B :=
@@ -19,3 +23,38 @@ example (R : Type*) [Ring R] (k : ℕ) (A B : CLRS.Chapter04.SqMat R k) :
 example : (CLRS.Chapter27.pMergeSort [7]).value = [7] := by
   rw [CLRS.Chapter27.pMergeSort.eq_def]
   norm_num [CLRS.Chapter27.Costed.charge]
+
+open CLRS.Chapter27
+
+example {R : Type*} [Ring R] {n : ℕ} (A B : Matrix (Fin n) (Fin n) R) :
+    (pAddPadded A B).value = A + B :=
+  CLRS.Chapter27.pAddPadded_correct A B
+
+example {R : Type*} [Ring R] {n : ℕ} (A B : Matrix (Fin n) (Fin n) R) :
+    (pMatMulPadded A B).value = A * B :=
+  CLRS.Chapter27.pMatMulPadded_correct A B
+
+example {R : Type*} [Ring R] {n : ℕ} (hn : 0 < n) (A B : Matrix (Fin n) (Fin n) R) :
+    let run := pMatMulPadded A B
+    n ^ 3 ≤ run.work ∧ run.work ≤ 32 * n ^ 3 ∧
+      run.span = (Nat.clog 2 n) ^ 2 + 5 * Nat.clog 2 n + 1 :=
+  ⟨(pMatMulPadded_work_bounds A B hn).1, (pMatMulPadded_work_bounds A B hn).2,
+    pMatMulPadded_span_eq A B⟩
+
+-- The last row and column survive padding a 3 × 3 input to 4 × 4.
+example :
+    let A : Matrix (Fin 3) (Fin 3) ℤ := !![1, 2, 3; 4, 5, 6; 7, 8, 9]
+    let B : Matrix (Fin 3) (Fin 3) ℤ := !![3, 2, 1; 6, 5, 4; 9, 8, 7]
+    let run := pMatMulPadded A B
+    run.value 2 2 = 102 ∧ run.work = 214 ∧ run.span = 15 ∧
+      (pAddPadded A B).value 2 2 = 16 := by
+  decide +kernel
+
+-- Empty matrices use a single padded scalar and yield an empty product.
+example (A B : Matrix (Fin 0) (Fin 0) ℤ) :
+    (pMatMulPadded A B).value = 0 ∧ (pMatMulPadded A B).work = 1 := by
+  constructor
+  · ext i
+    exact Fin.elim0 i
+  · rw [pMatMulPadded_work_eq]
+    decide +kernel

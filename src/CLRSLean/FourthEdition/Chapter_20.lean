@@ -11,6 +11,7 @@ import CLRSLean.FourthEdition.Chapter_20.Section_20_3_DFS.S5_EdgeClassification
 import CLRSLean.FourthEdition.Chapter_20.Section_20_4_Topological_Sort
 import CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components
 import CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.MergeSortCongr
+import CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearKosaraju
 
 /-!
 # Chapter 20 — Elementary Graph Algorithms
@@ -47,6 +48,10 @@ The supporting implementation pages remain available outside the main sidebar:
 * [SCC Preliminaries](CLRSLean/FourthEdition/Chapter_20/Section_20_3_DFS/S4_SCC/)
 * [Edge Classification](CLRSLean/FourthEdition/Chapter_20/Section_20_3_DFS/S5_EdgeClassification/)
 * [Merge-Sort Congruence](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/MergeSortCongr/)
+* [DFS Finish Stacks](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearDFS/)
+* [Collecting Components in Two Passes](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearSCC/)
+* [Building the Transpose](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearTranspose/)
+* [Linear Work for Kosaraju's Algorithm](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearKosaraju/)
 
 ## Coverage boundary
 
@@ -65,11 +70,20 @@ Topological sorting and SCC instead prove order/partition correctness and use
 work are not included in the DFS {lit}`V + E` controller count. No complete
 linear-time execution theorem for these merge-sorted entry points is claimed.
 
-Kosaraju's second pass also filters the entire vertex set once per component.
+The original Kosaraju routine filters the entire vertex set once per component.
 {lit}`CLRS.Chapter22.Graph.kosarajuComponentsWithFilterCost_cost_eq` counts
 exactly {lit}`n * k` candidate vertices for {lit}`n` vertices and {lit}`k`
 components. Edgeless graphs attain {lit}`n²`. The counter excludes DFS,
 sorting, transpose adjacency construction, and representation costs.
+
+The alternative {lit}`Graph.kosarajuLinear` builds incoming adjacency lists
+by visiting each edge once, then uses DFS finish stacks for both passes.
+{name}`CLRS.Chapter22.Graph.kosarajuLinear_isSCCPartition` proves the output
+is an SCC partition. {name}`CLRS.Chapter22.Graph.kosarajuLinear_cost_eq`
+counts exactly {lit}`5|V| + 3|E|` controller operations on that run. Its first
+pass alone gives a topological order on DAGs in {lit}`2|V| + |E|` operations.
+The model assumes primitive table access and updates, adjacency enumeration
+and constant-time stack pushes. It excludes the costs of representing sets.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.
