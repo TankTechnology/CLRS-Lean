@@ -36,3 +36,63 @@ example (n : Nat) (hn : 0 < n) (rank : (Fin n → Fin n) → Fin n → Nat) :
       ((bucketSortByRankWithCost n (fun i => (a i : Nat)) (rank a)
         (List.finRange n)).2 : ℝ)) ≤ 12 * (n : ℝ) :=
   CLRS.Chapter08.expectedBucketExecutionWork_le n hn rank
+
+universe u
+
+-- §8.1 Lower bounds for sorting
+open CLRS.Chapter08 in
+example (n : ℕ) :
+    2 ≤ n →
+      ∀ {T : SortTree n},
+        CorrectSort T → ∃ π, ↑n / 2 * Real.logb 2 ↑n ≤ ↑(T.runWithCost π).2 :=
+  CLRS.Chapter08.comparisonSort_exists_run_lowerBound n
+
+-- §8.2 Counting sort
+#assert_axioms CLRS.Chapter08.MutableOutput.countingSortArray_correct
+open CLRS.Chapter08 in
+example {α : Type u} [DecidableEq α] (maxKey : ℕ) (key : α → ℕ) (xs : List α) :
+    AllKeysLe key xs maxKey →
+      OrderedBy key
+          (MutableOutput.countingSortArray maxKey key xs).toList ∧
+        (∀ (k : ℕ),
+            bucket key
+                (MutableOutput.countingSortArray maxKey key xs).toList k =
+              bucket key xs k) ∧
+          (∀ (x : α),
+              x ∈ (MutableOutput.countingSortArray maxKey key xs).toList ↔
+                x ∈ xs) ∧
+            (MutableOutput.countingSortArray maxKey key xs).toList.Perm xs :=
+  CLRS.Chapter08.MutableOutput.countingSortArray_correct maxKey key xs
+
+#assert_axioms CLRS.Chapter08.MutableOutput.countingSortArray_indexedWork_le
+open CLRS.Chapter08 in
+example {α : Type u} [DecidableEq α] (maxKey : ℕ) (key : α → ℕ) (xs : List α) :
+    AllKeysLe key xs maxKey →
+      (CountingExecution.execute maxKey key xs).indexedWork ≤
+        6 * (xs.length + maxKey + 1) :=
+  CLRS.Chapter08.MutableOutput.countingSortArray_indexedWork_le maxKey key xs
+
+-- §8.3 Radix sort
+#assert_axioms CLRS.Chapter08.radixSortNatBy_correct_keyOrdered_of_bounded
+open CLRS.Chapter08 in
+example {α : Type u} [DecidableEq α] (base digitCount : ℕ) (key : α → ℕ) (xs : List α) :
+    0 < base →
+      (∀ x ∈ xs, key x < base ^ digitCount) →
+        OrderedBy key (radixSortNatBy base digitCount key xs) ∧
+          (∀ (sample : α),
+              digitClass (baseDigitsLow base digitCount key)
+                  sample (radixSortNatBy base digitCount key xs) =
+                digitClass (baseDigitsLow base digitCount key)
+                  sample xs) ∧
+            (∀ (x : α), x ∈ radixSortNatBy base digitCount key xs ↔ x ∈ xs) ∧
+              (radixSortNatBy base digitCount key xs).Perm xs :=
+  CLRS.Chapter08.radixSortNatBy_correct_keyOrdered_of_bounded base digitCount key xs
+
+#assert_axioms CLRS.Chapter08.radixSortNatBy_cost_eq
+open CLRS.Chapter08 in
+example {α : Type u} [DecidableEq α] (base digitCount : ℕ) (key : α → ℕ) (xs : List α) :
+    0 < base →
+      (radixSortByWithCost (base - 1)
+            (baseDigitsLow base digitCount key) xs).2 =
+        radixSortNatByCost base digitCount xs.length :=
+  CLRS.Chapter08.radixSortNatBy_cost_eq base digitCount key xs

@@ -77,3 +77,36 @@ example [DecidableEq α] (maxKey : Nat) (key : α → Nat) (xs : List α)
     (CountingExecution.execute maxKey key xs).output.toList.Perm xs := by
   rw [CountingExecution.execute_result]
   exact countingSortBy_perm maxKey key xs hxs
+
+example : bucket Prod.fst (MutableOutput.countingSortArray 1 Prod.fst
+    [(1, 10), (0, 20), (1, 30)]).toList 1 = [(1, 10), (1, 30)] := by
+  have h := MutableOutput.countingSortArray_correct 1 Prod.fst
+    [(1, 10), (0, 20), (1, 30)] (by simp [AllKeysLe])
+  exact h.2.1 1
+
+example : (CountingExecution.execute 10 id (List.range 10)).indexedWork ≤ 126 := by
+  apply MutableOutput.countingSortArray_indexedWork_le
+  intro i hi
+  exact (List.mem_range.mp hi).le
+
+private def tagged : List (Nat × Nat) := [(21, 0), (12, 1), (21, 2), (11, 3)]
+
+example : OrderedBy Prod.fst (radixSortNatBy 10 2 Prod.fst tagged) ∧
+    (radixSortNatBy 10 2 Prod.fst tagged).Perm tagged := by
+  have h := radixSortNatBy_correct_keyOrdered_of_bounded 10 2 Prod.fst tagged
+    (by decide) (by simp [tagged])
+  exact ⟨h.1, h.2.2.2⟩
+
+-- One digit sorts by units, losing the ordering by the full key.
+example : radixSortNatBy 10 1 id [10,1] = [10,1] := by native_decide
+
+example (passes : Nat) :
+    (radixSortByWithCost 9 (baseDigitsLow 10 passes Prod.fst) tagged).2 = passes * 28 := by
+  rw [radixSortNatBy_cost_eq 10 passes Prod.fst tagged (by decide)]
+  rfl
+
+example : radixSortByWithCost 9 (baseDigitsLow 10 1 Prod.fst) tagged =
+    ([(21, 0), (21, 2), (11, 3), (12, 1)], 28) := by native_decide
+
+example : radixSortByWithCost 9 (baseDigitsLow 10 0 Prod.fst) tagged = (tagged, 0) := by
+  native_decide

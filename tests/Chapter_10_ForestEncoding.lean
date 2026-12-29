@@ -12,3 +12,6 @@ example : (toLCRSForest branching).preorder = [1,2,3,4,5] := by
   rw [toLCRSForest_preorder]
   native_decide
 example : (toLCRSForest branching).numNodes = 5 := by native_decide
+
+example : ofLCRSForest (toLCRSForest ([] : List (RoseTree Nat))) = [] :=
+  ofLCRSForest_toLCRSForest _

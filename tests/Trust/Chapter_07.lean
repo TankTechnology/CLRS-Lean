@@ -108,3 +108,14 @@ example {a : Array Nat} {lo n : Nat} (fuel : Nat) (hf : n ≤ fuel)
     (hb : lo + n ≤ a.size) (hd : (segment a lo n).Nodup) :
     (program fuel a lo n).expectation (fun o => o.comparisons) = expectedComparisons n :=
   CLRS.Chapter07.Indexed.trace_comparisons fuel hf hb hd
+
+-- §7.2 Performance of quicksort
+#assert_axioms CLRS.Chapter07.quickSortComparisons_quadratic
+example (xs : List ℕ) :
+    quickSortComparisons xs ≤ xs.length * xs.length :=
+  CLRS.Chapter07.quickSortComparisons_quadratic xs
+
+-- §7.4 Analysis of quicksort
+example :
+    CLRS.Chapter03.isBigTheta expectedRunningTime fun n => ↑n * Real.log ↑n :=
+  CLRS.Chapter07.expectedRunningTime_isBigTheta_nlogn

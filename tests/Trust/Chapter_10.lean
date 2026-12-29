@@ -36,3 +36,26 @@ example {α : Type} {q : CLRS.Chapter10.ArrayQueue α} (h : q.Valid) (ops : List
     out.2.Valid ∧ out.2.capacity = q.capacity ∧
       (out.1, out.2.contents) = trace (listStep q.capacity) q.contents ops :=
   CLRS.Chapter10.ArrayQueue.trace_correct h ops
+
+universe u
+
+-- §10.2 Linked lists
+open CLRS.Chapter10 in
+example {α : Type u} (p : α → Bool) (xs : List α) (x : α) :
+    listSearch p xs = some x ↔
+      p x = true ∧
+        ∃ i, ∃ (hi : i < xs.length), xs[i] = x ∧ ∀ (j : ℕ) (hj : j < i), p xs[j] = false :=
+  CLRS.Chapter10.listSearch_eq_some_iff_firstIndex p xs x
+
+#assert_axioms CLRS.Chapter10.mem_listDeleteAll_iff
+open CLRS.Chapter10 in
+example {α : Type u} [DecidableEq α] {x y : α} {xs : List α} :
+    y ∈ listDeleteAll x xs ↔ y ∈ xs ∧ y ≠ x :=
+  CLRS.Chapter10.mem_listDeleteAll_iff
+
+-- §10.3 Representing rooted trees
+#assert_axioms CLRS.Chapter10.ofLCRSForest_toLCRSForest
+open CLRS.Chapter10 in
+example {α : Type u} (f : List (RoseTree α)) :
+    ofLCRSForest (toLCRSForest f) = f :=
+  CLRS.Chapter10.ofLCRSForest_toLCRSForest f
