@@ -35,7 +35,7 @@ jobs:
             .lake/build/lib/lean/CLRSLean
             .lake/build/lib/lean/CLRSLean.*
           key: clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
-      - name: Check v1 theorem trust gate
+      - name: Audit every project theorem and check chapter trust files
         run: python3 scripts/check_v1_trust_gate.py
       - name: Check rotations, LCS, interval insertion and cache validity
         run: python3 scripts/check_lean_tests.py

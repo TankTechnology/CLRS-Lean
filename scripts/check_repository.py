@@ -128,9 +128,14 @@ def strip_lean_comments_and_strings(text: str) -> str:
 
 def check_lean_placeholders() -> None:
     print("==> Lean placeholder policy", flush=True)
-    pattern = re.compile(r"\b(sorry|admit|axiom)\b")
     errors: list[str] = []
-    for source_root in (ROOT / "src" / "CLRSLean", ROOT / "tests"):
+    for source_root in (ROOT / "src", ROOT / "tests"):
+        # Standalone smoke tests may evaluate native code. Library proofs must
+        # remain checkable with the standard axioms alone.
+        tokens = "sorry|admit|axiom"
+        if source_root == ROOT / "src":
+            tokens += "|native_decide"
+        pattern = re.compile(rf"\b({tokens})\b")
         for path in sorted(source_root.rglob("*.lean")):
             code = strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
             for match in pattern.finditer(code):

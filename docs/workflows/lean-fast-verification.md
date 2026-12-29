@@ -56,9 +56,10 @@ python3 scripts/check_lean_tests.py --chapter 20
 python3 scripts/check_v1_trust_gate.py --chapters 20-20
 ```
 
-The test runner uses `lake lean` on each file. The trust gate uses
-`lake env lean`, so build the selected chapters first. For a range including
-33, also build `CLRSLean.Chapter_33` for the online geometry tests.
+The test runner uses `lake lean` on each file. With `--chapters`, the trust
+gate checks only the selected chapter files and the audit command regressions.
+It uses `lake env lean`, so build the selected chapters first. For a range
+including 33, also build `CLRSLean.Chapter_33` for the online geometry tests.
 
 ## 3. Verify the library and regression suites
 
@@ -72,9 +73,25 @@ python3 scripts/check_v1_trust_gate.py
 python3 scripts/check_lean_tests.py
 ```
 
+The default trust gate runs the audit command regressions, checks every project
+theorem, then elaborates the chapter files under `tests/Trust/`, including both
+Chapter 33 files. To run just the project audit and its command regressions, use
+`python3 scripts/check_v1_trust_gate.py --all-theorems`.
+
+The runner generates a temporary Lean file importing every `.lean` source
+under `src/`, including Research and other modules outside the root import
+closure. It uses `lake lean` to build any missing or changed imports. The
+audit fails if a source cannot be mapped to a `CLRSLean` module, the loaded
+module count differs from the source count, or no theorems are found.
+Lean checks every theorem declaration, including private and generated helpers,
+and every project axiom declaration. The only allowed transitive axioms are
+`propext`, `Classical.choice` and `Quot.sound`. This rejects dependencies on
+`sorryAx` and compiler-generated axioms from `native_decide`. The reported
+theorem count includes implementation details. The chapter tests separately
+pin selected public signatures and examples.
+
 The manual **Lean Action CI** workflow runs the metadata checks, library build,
-trust gate and four case suites. The trust gate covers `tests/Trust/`, including
-both Chapter 33 files. The four cases cover pointer rotations, LCS tabulation,
+full trust gate and four case suites. The four cases cover pointer rotations, LCS tabulation,
 interval insertion and cache validity. Select **Also run every Lean interface
 test** to include all `*_Interface.lean` files in the manual run.
 

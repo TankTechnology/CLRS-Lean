@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Unit tests for the v1 flagship trust-gate runner."""
+"""Unit tests for the project and chapter trust-gate runner."""
 
 from __future__ import annotations
 
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+import check_v1_trust_gate as gate
 from check_v1_trust_gate import TrustGateError, run_audits, validate_chapter_files
 
 
@@ -76,9 +78,60 @@ class LeanInvocationTest(unittest.TestCase):
                 return 9 if command[-1] == str(chapter.relative_to(root)) else 0
 
             with self.assertRaisesRegex(TrustGateError, r"Chapter_01\.lean.*exit 9"):
-                run_audits(root, [chapter], command_runner=fail_chapter)
+                run_audits(root, [chapter], all_theorems=False, command_runner=fail_chapter)
 
             self.assertEqual(calls[-1][-1], "tests/Trust/Chapter_01.lean")
+
+    def test_full_gate_fails_on_project_audit_and_cleans_up(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            chapter = write_chapter(root, 1)
+            chapter.with_name("AxiomAudit.lean").touch()
+            for name in ("CLRSLean", "CLRSLean/Audit/Axioms", "CLRSLean/Research/Unlinked"):
+                path = root / "src" / f"{name}.lean"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+
+            def fail_scan(command: list[str], cwd: Path) -> int:
+                if command[:2] != ["lake", "lean"]:
+                    return 0
+                self.assertEqual((cwd / command[-1]).read_text(encoding="utf-8"), (
+                    "import CLRSLean\n"
+                    "import CLRSLean.Audit.Axioms\n"
+                    "import CLRSLean.Research.Unlinked\n\n"
+                    "set_option maxHeartbeats 0 in\n"
+                    "#assert_project_axioms 3\n"
+                ))
+                return 7
+
+            with self.assertRaisesRegex(TrustGateError, r"ProjectAxioms\.lean.*exit 7"):
+                run_audits(root, [chapter], command_runner=fail_scan)
+            self.assertEqual(list(root.glob("clrs_axioms_*")), [])
+
+    def test_rejects_empty_and_unscannable_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaisesRegex(TrustGateError, "requires CLRSLean"):
+                gate.project_audit_source(root)
+            (root / "src").mkdir()
+            for name in ("Other.lean", "CLRSLean.Unlinked.lean"):
+                with self.subTest(name=name):
+                    path = root / "src" / name
+                    path.touch()
+                    with self.assertRaisesRegex(TrustGateError, "cannot audit source"):
+                        gate.project_audit_source(root)
+                    path.unlink()
+
+    def test_default_runs_both_checks_and_focused_flags_select_one(self) -> None:
+        with patch.object(gate, "run_audits") as run, patch("builtins.print"):
+            self.assertEqual(gate.main([]), 0)
+            run.assert_called_with(gate.ROOT, validate_chapter_files(gate.ROOT, 1, 35),
+                                   all_theorems=True)
+            self.assertEqual(gate.main(["--all-theorems"]), 0)
+            run.assert_called_with(gate.ROOT, [], all_theorems=True)
+            self.assertEqual(gate.main(["--chapters", "33-33"]), 0)
+            run.assert_called_with(gate.ROOT, validate_chapter_files(gate.ROOT, 33, 33),
+                                   all_theorems=False)
 
 
 if __name__ == "__main__":
