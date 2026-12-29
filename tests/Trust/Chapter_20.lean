@@ -147,3 +147,20 @@ example :
   intro G
   rw [G.kosarajuLinear_cost_eq]
   simp [G, Graph.edgeCount]
+
+-- §20.2 Breadth-first search
+example {V : Type} [DecidableEq V] (G : Graph V) {s : V}
+    (hs : s ∈ G.vertices) :
+    G.IsCorrectBFSState s (G.bfsState s hs) :=
+  CLRS.Chapter22.Graph.bfsState_correct G hs
+
+example {V : Type} [DecidableEq V] (G : Graph V) {s : V}
+    (hs : s ∈ G.vertices) :
+    (G.bfsStateWithCost s hs).2 ≤ G.vertices.card + G.edgeCount :=
+  CLRS.Chapter22.Graph.bfsStateWithCost_cost_le G hs
+
+-- §20.3 Depth-first search
+#assert_axioms CLRS.Chapter22.Graph.dfs_edge_classification_unique
+example {V : Type} [DecidableEq V] (G : Graph V) {u v : V} :
+    G.Adj u v → ∃! kind, G.HasDFSEdgeKind kind u v :=
+  CLRS.Chapter22.Graph.dfs_edge_classification_unique G

@@ -70,3 +70,66 @@ example {V : Type*} [Fintype V] [DecidableEq V] {G : FlowNetwork V}
       r.augmentations = (execute input).augmentations ∧
       r.cut = (residualBFS r.flow).visited :=
   CLRS.Chapter26.SparseEK.executeEarly_refines input
+
+universe u
+
+-- §24.1 Flow networks
+#assert_axioms CLRS.Chapter26.Flow.value_le_cut_capacity
+open CLRS.Chapter26 in
+example {V : Type u} [Fintype V] [DecidableEq V]
+    {G : FlowNetwork V} (φ ψ : Flow V G) (S : Finset V) :
+    G.s ∈ S → G.t ∉ S → ψ.value ≤ ∑ u ∈ S, ∑ v ∈ Sᶜ, G.c u v :=
+  CLRS.Chapter26.Flow.value_le_cut_capacity φ ψ S
+
+-- §24.3 Maximum bipartite matching
+#assert_axioms CLRS.Chapter26.matchingOfIntegralFlow_size
+open CLRS.Chapter26 in
+example {V : Type u} [Fintype V] [DecidableEq V]
+    {G : BipartiteGraph V}
+    (φ : Flow (V ⊕ Bool) (toFlowNetwork V G))
+    (hint : φ.IsIntegral) :
+    ↑(matchingOfIntegralFlow φ hint).size = φ.value :=
+  CLRS.Chapter26.matchingOfIntegralFlow_size φ hint
+
+-- §24.4 Push-relabel algorithms
+#assert_axioms CLRS.Chapter26.maximal_of_no_overflow
+open CLRS.Chapter26 in
+example {V : Type u} [Fintype V] [DecidableEq V]
+    {G : FlowNetwork V} (φ : Preflow V G) (h : V → ℕ) :
+    IsValidHeight φ h →
+      ∀ (hnoflow : ∀ (u : V), u ≠ G.s → u ≠ G.t → φ.excess u = 0), (φ.toFlow hnoflow).isMaximal :=
+  CLRS.Chapter26.maximal_of_no_overflow φ h
+
+#assert_axioms CLRS.Chapter26.pushBy_validHeight
+open CLRS.Chapter26 in
+example {V : Type u} [Fintype V] [DecidableEq V]
+    {G : FlowNetwork V} (φ : Preflow V G) (h : V → ℕ) :
+    IsValidHeight φ h →
+      ∀ (u v : V) (huv : u ≠ v) (δ : ℝ) (hδ_nonneg : 0 ≤ δ) (hδ_le_excess : δ ≤ φ.excess u)
+        (hδ_le_residual : δ ≤ φ.residualCapacity u v),
+        h u = h v + 1 →
+          IsValidHeight
+            (pushBy φ u v huv δ hδ_nonneg hδ_le_excess hδ_le_residual) h :=
+  CLRS.Chapter26.pushBy_validHeight φ h
+
+#assert_axioms CLRS.Chapter26.relabel_validHeight
+open CLRS.Chapter26 in
+example {V : Type u} [Fintype V] [DecidableEq V]
+    {G : FlowNetwork V} (φ : Preflow V G) (h : V → ℕ) :
+    IsValidHeight φ h →
+      ∀ (u : V),
+        u ≠ G.s →
+          u ≠ G.t →
+            ∀ (hres : ∃ v, φ.residualEdge u v),
+              (∀ (v : V), φ.residualEdge u v → h u ≤ h v) →
+                IsValidHeight φ (relabel φ h u hres) :=
+  CLRS.Chapter26.relabel_validHeight φ h
+
+-- §24.5 Relabel-to-front
+open CLRS.Chapter26 in
+example {V : Type u} [Fintype V] [DecidableEq V]
+    (G : FlowNetwork V) :
+    (RelabelExecution.initializedFlow G).isMaximal ∧
+      RelabelExecution.initializedWork G ≤
+        864 * Fintype.card V * Fintype.card V * Fintype.card V :=
+  CLRS.Chapter26.RelabelExecution.initialized_correct_and_cost G

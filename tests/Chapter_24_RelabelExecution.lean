@@ -35,14 +35,17 @@ example : (initialMachine bottleneck).φ.f 1 0 = -5 := by
 example : (scanMinimum (initialPreflow bottleneck) (initialHeight bottleneck) 1 [0,1,2]).2 = 3 := by simp
 example : (scanMinimum (initialPreflow bottleneck) (initialHeight bottleneck) 1 [0,1,2]).1 = 0 := by
   norm_num [ scanMinimum, Preflow.residualEdge, Preflow.residualCapacity,
-    initialPreflow, initialFunction, initialHeight] <;> norm_num only [Fin.ext_iff, Fin.coe_ofNat_eq_mod, ite_false, ite_true, false_and, true_and]
+    initialPreflow, initialFunction, initialHeight]
+  norm_num only [Fin.ext_iff, Fin.coe_ofNat_eq_mod, ite_false, ite_true, false_and, true_and]
   exact min_eq_right (by decide)
 example : (pushedCache (initialMachine bottleneck) 1 2) 1 = 3 := by
   norm_num [ pushedCache, initialMachine, initialPreflow, initialFunction,
-    Preflow.residualCapacity] <;> norm_num [Fin.ext_iff, Function.update]
+    Preflow.residualCapacity]
+  norm_num [Fin.ext_iff, Function.update]
 example : (pushedCache (initialMachine bottleneck) 1 2) 2 = 2 := by
   norm_num [ pushedCache, initialMachine, initialPreflow, initialFunction,
-    Preflow.residualCapacity] <;> norm_num [Fin.ext_iff, Function.update]
+    Preflow.residualCapacity]
+  norm_num [Fin.ext_iff, Function.update]
 example : reverseOnto ([3,2] : List Nat) [4,5] = ([2,3,4,5], 2) := rfl
 
 /-- This full initialized run must send exactly the bottleneck capacity, despite
@@ -51,7 +54,9 @@ example : (initializedFlow bottleneck).value = 2 := by
   have hlo := initialized_maximum_flow bottleneck witness
   have hhi := Flow.value_le_cut_capacity (initializedFlow bottleneck) (initializedFlow bottleneck)
     ({0,1} : Finset (Fin 3)) (by simp []) (by simp [])
-  have hw : witness.value = 2 := by norm_num [ witness, Flow.value, Fin.sum_univ_succ] <;> norm_num only [Fin.ext_iff, Fin.coe_ofNat_eq_mod, ite_false, ite_true, false_and, true_and]
+  have hw : witness.value = 2 := by
+    norm_num [witness, Flow.value, Fin.sum_univ_succ]
+    norm_num only [Fin.ext_iff, Fin.coe_ofNat_eq_mod, ite_false, ite_true, false_and, true_and]
   rw [hw] at hlo
   have hcompl : ({0,1} : Finset (Fin 3))ᶜ = {2} := by ext u; fin_cases u <;> decide
   rw [hcompl] at hhi
@@ -61,6 +66,9 @@ example : (initializedFlow bottleneck).value = 2 := by
 
 example : (execute (initialMachine bottleneck) (budget (Fin 3))).terminal ≠ none := execute_terminal _
 example : initializedWork bottleneck ≤ 23328 := by simpa using initialized_work_le_cubic bottleneck
+
+example : (initializedFlow bottleneck).isMaximal ∧ initializedWork bottleneck ≤ 23328 := by
+  simpa using initialized_correct_and_cost bottleneck
 
 noncomputable def emptyNetwork : FlowNetwork (Fin 2) where
   c _ _ := 0
