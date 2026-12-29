@@ -18,3 +18,20 @@ example : SearchList.position 2 [1,1,2] = 1 ∧ ([1,1,2] : List Nat).idxOf 2 = 2
 example (xs : List Caching.Page) :
     OnlineCaching.lruMissesGo 2 [] xs ≤ 2 * (Caching.Belady.execute 2 xs).misses + 2 :=
   Caching.Belady.lru_le_belady (by decide) xs
+
+open CLRS.SearchList in
+example : mtfTotalCost [2, 2, 1] [1, 1, 2] ≤
+    4 * strategyTotalCost (fun L _ => L) [2, 2, 1] [1, 1, 2] := by
+  have h := mtf_four_competitive (fun L _ => L) [2, 2, 1] [1, 1, 2] [1, 1, 2]
+    rfl (by simp) (by intros; rfl)
+  rw [show invDist [1, 1, 2] [1, 1, 2] = 0 by decide] at h
+  simpa using h
+
+-- Reversing the comparator's initial order contributes one inversion.
+open CLRS.SearchList in
+example : mtfTotalCost [2, 2, 1] [1, 1, 2] ≤
+    4 * strategyTotalCost (fun L _ => L) [2, 2, 1] [2, 1] + 2 := by
+  have h := mtf_four_competitive (fun L _ => L) [2, 2, 1] [1, 1, 2] [2, 1]
+    (by decide) (by simp) (by intros; rfl)
+  rw [show invDist [1, 1, 2] [2, 1] = 1 by decide] at h
+  exact h

@@ -34,3 +34,13 @@ example (E S : ℝ) (hE : 0 < E) (hES : E < S) :
     (∃ t : ℝ, 0 ≤ t ∧ 0 < CLRS.Elevator.optCost E S t ∧
       CLRS.Elevator.cost E S (S - E) t = (2 - E / S) * CLRS.Elevator.optCost E S t) :=
   CLRS.Elevator.elevator_sharp_threshold E S hE hES
+
+-- §27.2 Maintaining a search list
+open CLRS.SearchList in
+example {α : Type} [DecidableEq α] (A : Strategy α) (σ L M : List α) :
+    L.toFinset = M.toFinset →
+      (∀ x ∈ σ, x ∈ L) →
+        (∀ (L : List α), ∀ x ∈ L, (A L x).toFinset = L.toFinset) →
+          mtfTotalCost σ L ≤
+            4 * strategyTotalCost A σ M + 2 * invDist L M :=
+  CLRS.SearchList.mtf_four_competitive A σ L M

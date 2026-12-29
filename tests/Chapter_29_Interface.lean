@@ -85,3 +85,16 @@ example {m n : ℕ} {P : StandardLP m n}
 
 end Chapter29
 end CLRS
+
+namespace SlackBoundary
+
+open CLRS.Chapter29
+
+private def interval : StandardLP 1 1 := ⟨1, fun _ => 3, 0⟩
+
+example : (∃! s, interval.IsSlackExtension (fun _ => 3) s) ∧
+    interval.slack (fun _ => 3) = 0 ∧ ¬ ∃ s, interval.IsSlackExtension (fun _ => 4) s := by
+  rw [← interval.existsUnique_slackExtension_iff, ← interval.isFeasible_iff_exists_slackExtension]
+  norm_num [interval, StandardLP.slack, StandardLP.IsFeasible, IsNonnegative, funext_iff]
+
+end SlackBoundary
