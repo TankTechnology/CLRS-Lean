@@ -20,3 +20,10 @@ import CLRSLean.FourthEdition.Chapter_03
 #assert_axioms CLRS.Chapter03.complete_growth_hierarchy
 #assert_axioms CLRS.Chapter03.factorial_eq_stirling_mul_exp_robbinsAlpha
 #assert_axioms CLRS.Chapter03.robbinsAlpha_bounds
+
+open Filter CLRS.Chapter03 in
+example {f g : ℕ → ℝ} (hf : ∀ᶠ n in atTop, 0 ≤ f n) (hg : ∀ᶠ n in atTop, 0 ≤ g n) :
+    isBigTheta f g ↔
+      ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∃ n₀ : ℕ, ∀ n, n₀ ≤ n →
+        0 ≤ f n ∧ 0 ≤ g n ∧ c₁ * g n ≤ f n ∧ f n ≤ c₂ * g n :=
+  CLRS.Chapter03.isBigTheta_iff_clrs hf hg

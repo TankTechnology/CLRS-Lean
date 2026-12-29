@@ -147,3 +147,15 @@ example : two.IsMinimumSpanningTree (fun _ => 7)
     (by simp [two]) twoConnected
 example : (ArrayPrim.Indexed.execute triangleAdj ![10,1,2] 0).2 ≤ (2*3+2*3)*(Nat.clog 2 3+2) :=
   ArrayPrim.Indexed.execute_cost_le triangleAdj _ _
+
+-- Either parallel edge can safely be added under a tie.
+private def parallelCut : CLRS.MST.Graph Bool Bool := ⟨fun _ => false, fun _ => true⟩
+private def singletonTrees : Problem Bool := ⟨fun T => ∃ b, T = {b}⟩
+
+example (e : Bool) : SafeEdge singletonTrees (fun _ => 7) ∅ e := by
+  apply safe_edge_of_lightest_crossing (G := parallelCut) (S := {false})
+  refine ⟨by simp [Graph.Crosses, parallelCut], by simp [Graph.Respects],
+    fun _ _ => le_rfl, ?_⟩
+  intro T hT _
+  obtain ⟨b, rfl⟩ := hT.tree
+  exact ⟨b, by simp, by simp [Graph.Crosses, parallelCut], ⟨e, by simp⟩, by simp⟩

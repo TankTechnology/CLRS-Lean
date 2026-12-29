@@ -6,10 +6,10 @@ import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.Compa
 
 This section presents the expected running-time analysis of randomized
 quicksort (CLRS §7.4), building on the expected-comparison development of §7.3.
-The dominant cost of quicksort is comparisons: every other operation performs
-`O(1)` work per comparison, so the running time is (up to a constant factor)
-the number of comparisons.  The analysis therefore bounds the expected number
-of comparisons `E[X]`.
+The unit of work here is one key comparison. For distinct keys the
+indexed execution has this expected count. Equal keys change the law of
+Lomuto partitioning. The bound excludes random sampling, allocation and
+movement of array elements.
 
 The proof is the indicator-variable argument of CLRS §7.4.2: writing
 {lit}`X_ij` for the indicator that the `i`-th and `j`-th smallest elements are
@@ -43,11 +43,10 @@ namespace CLRS
 namespace Chapter07
 
 /--
-The expected running time of randomized quicksort on `n` elements.  Each
-comparison performs `O(1)` work and dominates all other operations, so the
-running time is, up to a constant factor, the number of comparisons.  We take
-the expected number of comparisons `E[X]` as the expected running time,
-matching CLRS §7.4.2.
+The comparison-count model for randomized quicksort on distinct keys.
+The closed form comes from the indicator analysis. The indexed program
+has the same mean on distinct inputs by {lit}`Indexed.expectedCost_eq`.
+No wall-clock or allocation bound follows from the definition.
 -/
 noncomputable def expectedRunningTime (n : ℕ) : ℝ := expectedComparisonsReal n
 

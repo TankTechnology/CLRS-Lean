@@ -36,3 +36,10 @@ private def uneven : CLRS.Probability.Choices Nat :=
 example : uneven.run firstOffset 0 = 0 := by decide
 example : uneven.mean (fun x => x) = 3 / 4 := by
   norm_num [uneven, CLRS.Probability.Choices.mean, Fin.sum_univ_succ]
+
+example : ((program 3 5 [7, 7, 7]).expectation (fun o => o.scanned) : ℝ) ≤ 4 * 3 :=
+  trace_scans 5 [7, 7, 7]
+
+example : (program 1 0 [5]).expectation (fun o => o.scanned) = 1 := by
+  rw [CLRS.Probability.Choices.expectation_eq_mean]
+  decide +kernel

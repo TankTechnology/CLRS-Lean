@@ -1,5 +1,6 @@
 import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort
 import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.IndexedQuicksort
+import CLRSLean.Probability.Traces
 
 /-!
 # Expectation of the indexed quicksort counter
@@ -186,5 +187,12 @@ theorem expectedCost_isBigTheta_nlogn (arrays : Nat → Array Nat)
     rw [expectedCost_eq (hd k), hs]
   rw [he]
   exact expectedComparisons_isBigTheta_nlogn
+
+/-- The weighted sum over completed, replayable runs equals the distinct-key
+comparison formula. Repeated paths to the same result retain their own mass. -/
+theorem trace_comparisons (fuel : Nat) (hf : n ≤ fuel) (hb : lo + n ≤ a.size)
+    (hd : (segment a lo n).Nodup) :
+    (program fuel a lo n).expectation (fun o => o.comparisons) = expectedComparisons n := by
+  rw [Probability.Choices.expectation_eq_mean, program_mean_comparisons fuel hf hb hd]
 
 end CLRS.Chapter07.Indexed

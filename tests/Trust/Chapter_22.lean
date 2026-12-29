@@ -40,3 +40,21 @@ example {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRow
     (hnn : G.Nonneg) (s v : Fin n) :
     G.IsShortestDist s v ((G.sparseDijkstra rows s).1 v) :=
   CLRS.Chapter24.WeightedGraph.sparseDijkstra_correct G rows hnn s v
+
+#assert_axioms CLRS.Chapter24.WeightedGraph.SparseRows.unweighted_adj
+#assert_axioms CLRS.Chapter24.WeightedGraph.SparseRows.unweighted_isDAG
+#assert_axioms CLRS.Chapter24.WeightedGraph.SparseRows.finish_order
+#assert_axioms CLRS.Chapter24.WeightedGraph.countedDAG_refines
+#assert_axioms CLRS.Chapter24.WeightedGraph.countedDAG_correct
+#assert_axioms CLRS.Chapter24.WeightedGraph.countedDAG_eq_of_topo
+#assert_axioms CLRS.Chapter24.WeightedGraph.countedDAG_work
+
+example {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRows)
+    (ha : G.IsAcyclic) (s : Fin n) :
+    let r := G.countedDAG rows s
+    G.IsTopoOrder r.order ∧ ∀ v, G.IsShortestDist s v (r.dist v) :=
+  CLRS.Chapter24.WeightedGraph.countedDAG_correct G rows ha s
+
+example {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRows)
+    (s : Fin n) : (G.countedDAG rows s).work = 4 * n + 2 * G.edges.card + 1 :=
+  CLRS.Chapter24.WeightedGraph.countedDAG_work G rows s

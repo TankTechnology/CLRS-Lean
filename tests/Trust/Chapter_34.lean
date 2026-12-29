@@ -27,3 +27,12 @@ private theorem section34_5_npComplete_bundle :
     CLRS.Chapter34.SUBSETSUM_npComplete⟩
 
 #assert_axioms section34_5_npComplete_bundle
+
+#assert_axioms CLRS.Chapter34.cliqueToVertexCoverMap_mem_VERTEXCOVER_iff
+
+example (input : List CLRS.Chapter34.CliqueSym) :
+    CLRS.Chapter34.cliqueToVertexCoverMap input ∈ CLRS.Chapter34.VERTEXCOVER ↔
+      input ∈ CLRS.Chapter34.GeneralCLIQUE :=
+  CLRS.Chapter34.cliqueToVertexCoverMap_mem_VERTEXCOVER_iff input
+
+#assert_axioms CLRS.Chapter34.threeCNFToGeneralCliqueMap_mem_iff

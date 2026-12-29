@@ -21,7 +21,7 @@ period.
 
 ## Current source
 
-Sections 24.1--24.6 are native fourth-edition sections (flow networks, the
+Sections 24.1--24.5 and Theorem 24.6 have native fourth-edition sources (flow networks, the
 Ford–Fulkerson method with the Edmonds-Karp correctness and work-analysis
 development, maximum bipartite matching, the push-relabel preflow model and its
 operation count, an initialized relabel-to-front execution, and the max-flow min-cut
@@ -32,8 +32,8 @@ theorem), imported directly from
 [Section 24.4](CLRSLean/FourthEdition/Chapter_24/Section_24_4_Push_Relabel/),
 [Section 24.5](CLRSLean/FourthEdition/Chapter_24/Section_24_5_Relabel_To_Front/),
 and
-[Section 24.6](CLRSLean/FourthEdition/Chapter_24/Section_24_6_MaxFlow_MinCut/).
-Section 24.6 is named after the theorem it proves (Theorem 24.6).  Declarations
+[Theorem 24.6](CLRSLean/FourthEdition/Chapter_24/Section_24_6_MaxFlow_MinCut/).
+Theorem 24.6 belongs to Section 24.2. Declarations
 retain the legacy `CLRS.Chapter26` namespace during the compatibility period;
 the third-edition-numbered imports {lit}`CLRSLean.Chapter_26` and
 {lit}`CLRSLean.Chapter_26.Section_26_*` forward to these sources.
@@ -63,6 +63,11 @@ at most {lit}`2VE` augmentations and work at most {lit}`130VE²` when {lit}`E>0`
 empty support costs at most {lit}`V+2`. Here {lit}`V` includes isolated vertices
 and {lit}`E` counts positive-capacity arcs. The proof follows this BFS-selected
 timeline; it does not identify it with the older classical-choice sequence.
+
+{lit}`SparseEK.executeEarly` returns the same flow and augmentation count and
+stops on the first unsuccessful search. The visited vertices form a minimum
+cut. The controller performs exactly one more search than augmentation and
+satisfies both work bounds above.
 
 {lit}`RelabelExecution.initializedFlow` constructs the source-saturated preflow,
 heights, excess cache, current-neighbor cursors, and internal-vertex list. Its

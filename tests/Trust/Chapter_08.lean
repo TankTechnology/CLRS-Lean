@@ -27,3 +27,12 @@ example : CLRS.Chapter08.countingSortBy 5 id [5, 2, 4, 1, 3] = [1, 2, 3, 4, 5] :
 #assert_axioms CLRS.Chapter08.bucketSortByRank_correct
 #assert_axioms CLRS.Chapter08.bucketSortByRankWithCost_work_le
 #assert_axioms CLRS.Chapter08.expectedBucketExecutionWork_isBigO
+
+#assert_axioms CLRS.Chapter08.expectedBucketExecutionWork_le
+
+open CLRS.Chapter08 in
+example (n : Nat) (hn : 0 < n) (rank : (Fin n → Fin n) → Fin n → Nat) :
+    CLRS.Probability.fintypeExpect (fun a : Fin n → Fin n =>
+      ((bucketSortByRankWithCost n (fun i => (a i : Nat)) (rank a)
+        (List.finRange n)).2 : ℝ)) ≤ 12 * (n : ℝ) :=
+  CLRS.Chapter08.expectedBucketExecutionWork_le n hn rank

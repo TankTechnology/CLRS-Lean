@@ -24,3 +24,13 @@ example {Page : Type} [DecidableEq Page] {k : Nat} (hk : 0 < k) :
 #assert_axioms CLRS.OnlineCaching.Schedule.lru_k_competitive
 #assert_axioms CLRS.OnlineCaching.offline_schedule_valid
 #assert_axioms CLRS.SkiRental.skiRental_not_competitive_below
+
+#assert_axioms CLRS.Elevator.elevator_sharp_threshold
+
+example (E S : ℝ) (hE : 0 < E) (hES : E < S) :
+    0 ≤ S - E ∧
+    (∀ t : ℝ, 0 ≤ t → 0 < CLRS.Elevator.optCost E S t ∧
+      CLRS.Elevator.cost E S (S - E) t ≤ (2 - E / S) * CLRS.Elevator.optCost E S t) ∧
+    (∃ t : ℝ, 0 ≤ t ∧ 0 < CLRS.Elevator.optCost E S t ∧
+      CLRS.Elevator.cost E S (S - E) t = (2 - E / S) * CLRS.Elevator.optCost E S t) :=
+  CLRS.Elevator.elevator_sharp_threshold E S hE hES

@@ -17,3 +17,14 @@ import CLRSLean.Chapter_09
 #print axioms CLRS.Chapter09.freshRandomizedSelectExpectedComparisons_linear_bound
 #print axioms CLRS.Chapter09.recursiveMedianOfMediansSelect?_correct
 #print axioms CLRS.Chapter09.recursiveMedianOfMediansComparisonCost_linear_bound
+
+open CLRS.Chapter09
+
+example : minMax? [] = none := rfl
+example : minMax? [8] = some ⟨8, 8, 0⟩ := rfl
+example : minMax? [5, 2, 5] = some ⟨2, 5, 3⟩ := by decide
+
+-- A residual group of two remains after the first full group.
+example (k : Nat) :
+    recursiveMedianOfMediansComparisonCost k [1, 9, 9, 3, 4, 2, 5] ≤ 700 :=
+  recursiveMedianOfMediansComparisonCost_linear_bound k _

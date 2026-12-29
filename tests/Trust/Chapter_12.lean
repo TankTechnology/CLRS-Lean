@@ -19,3 +19,7 @@ example :
     CLRS.Chapter12.BSTree.search 3
       (CLRS.Chapter12.BSTree.insert 3 CLRS.Chapter12.BSTree.empty) = true := by
   decide
+
+open CLRS.Chapter12 CLRS.Chapter12.BSTree in
+example (x : Nat) (t : BSTree) : deleteViaTransplant x t [] = delete x t :=
+  CLRS.Chapter12.BSTree.deleteViaTransplant_eq_delete x t

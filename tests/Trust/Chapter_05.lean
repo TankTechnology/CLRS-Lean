@@ -26,3 +26,7 @@ import CLRSLean.FourthEdition.Chapter_05
 
 example : CLRS.Chapter05.hireAssistant [3, 1, 4, 1, 5, 9, 2, 6] = 4 := by
   decide
+
+open CLRS.Chapter05 in
+example (n : Nat) : uniformPermutationExpectedHires n = expectedHires n :=
+  CLRS.Chapter05.hiringExpectationBridge n

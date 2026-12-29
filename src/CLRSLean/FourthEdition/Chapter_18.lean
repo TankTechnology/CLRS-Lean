@@ -23,6 +23,7 @@ import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.ChildBound
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.Occupancy
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.WellFormed
 import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.PageIO
+import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.FusedBounds
 
 /-!
 # Chapter 18 — B-Trees
@@ -60,8 +61,13 @@ For minimum degree at least two and height `h`, insertion costs at most
 costs at most `8h + 9`. With duplicates an extreme key can also be an internal
 separator, causing repeated replacement walks. {lit}`PageIO.deleteRootIO_counts`
 bounds ordinary reads and writes by `7(h + 1) + 2` and helper reads by
-`(h + 1)²` in this more general model. Each node occupies one page. These
-bounds exclude allocation, reclamation, in-page scans and Lean list copying.
+`(h + 1)²` in this more general model.
+
+The single-descent variant {lit}`PageIO.deleteFused` removes the replacement
+as it finds it. {lit}`PageIO.deleteFused_correct` proves that any well-formed
+input, including repeated keys, yields a well-formed tree with one occurrence
+erased and costs at most `6h + 4` page operations. Each node occupies one page.
+These bounds exclude allocation, reclamation, in-page scans and Lean list copying.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

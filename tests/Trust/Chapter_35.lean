@@ -22,3 +22,11 @@ import CLRSLean.FourthEdition.Chapter_35
 #assert_axioms CLRS.SetCover.greedySetCover_card_approx
 #assert_axioms CLRS.SetCover.greedySetCover_card_ln_approx
 #assert_axioms CLRS.RandomizedLP.VertexCoverLP.execute_correct
+
+open CLRS.ApproxSubsetSum in
+example {xs : List Nat} {t : Nat} {ε : Real} (hε : 0 < ε) (h1 : ε ≤ 1) (ht : 1 ≤ t) :
+    let run := approxSubsetSumWithCost xs t ε
+    run.value ∈ subsetSums xs ∧ run.value ≤ t ∧
+      (optimalSum xs t : Real) ≤ (1 + ε) * (run.value : Real) ∧
+      (run.work : Real) ≤ 48 * ((xs.length : Real) + 1) ^ 2 * (Real.log (t : Real) + 1) / ε :=
+  CLRS.ApproxSubsetSum.approxSubsetSumWithCost_fptas hε h1 ht

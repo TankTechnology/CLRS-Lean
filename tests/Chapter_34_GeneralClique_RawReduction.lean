@@ -26,3 +26,12 @@ example : threeCNFToGeneralCliqueMap (encCNF tooWide) =
   native_decide
 
 end CLRS.Chapter34
+
+namespace CLRS.Chapter34
+
+example (input : List CNFSym) :
+    (threeCNFToGeneralCliqueMap input ∈ GeneralCLIQUE ↔ input ∈ ThreeCNFSat) ∧
+    (threeCNFToGeneralCliqueMap input).length ≤ 64 * (input.length + 1) ^ 3 :=
+  ⟨threeCNFToGeneralCliqueMap_mem_iff input, threeCNFToGeneralCliqueMap_length input⟩
+
+end CLRS.Chapter34

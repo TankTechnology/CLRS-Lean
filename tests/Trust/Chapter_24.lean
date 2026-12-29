@@ -39,3 +39,34 @@ example :
 #assert_axioms CLRS.Chapter26.RelabelExecution.initialized_work_le_cubic
 #assert_axioms CLRS.Chapter26.RelabelExecution.initialized_correct_and_cost
 #assert_axioms CLRS.Chapter26.SparseEK.execute_work_uniform
+
+#assert_axioms CLRS.Chapter26.SparseEK.executeEarly_refines
+#assert_axioms CLRS.Chapter26.SparseEK.executeEarly_maximal
+#assert_axioms CLRS.Chapter26.SparseEK.executeEarly_searches
+#assert_axioms CLRS.Chapter26.SparseEK.executeEarly_augmentations_le
+#assert_axioms CLRS.Chapter26.SparseEK.executeEarly_cut
+#assert_axioms CLRS.Chapter26.SparseEK.executeEarly_minimum
+#assert_axioms CLRS.Chapter26.SparseEK.executeEarly_work_bound
+#assert_axioms CLRS.Chapter26.SparseEK.executeEarly_work_empty
+
+open CLRS.Chapter26 CLRS.Chapter26.SparseEK
+
+example {V : Type*} [Fintype V] [DecidableEq V] {G : FlowNetwork V}
+    (input : CapacityInput G) :
+    let r := executeEarly input
+    G.s ∈ r.cut ∧ G.t ∉ r.cut ∧ r.flow.value = ∑ u ∈ r.cut, ∑ v ∈ r.cutᶜ, G.c u v :=
+  CLRS.Chapter26.SparseEK.executeEarly_cut input
+
+example {V : Type*} [Fintype V] [DecidableEq V] {G : FlowNetwork V}
+    (input : CapacityInput G) :
+    (executeEarly input).searches = (executeEarly input).augmentations + 1 :=
+  CLRS.Chapter26.SparseEK.executeEarly_searches input
+
+example {V : Type*} [Fintype V] [DecidableEq V] {G : FlowNetwork V}
+    (input : CapacityInput G) :
+    let r := executeEarly input
+    r.exhausted = false ∧ r.searches = r.augmentations + 1 ∧
+      r.flow = (execute input).flow ∧ r.work ≤ (execute input).work ∧
+      r.augmentations = (execute input).augmentations ∧
+      r.cut = (residualBFS r.flow).visited :=
+  CLRS.Chapter26.SparseEK.executeEarly_refines input

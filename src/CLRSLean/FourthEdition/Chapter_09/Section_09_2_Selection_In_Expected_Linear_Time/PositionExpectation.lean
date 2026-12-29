@@ -1,5 +1,6 @@
 import CLRSLean.FourthEdition.Chapter_09.Section_09_2_Selection_In_Expected_Linear_Time.PositionSelect
 import CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.Randomized_Select
+import CLRSLean.Probability.Traces
 
 /-!
 # Expected work of RANDOMIZED-SELECT by position
@@ -118,5 +119,12 @@ theorem expectedComparisons_linear (k : Nat) (xs : List Nat) :
       (c := 2) (fun _ ho => by exact_mod_cast ho.comparisons)
     exact_mod_cast bound
   linarith [expectedScans_linear k xs]
+
+/-- Sum over actual position histories. Equal keys at different offsets keep
+their separate probabilities, including for a rank outside the list. -/
+theorem trace_scans (k : Nat) (xs : List Nat) :
+    ((program xs.length k xs).expectation (fun o => o.scanned) : ℝ) ≤ 4 * xs.length := by
+  rw [Probability.Choices.expectation_eq_mean]
+  exact expectedScans_linear k xs
 
 end CLRS.Chapter09.PositionSelect
