@@ -258,3 +258,11 @@ theorem shortest_path_nondec (φ : Flow V G) (p : ShortestAugmentingPath φ)
 
 end Chapter26
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Residual representations for Edmonds–Karp](CLRSLean/FourthEdition/Chapter_24/Section_24_2_Edmonds_Karp/SparseExecution/)
+* [Stopping at the first failed search](CLRSLean/FourthEdition/Chapter_24/Section_24_2_Edmonds_Karp/SparseExecution/EarlyStop/)
+* [Indexed residual arcs and cancellation](CLRSLean/FourthEdition/Chapter_24/Section_24_2_Edmonds_Karp/SparseExecution/Indexed/)
+-/

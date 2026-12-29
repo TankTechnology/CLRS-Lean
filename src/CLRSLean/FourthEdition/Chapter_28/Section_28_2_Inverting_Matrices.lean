@@ -18,6 +18,7 @@ Main results:
   permutation matrix of the inverse permutation.
 - Lemma {lit}`permMatrix_mul_inv`: a permutation matrix left-multiplied by its
   inverse is the identity.
+- [A shared factorization and one solve per column](CLRSLean/FourthEdition/Chapter_28/Section_28_2_Inverting_Matrices/Execution/)
 
 Notation conventions:
 

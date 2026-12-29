@@ -75,3 +75,9 @@ example :
   native_decide
 
 end CLRS.Chapter30
+
+open CLRS.Chapter30 in
+example : idft (-1 : ℚ) ![(8 : ℚ), -2] = ![(3 : ℚ), 5] := by
+  have h : dft (-1 : ℚ) ![(3 : ℚ), 5] = ![(8 : ℚ), -2] := by native_decide
+  rw [← h]
+  exact idft_dft (by decide) (IsPrimitiveRoot.neg_one 0 (by norm_num)) _

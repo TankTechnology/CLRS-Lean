@@ -3,6 +3,7 @@ import CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.S1_Cache_M
 import CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.S2_Farthest_In_Future
 import CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.S3_Optimality
 import CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.EmptyStart
+import CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.Capacity
 
 /-!
 # 15.4. Offline caching
@@ -14,6 +15,12 @@ the finite-trace exchange proof that the policy is optimal.
 
 Main results:
 
+- `Belady.execute k σ` computes misses and final residents from an empty cache.
+- `Belady.execute_isLeast` proves that this cost is achieved and minimal over
+  all §27.3 schedules at any positive capacity, including traces too short to
+  fill the cache. `Belady.execute_of_fits` counts first loads exactly whenever
+  the distinct pages fit.
+- `Belady.lru_le_belady` compares the actual LRU miss count to that optimum.
 - `Policy` / `Policy.step` / `misses`: the caching model (CLRS §15.4)
 - `nextUse`: the next request position of a page at or after a position
 - `Farther`: the "at least as far in the future" order
@@ -29,14 +36,11 @@ Main results:
 
 Completion boundary:
 
-- The mathematical offline-caching optimality theorem is complete for finite
-  request lists.  Both a nonempty eviction-phase cache and the literal empty
-  start of the core transition semantics are covered. The latter has capacity
-  one after the first load. For larger capacities, `compulsoryFillCost` only adds
-  a supplied common cost to a supplied nonempty resident set and remaining suffix;
-  no general capacity-parametric empty-start fill execution is proved here.
-  Pointer-level cache mutation, RAM costs, and hardware caching behavior are
-  separate implementation refinements and are not claimed here.
+- The capacity-dependent execution counts misses, including compulsory loads.
+  With a free slot it keeps every resident. At capacity it evicts a page with
+  the latest next use, giving priority to pages never requested again.
+  `compulsoryFillCost` remains a separate arithmetic lemma with supplied inputs.
+  Pointer-level mutation, RAM costs and hardware caching are outside this model.
 
 Notation conventions used in this section:
 
@@ -52,7 +56,8 @@ The section is split into the following sub-modules:
 * [Cache Model](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/S1_Cache_Model/)
 * [Farthest-In-Future Eviction](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/S2_Farthest_In_Future/)
 * [Optimality](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/S3_Optimality/)
-* [Empty-start optimality](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/EmptyStart/)
+* [Arbitrary capacity](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Capacity/)
+* [Capacity-one empty start](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/EmptyStart/)
 * [Optimality proof overview](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Optimality/)
 * [Trace-coupling proof](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Optimality/Trace/)
 * [Legal cache traces](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Optimality/Trace/A1_LegalTrace/)
@@ -61,4 +66,10 @@ The section is split into the following sub-modules:
 * [Coupling correctness](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Optimality/Trace/A4_CouplingCorrect/)
 * [One-step FIF exchange](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Optimality/Trace/A5_Exchange/)
 * [Finite exchange iteration](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Optimality/Trace/A6_Iteration/)
+-/
+
+/-!
+## Related proofs and executions
+
+* [Indexed farthest-in-future eviction](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/IndexedEviction/)
 -/

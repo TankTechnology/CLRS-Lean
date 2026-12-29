@@ -8,6 +8,7 @@ import CLRSLean.FourthEdition.Chapter_35.Section_35_5_The_Subset_Sum_Problem.Cos
 import CLRSLean.FourthEdition.Chapter_35.Section_35_2_The_Traveling_Salesperson_Problem.GraphExecution
 import CLRSLean.FourthEdition.Chapter_35.Section_35_3_The_Set_Covering_Problem.ReturnedFamily
 import CLRSLean.FourthEdition.Chapter_35.Section_35_4_Randomization_And_Linear_Programming.VertexCoverLP
+import CLRSLean.FourthEdition.Chapter_35.Section_35_4_Randomization_And_Linear_Programming.Conditional
 
 /-!
 # Chapter 35 — Approximation Algorithms
@@ -20,6 +21,11 @@ period.
 No legacy source is promoted into this chapter.
 
 ## Coverage boundary
+
+{lit}`Conditional.choose_approx` derandomizes MAX-3-CNF by comparing scaled
+integer penalties at each bit. The returned assignment satisfies at least
+seven eighths of the unweighted clauses when each clause uses three distinct
+variables. No machine-time bound is asserted.
 
 Status: main-proof-complete.
 

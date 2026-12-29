@@ -493,6 +493,16 @@ theorem fasterAPSPCost_le_n_four (G : WeightedGraph V) :
           Nat.mul_le_mul hsq (Nat.le_refl _)
     _ = Fintype.card V * Fintype.card V * Fintype.card V * Fintype.card V := by ac_rfl
 
+/-! ## General triangle inequality -/
+
+/-- Specialize the two-endpoint inequality from Section 22.1 to a complete
+distance row. The edge weight may be negative, including on the last edge
+of a shortest walk. -/
+theorem isShortestDist_edge_ineq (s u v : V) (δ : V → WithTop ℝ)
+    (hδ : ∀ t, G.IsShortestDist s t (δ t)) (h_edge : (u, v) ∈ G.edges) :
+    δ v ≤ δ u + (G.w u v : WithTop ℝ) :=
+  IsShortestDist.le_add_edge G (hδ u) (hδ v) h_edge
+
 end WeightedGraph
 end Chapter24
 end CLRS

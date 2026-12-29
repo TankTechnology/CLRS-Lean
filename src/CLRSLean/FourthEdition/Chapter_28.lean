@@ -2,7 +2,9 @@ import CLRSLean.Chapter_28
 import CLRSLean.FourthEdition.Chapter_28.Section_28_1_Linear_Equations
 import CLRSLean.FourthEdition.Chapter_28.Section_28_1_Linear_Equations.ExecutableLUP
 import CLRSLean.FourthEdition.Chapter_28.Section_28_2_Inverting_Matrices
+import CLRSLean.FourthEdition.Chapter_28.Section_28_2_Inverting_Matrices.Execution
 import CLRSLean.FourthEdition.Chapter_28.Section_28_3_Symmetric_Positive_Definite
+import CLRSLean.FourthEdition.Chapter_28.Section_28_3_Symmetric_Positive_Definite.Counted
 
 /-!
 # Chapter 28 — Matrix Operations
@@ -44,8 +46,17 @@ indexing rather than a hidden matrix-vector product.  These are exact-field unit
 decidable zero testing; floating-point stability, mutable storage, allocation,
 and bit/RAM costs remain outside this boundary. The older numerical
 substitution, decomposition, inversion and Cholesky budgets have separate
-{lit}`isBigO` proofs; those statements are upper bounds. Only the costed LUP
-decomposition/solve results described above are attached to those executions.
+{lit}`isBigO` proofs; those statements are upper bounds.
+
+{lit}`inverseWithCost` factors the input once, then solves for each column
+of the identity. A singular input stops after the failed decomposition.
+On success both inverse identities hold. The combined counter is bounded
+by {lit}`6n³` on every input, excluding output assembly. The algebraic model
+assumes reuse of intermediate entries.
+
+Section 28.3 also counts Cholesky elimination. On positive-definite inputs the
+computed factor has positive diagonal and reconstructs the matrix. With shared
+entries, the roots, divisions and arithmetic updates cost at most n³.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

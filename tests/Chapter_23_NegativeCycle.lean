@@ -61,3 +61,21 @@ example : isolatedCycle.detectsNegativeCycle = true := by
 #assert_axioms cycleFloydWarshall_negative_iff_closed_walk
 #assert_axioms detectsNegativeCycle_iff
 #assert_axioms cycleFloydWarshall_isShortestDist
+
+-- An isolated negative loop elsewhere does not invent a path to its vertex.
+example : isolatedCycle.fwReconstructPath false true = [] := by
+  apply isolatedCycle.fwReconstructPath_of_unreachable
+  rintro ⟨p, hp⟩
+  cases p with
+  | nil => simpa using hp.head
+  | cons x xs =>
+    have hx : x = false := by simpa using hp.head
+    subst x
+    cases xs with
+    | nil => simpa using hp.last
+    | cons y ys =>
+      have h : isolatedCycle.Adj false y := hp.chain.rel_head
+      simp [isolatedCycle, Adj] at h
+
+example : noEdges.fwReconstructPath 0 0 = [0] :=
+  reconstructPathFuel_ne_nil _ _ 0 0 (by simp) rfl

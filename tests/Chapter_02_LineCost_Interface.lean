@@ -20,3 +20,10 @@ example :
         decrements := 0
         finalAssignments := 4 } := by
   decide
+
+-- With n = 1 every line after the outer loop test is unreachable.
+open CLRS.Chapter02 in
+example (costs : InsertionSortLineCosts) (t : Nat → Nat) :
+    insertionSortRunningTime costs 1 t = costs.c₁ := by
+  rw [insertionSortRunningTime_eq_textbook_sum]
+  simp [insertionSortWhileTestSum, insertionSortBodyIterationSum]

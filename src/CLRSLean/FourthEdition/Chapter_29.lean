@@ -1,6 +1,7 @@
 import CLRSLean.Chapter_29
 import CLRSLean.FourthEdition.Chapter_29.Section_29_1_Standard_And_Slack_Forms
 import CLRSLean.FourthEdition.Chapter_29.Section_29_2_Formulating_Problems_As_Linear_Programs
+import CLRSLean.FourthEdition.Chapter_29.Section_29_2_Formulating_Problems_As_Linear_Programs.NetFlow
 import CLRSLean.FourthEdition.Chapter_29.Section_29_3_Duality
 import CLRSLean.FourthEdition.Chapter_29.Section_29_3_Duality.GeneralStrongDuality
 import CLRSLean.FourthEdition.Chapter_29.Section_29_1_Standard_And_Slack_Forms.SolverWrapper
@@ -52,6 +53,10 @@ The supporting implementation pages remain available outside the main sidebar:
 * [General Strong Duality](CLRSLean/FourthEdition/Chapter_29/Section_29_3_Duality/GeneralStrongDuality/)
 
 ## Coverage boundary
+
+{lit}`MaximumFlowLP.optimal_iff_cut` transfers the cut certificate from
+Chapter 24. Converting to net flow can cancel antiparallel arcs. Converting
+back preserves the objective and feasibility.
 
 The native sections supply the represented fourth-edition linear-programming
 sections (§29.1 formulations and algorithms, §29.2 formulating problems,

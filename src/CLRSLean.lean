@@ -76,8 +76,9 @@ zero edition-coverage gap units in the current ledger. A separate
 entries, including Fibonacci heaps, van Emde Boas trees, and computational
 geometry.
 
-The Lean-native trust gate checks a flagship declaration for every chapter and
-allows only the standard {lit}`propext`, {lit}`Classical.choice`, and
+The Lean-native trust gate checks the Chapter 1 guide import and audits
+selected declarations in the 34 theorem-bearing chapters. It allows only
+the standard {lit}`propext`, {lit}`Classical.choice`, and
 {lit}`Quot.sound` axioms. Completion refers to this reviewed theorem inventory
 and its explicit models. It does not include every exercise, chapter-end
 problem, or low-level implementation refinement.

@@ -7,9 +7,8 @@ import re
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
-from functools import lru_cache
 
-from scripts.check_literate_config import parse_order_children
+from scripts.check_literate_config import canonical_sections
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,17 +31,6 @@ MODULE_TREE_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 VOID_ELEMENTS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
-
-
-@lru_cache(maxsize=1)
-def canonical_sections() -> frozenset[str]:
-    orders = parse_order_children((ROOT / "literate.toml").read_text(encoding="utf-8"))
-    return frozenset(
-        child for parent, children in orders.items()
-        if re.fullmatch(r"CLRSLean\.FourthEdition\.Chapter_[0-9]{2}", parent)
-        for child in children
-        if child.startswith(parent + ".Section_") and child.count(".") == 3
-    )
 
 
 def is_reader_sidebar_module(module_name: str) -> bool:

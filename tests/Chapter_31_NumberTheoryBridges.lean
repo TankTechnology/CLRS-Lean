@@ -28,3 +28,9 @@ example (m : Nat) : rsaDecrypt (rsaKeyGen 3 5 3).2.2 (rsaKeyGen 3 5 3).1
 #assert_axioms euclidWithCount_spec
 #assert_axioms rsaKeyGen_roundTrip_mod
 #assert_axioms rsaKeyGen_roundTrip
+
+-- The first argument controls termination. A zero second argument takes
+-- one division when the first is positive.
+example (a : Nat) : euclidWithCount (a + 1) 0 = (a + 1, 1) := by
+  rw [euclidWithCount_spec]
+  simp [euclid, euclidDivisions]

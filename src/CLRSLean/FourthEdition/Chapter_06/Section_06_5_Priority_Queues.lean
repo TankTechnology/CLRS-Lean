@@ -55,6 +55,8 @@ Implementation detail:
 - [Basic insertion proof](CLRSLean/FourthEdition/Chapter_06/Section_06_5_Priority_Queues/Insert/Basic/)
 - [Checked active-prefix proof](CLRSLean/FourthEdition/Chapter_06/Section_06_5_Priority_Queues/Insert/Checked/)
 - [Logarithmic cost proof](CLRSLean/FourthEdition/Chapter_06/Section_06_5_Priority_Queues/Insert/Cost/)
+- [Active keys after updates and deletion](CLRSLean/FourthEdition/Chapter_06/Section_06_5_Priority_Queues/ActivePrefix/)
+- [Indexed minimum queue for graph algorithms](CLRSLean/FourthEdition/Chapter_06/Section_06_5_Priority_Queues/IndexedMin/)
 
 Current gap:
 
@@ -883,3 +885,9 @@ theorem arrayHeapDelete?_state_correct {a rest : List Nat}
 
 end Chapter06
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Max-priority queue traces](CLRSLean/FourthEdition/Chapter_06/Section_06_5_Priority_Queues/QueueTrace/)
+-/

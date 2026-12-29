@@ -3,8 +3,9 @@ import CLRSLean.FourthEdition.Chapter_32.Section_32_1_String_Model
 import CLRSLean.FourthEdition.Chapter_32.Section_32_1_String_Model.Naive_Matcher
 import CLRSLean.FourthEdition.Chapter_32.Section_32_2_Rabin_Karp
 import CLRSLean.FourthEdition.Chapter_32.Section_32_3_Finite_Automata
-import CLRSLean.FourthEdition.Chapter_32.Section_32_4_Knuth_Morris_Pratt
+import CLRSLean.FourthEdition.Chapter_32.Section_32_4_Knuth_Morris_Pratt.Execution
 import CLRSLean.FourthEdition.Chapter_32.Section_32_5_Suffix_Arrays
+import CLRSLean.FourthEdition.Chapter_32.Section_32_5_Suffix_Arrays.Index
 import CLRSLean.FourthEdition.Chapter_32.Section_32_2_Rabin_Karp.CachedPower
 import CLRSLean.FourthEdition.Chapter_32.Section_32_3_Finite_Automata.CachedScan
 
@@ -57,8 +58,17 @@ constant-time. No efficient table-construction runtime is claimed.
 Suffix-array sorting counts whole-suffix comparisons, not character work.
 Binary queries exclude construction, list indexing and result materialization.
 Their empty-pattern results range over stored positions {lit}`0,...,n-1`,
-omitting the terminal boundary {lit}`n`. KMP retains its proved execution
-control-step metric and its existing storage-cost boundary.
+omitting the terminal boundary {lit}`n`. The reusable {lit}`SuffixIndex`
+implementation logs probe positions and character comparisons. Its batch
+bound charges construction once and adds a copy per reported match. Seeking
+a suffix in the list representing the text is outside this charge.
+
+{lit}`KMPExecution.execute` shares one counted failure table with a scan
+that stores the number of characters read. The returned shifts agree with
+the naive matcher. Preprocessing and scanning take at most
+`2|P| + 2|T| + 1` control steps in total. The charge excludes list length traversals,
+indexing, appends, allocation, symbol equality internals and output construction
+for nonempty patterns.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

@@ -6,6 +6,7 @@ import CLRSLean.FourthEdition.Chapter_26.Section_26_1_Multithreading_Model.S3_Gr
 import CLRSLean.FourthEdition.Chapter_26.Section_26_1_Multithreading_Model.S4_ExecutableScheduler
 import CLRSLean.FourthEdition.Chapter_26.Section_26_1_Multithreading_Model.S5_SpawnTreeAndLoops
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_Parallel_Matrix_Multiplication
+import CLRSLean.FourthEdition.Chapter_26.Section_26_2_Parallel_Matrix_Multiplication.SevenProducts
 import CLRSLean.FourthEdition.Chapter_26.Section_26_3_Parallel_Merge_Sort
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelStrassen
 
@@ -39,13 +40,16 @@ The supporting implementation pages remain available outside the main sidebar:
 
 The native sections supply the represented fourth-edition parallel
 sections (§26.1 fork-join basics, §26.2 parallel matrix multiplication,
-§26.3 parallel merge sort). The actual matrix constructors take a depth
-{lit}`k` and operate on dimension {lit}`2^k`. Their exact carried work/span
-proofs apply to those executions. The all-input asymptotic theorems bound
-numerical recurrence extensions at arbitrary {lit}`n`; they do not construct
-a padding/unpadding execution for arbitrary matrix dimensions. The completing
-greedy scheduler and executed merge/merge-sort work/span results retain their
-stated domains.
+§26.3 parallel merge sort). For arbitrary square dimensions, the padded
+P-ADD and P-MATMUL executions return the ordinary sum and product. Their
+work and span bounds charge scalar operations and fork/join nodes on the
+full padded square. Functional indexing, padding, and cropping are uncharged.
+The completing greedy scheduler and executed merge/merge-sort work/span
+results retain their stated domains.
+
+Section 26.2 also implements Strassen multiplication with seven recursive
+products in parallel, six charged forks, and eighteen elementwise traversals.
+Each traversal forks recursively on the four quadrants.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

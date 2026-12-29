@@ -7,6 +7,7 @@ import CLRSLean.FourthEdition.Chapter_04.Section_04_6_Continuous_Master_Theorem
 import CLRSLean.FourthEdition.Chapter_04.Section_04_7_Akra_Bazzi
 import CLRSLean.FourthEdition.Chapter_04.Section_04_7_Akra_Bazzi.Generalized
 import CLRSLean.FourthEdition.Chapter_04.MatrixExecution
+import CLRSLean.FourthEdition.Chapter_04.Section_04_2_Strassen_Algorithm.PaddedExecution
 
 /-!
 # Chapter 4 — Divide-and-Conquer
@@ -55,11 +56,14 @@ period; the third-edition-numbered imports {lit}`CLRSLean.Chapter_04` and
 
 ## Coverage boundary
 
-The proved boundary consists of the models and hypotheses stated above. Matrix
-execution uses depth-indexed power-of-two squares; {lit}`padOne` embeds one such
-square into the next depth and is not an arbitrary-dimension padding interface.
-Its counter charges scalar ring operations, excluding indexing, allocation, and
-the internal cost of each scalar operation. The continuous layer is a real-valued
+The recursive kernels use depth-indexed power-of-two squares. For arbitrary
+square inputs {lit}`MatrixExecution.paddedRun` takes the empty case separately
+and pads positive sides to the least enclosing power of two. Cropping recovers
+the matrix product. Scalar work lies between {lit}`n³` and {lit}`16n³` for the
+eight-product kernel, and between {lit}`n^(log₂ 7)` and {lit}`49n^(log₂ 7)`
+for Strassen. Packing and cropping account for at most {lit}`9n²` materialized
+entries separately. The counters exclude indexing, allocation and the internal
+cost of each scalar operation. The continuous layer is a real-valued
 geometric calculation at natural depth. Akra–Bazzi retains monotone forcing
 between positive multiples of one monomial and explicit floor children; it does
 not assert unrestricted forcing or perturbations. Maximum subarray belongs to

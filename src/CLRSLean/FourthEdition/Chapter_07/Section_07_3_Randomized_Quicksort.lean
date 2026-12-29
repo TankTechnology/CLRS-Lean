@@ -45,6 +45,8 @@ Notation conventions:
 - {lit}`harmonic n` : {lit}`H_n`, the {lit}`n`-th harmonic number in {lit}`Q`
 - {lit}`expectedComparisons n` : {lit}`T(n)`, expected number of comparisons
   for randomized quicksort on {lit}`n` distinct elements
+* [Quicksort on an array segment](CLRSLean/FourthEdition/Chapter_07/Section_07_3_Randomized_Quicksort/IndexedQuicksort/)
+* [Fresh pivot choices and expected comparisons](CLRSLean/FourthEdition/Chapter_07/Section_07_3_Randomized_Quicksort/IndexedExpectation/)
 -/
 
 namespace CLRS
@@ -648,3 +650,9 @@ theorem sum_compared_prob_eq_expectedComparisons (n : ℕ) :
 
 end Chapter07
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Random pivots with repeated keys](CLRSLean/FourthEdition/Chapter_07/Section_07_3_Randomized_Quicksort/Multiplicity/)
+-/

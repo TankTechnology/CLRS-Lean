@@ -34,8 +34,9 @@ function* `π` on the pattern, then scanning the text once, falling back along
   transition `δ(q, a)`.
 - `kmpMatcher_correct` — `kmpMatcher P T` agrees with `naiveMatcher T P`
   (all and only matches), with `kmpMatcher_sound`/`kmpMatcher_complete`.
-- `kmpTotalCost_le` — the costed prefix construction plus costed scan runs in
-  linear time `O(|P| + |T|)`.
+- {lit}`kmpTotalCost_le` bounds prefix and scan control steps by {lit}`2|P| + 2|T| + 1`.
+  The charge excludes list length traversals, indexing, appends, allocation,
+  symbol equality internals and output construction for nonempty patterns.
 
 Notation conventions used in this section:
 
@@ -1130,10 +1131,10 @@ theorem kmpMatcher_complete (P T : Text α) (s : ℕ) (h : matchesAt T P s) : s 
 
 The functions below instrument the executable KMP operations with an abstract
 unit control-step count: one unit per failure-link traversal plus one unit per
-character processed.  The metric charges the potentially super-constant part of
-the algorithm — the `while q > 0 ∧ P[q] ≠ c` fallback loop — so that a linear
-bound on this metric is a real statement about the executable scan.  Erasure
-theorems (`*_result`) show the costed functions project to the plain
+character processed. The scan can traverse the pattern to compute its length
+at each step. Such traversals and other list operations are outside this
+control-step metric. For the empty pattern the counter charges each output.
+The erasure theorems show that the costed functions project to the plain
 executables above.
 -/
 
@@ -1197,11 +1198,13 @@ def computePrefixGoWithCost (P : Text α) (π : List ℕ) (k : ℕ)
     (hinv : ∀ i, π.getD i 0 < i + 1) (hk_lt : k < π.length) : Text α → List ℕ × ℕ × ℕ
   | [] => (π, 0, k)
   | c :: rest =>
-      let k' := (failureFollowWithCost P π c k hinv).1
-      let cf := (failureFollowWithCost P π c k hinv).2
+      let follow := failureFollowWithCost P π c k hinv
+      let k' := follow.1
+      let cf := follow.2
       let k'' := if (P.getD k' default) = c then k' + 1 else 0
       have hk'le : k' ≤ k := by
         have hcost := failureFollowWithCost_cost_add_le P π c k hinv
+        change (failureFollowWithCost P π c k hinv).1 ≤ k
         omega
       have hk'lt : k' < π.length := lt_of_le_of_lt hk'le hk_lt
       have hk''le : k'' ≤ π.length := by
@@ -1338,8 +1341,9 @@ def kmpScanWithCost (P : Text α) (π : List ℕ) (m : ℕ) (scanned : Text α) 
     (hinv : ∀ i, π.getD i 0 < i + 1) : Text α → List ℕ × ℕ × ℕ
   | [] => (if q == m then [scanned.length - m] else [], 0, q)
   | c :: rest =>
-      let q' := (kmpStepWithCost P π q c hinv).1
-      let cstep := (kmpStepWithCost P π q c hinv).2
+      let step := kmpStepWithCost P π q c hinv
+      let q' := step.1
+      let cstep := step.2
       let r := kmpScanWithCost P π m (scanned ++ [c]) q' hinv rest
       (if q == m then (scanned.length - m) :: r.1 else r.1, cstep + r.2.1, r.2.2)
 
@@ -1405,8 +1409,8 @@ def kmpTotalCost (P T : Text α) : ℕ :=
 
 /--
 **KMP total cost.**  The instrumented prefix construction plus the instrumented
-all-occurrences scan costs at most `2·|P| + 2·|T| + 1` control steps, i.e. the
-KMP algorithm runs in linear time `O(|P| + |T|)` (CLRS §32.4).
+all-occurrences scan together use at most `2·|P| + 2·|T| + 1` control steps.
+The two counters are realized jointly in `KMPExecution.execute_correct`.
 -/
 theorem kmpTotalCost_le (P T : Text α) :
     kmpTotalCost P T ≤ 2 * P.length + 2 * T.length + 1 := by

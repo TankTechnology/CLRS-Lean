@@ -11,7 +11,7 @@ set_option linter.unusedSectionVars false
 * `Through` predicate and walk-splitting lemmas (`through_subwalk_left`,
   `through_subwalk_right`) — **Lemma 23.7** core machinery.
 * `D_le_simpleWalk` — the main induction (**Lemma 23.7**).
-* `floydWarshall_le_walk` — lower bound via cycle removal from Ch24.
+* {lit}`floydWarshall_le_walk` — lower bound via cycle removal from Section 22.1.
 * `D_attainable` — walk concatenation (DP values are realized).
 * `floydWarshall_isShortestDist` — **Theorem 23.8**.
 * `Pi` — predecessor matrix Π (parallel recurrence alongside `D`).
@@ -26,9 +26,9 @@ set_option linter.unusedSectionVars false
 * `Pi_D_ge` — optimal-substructure lower bound for the predecessor matrix.
 * `floydWarshallPi_D_eq` — `floydWarshall i j = floydWarshall i k + w(k,j)`
   when `floydWarshallPi i j = some k`.
-* `reconstructPathFuel_isWalkFrom` — reconstructed path is a valid walk.
-* `reconstructPathFuel_weight_eq` — reconstructed path has weight
-  `floydWarshall i j` (**path-reconstruction correctness**).
+* {lit}`fwReconstructPath_of_unreachable` — unreachable pairs return the empty list.
+* {lit}`reconstructPathFuel_isWalkFrom` and {lit}`reconstructPathFuel_weight_eq` prove
+  validity and optimal weight for nonempty outputs under {lit}`NoNegCycle`.
 
 * `transitiveClosure` — boolean reachability matrix from Floyd-Warshall.
 * `transitiveClosure_iff_exists_walk` — correctness of transitive closure.
@@ -155,10 +155,10 @@ Path reconstruction follows the CLRS PRINT-ALL-PAIRS-SHORTEST-PATH recursion:
 given `Π[i,j] = k`, the path from `i` to `j` is the path from `i` to `k` followed
 by the edge `(k, j)`.
 
-We use a fuel-based implementation bounded by `Fintype.card V` to ensure
-well-founded recursion.  Under `NoNegCycle`, shortest paths are simple, so at most
-`|V-1|` edges are needed.  When fuel runs out we return `[]` (which cannot happen
-for well-defined shortest paths under `NoNegCycle`). -/
+Fuel bounds the number of predecessor lookups. A shortest walk may repeat
+vertices on a zero-weight cycle. A simple shortest witness exists when the
+target is reachable and there are no negative cycles. The recovery lemmas
+below assume a nonempty result when proving its optimal weight. -/
 
 /-- Reconstruct a path from `i` to `j` using at most `fuel` recursion steps.
 Returns `[]` when fuel is exhausted or no predecessor exists. -/
@@ -180,8 +180,7 @@ for simple paths. -/
 noncomputable def fwReconstructPath (G : WeightedGraph V) (i j : V) : List V :=
   reconstructPathFuel G.floydWarshallPi (Fintype.card V) i j
 
-/-- A reconstructible vertex pair has a nonempty predecessor chain that
-terminates at `i`.  This is the invariant that makes reconstruction succeed. -/
+/-- A diagonal query stops immediately whenever the fuel is positive. -/
 lemma reconstructPathFuel_ne_nil (Pi : V → V → Option V) (fuel : ℕ) (i j : V)
     (h_fuel : 0 < fuel) (h_eq : i = j) : reconstructPathFuel Pi fuel i j = [i] := by
   subst h_eq
@@ -263,10 +262,7 @@ The proof is by induction on `ks`.  The nil case analyses the walk structure
 (only `[i]` or `[i,j]` allowed when `Through ∅`).  The cons case splits on
 whether `k` is an interior vertex: if yes, split the walk at `k` using
 `through_subwalk_left/right` and apply the induction hypothesis; if no, the
-walk already goes through `ks` and IH applies directly.
-
-The proof strategy is correct but the current version has Lean syntax issues
-(nested `match`/pattern interaction inside `induction`).  Fix in VS Code. -/
+walk already goes through {lit}`ks` and the induction hypothesis applies directly. -/
 lemma D_le_simpleWalk (ks : List V) (i j : V) (p : List V)
     (hp_walk : G.IsWalkFrom i j p) (hNodup : p.Nodup)
     (hp_through : Through (ks.toFinset) i j p) :
@@ -428,7 +424,6 @@ lemma floydWarshall_le_walk (hNC : G.NoNegCycle) (i j : V) (p : List V)
   have huniv_eq : ((Finset.univ : Finset V).toList : List V).toFinset = Finset.univ := by simp
   have hq_through : Through ((Finset.univ.toList : List V).toFinset) i j q := by
     rw [huniv_eq]; exact Through.univ i j q
-  -- Apply D_le_simpleWalk (once proven)
   have hle := D_le_simpleWalk G (Finset.univ.toList : List V) i j q hq hq_nodup hq_through
   simpa [floydWarshall] using le_trans hle hq_weight
 
@@ -533,12 +528,9 @@ theorem floydWarshall_isShortestDist (hNC : G.NoNegCycle) (i j : V) :
 
 /-! ## Negative-cycle detection (CLRS Theorem 23.3)
 
-The Floyd-Warshall algorithm detects negative-weight cycles by inspecting the
-diagonal entries of the final distance matrix.  CLRS Theorem 23.3 states:
-
-diagonal entries of the final distance matrix is strictly negative.
-
-We prove both directions. -/
+A negative diagonal in the reference recurrence certifies a negative cycle.
+The converse uses the cycle-safe initializer from the NegativeCycle module,
+since the reference initializer forces diagonal entries to zero. -/
 
 /-- **Soundness of the diagonal test.**  Under `NoNegCycle`, every diagonal entry
 of the Floyd-Warshall matrix is nonnegative.  This is the forward direction
@@ -666,53 +658,6 @@ lemma Pi_D_ge (hNC : G.NoNegCycle) (ks : List V) (i j k : V) (hPi : G.Pi ks i j 
           gcongr
         _ ≤ G.D ks' i j := ih_ij
 
-/-! ## Edge inequality for shortest-path distances
-
-For any source `s` with shortest distances `δ(t) = δ(s, t)` and any edge
-`(u, v)`, we have `δ(v) ≤ δ(u) + w(u, v)`.  This is a general property of
-shortest paths: extend a walk realizing `δ(u)` with the edge `(u, v)`.
-Reproved here to avoid a cross-section dependency. -/
-
-theorem isShortestDist_edge_ineq (s u v : V) (δ : V → WithTop ℝ)
-    (hδ : ∀ t, G.IsShortestDist s t (δ t)) (h_edge : (u, v) ∈ G.edges) :
-    δ v ≤ δ u + (G.w u v : WithTop ℝ) := by
-  rcases (hδ u).2 with hutop | ⟨q, hq, hqw⟩
-  · rw [hutop]; simp
-  · have hq_ne : q ≠ [] := hq.ne_nil
-    have h_last : q.getLast hq_ne = u := by
-      have htemp := List.getLast?_eq_getLast_of_ne_nil hq_ne
-      have h_eq_some : some u = some (q.getLast hq_ne) := by
-        rw [← hq.last, htemp]
-      exact (Option.some_inj.mp h_eq_some).symm
-    have h_walk : G.IsWalkFrom s v (q ++ [v]) := by
-      refine ⟨?_, ?_, ?_⟩
-      · refine hq.chain.append (List.isChain_singleton v) ?_
-        intro a ha b hb
-        have ha_u : a = u := by
-          rw [Option.mem_def, hq.last] at ha
-          exact (Option.some.inj ha).symm
-        subst ha_u
-        have hb_v : b = v := by
-          have hsing : [v].head? = some v := by simp
-          rw [hsing, Option.mem_def] at hb
-          simpa using hb.symm
-        subst hb_v
-        exact h_edge
-      · rw [List.head?_append_of_ne_nil _ hq_ne]
-        exact hq.head
-      · simp
-    have h_weight : (walkWeight G.w (q ++ [v]) : WithTop ℝ) = δ u + (G.w u v : WithTop ℝ) := by
-      calc
-        (walkWeight G.w (q ++ [v]) : WithTop ℝ) =
-            ((walkWeight G.w q + G.w (q.getLast hq_ne) v : ℝ) : WithTop ℝ) := by
-          exact_mod_cast walkWeight_append_singleton G.w q hq_ne v
-        _ = (walkWeight G.w q : WithTop ℝ) + (G.w (q.getLast hq_ne) v : WithTop ℝ) := by simp
-        _ = (walkWeight G.w q : WithTop ℝ) + (G.w u v : WithTop ℝ) := by rw [h_last]
-        _ = δ u + (G.w u v : WithTop ℝ) := by rw [hqw]
-    have h_bound : δ v ≤ (walkWeight G.w (q ++ [v]) : WithTop ℝ) := (hδ v).1 _ h_walk
-    rw [h_weight] at h_bound
-    exact h_bound
-
 /-- **Pi-D equality for the final Floyd-Warshall matrices.**  If the predecessor
 matrix records `k` as the immediate predecessor of `j` on a shortest path from
 `i` to `j`, then `floydWarshall i j = floydWarshall i k + w(k,j)`.
@@ -736,9 +681,9 @@ lemma floydWarshallPi_D_eq (hNC : G.NoNegCycle) (i j k : V)
 
 /-! ## Path-reconstruction correctness
 
-We prove that the path reconstructed by `reconstructPathFuel` from the
-Floyd-Warshall predecessor matrix `floydWarshallPi` is a valid walk whose
-weight exactly equals `floydWarshall i j`. -/
+Every nonempty output from {lit}`reconstructPathFuel` with the Floyd-Warshall
+predecessor matrix {lit}`floydWarshallPi` is a valid walk. In the absence of
+negative cycles its weight equals {lit}`floydWarshall i j`. -/
 
 /-- The path reconstructed by `reconstructPathFuel` is a valid walk, provided
 the predecessor matrix satisfies the adjacency property. -/
@@ -834,6 +779,14 @@ lemma reconstructPathFuel_weight_eq (hNC : G.NoNegCycle) (fuel : ℕ) (i j : V)
           rw [hweight_full]
           exact (floydWarshallPi_D_eq G hNC i j k hPi hij).symm
 
+/-- A nonempty parent chain would supply a walk, so every unreachable
+query fails even without any hypothesis on the edge weights. -/
+theorem fwReconstructPath_of_unreachable (i j : V)
+    (h : ¬ ∃ p, G.IsWalkFrom i j p) : G.fwReconstructPath i j = [] := by
+  by_contra hne
+  exact h ⟨_, G.reconstructPathFuel_isWalkFrom G.floydWarshallPi (Fintype.card V)
+    i j G.floydWarshallPi_adj hne⟩
+
 /-! ## Transitive closure
 
 The transitive closure of a weighted graph (interpreted as a directed graph:
@@ -912,3 +865,9 @@ theorem floydWarshall_O_cubed (G : WeightedGraph V) :
 end WeightedGraph
 end Chapter24
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Complete shortest-path reconstruction](CLRSLean/FourthEdition/Chapter_23/Section_23_2_Floyd_Warshall/Reconstruction/)
+-/

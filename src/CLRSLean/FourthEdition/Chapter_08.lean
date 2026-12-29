@@ -1,11 +1,13 @@
 import CLRSLean.FourthEdition.Chapter_08.Section_08_1_Lower_Bound_For_Sorting
 import CLRSLean.FourthEdition.Chapter_08.Section_08_1_Lower_Bound_For_Sorting.Execution
+import CLRSLean.FourthEdition.Chapter_08.Section_08_1_Lower_Bound_For_Sorting.RunBounds
 import CLRSLean.FourthEdition.Chapter_08.Section_08_2_Counting_Sort
 import CLRSLean.FourthEdition.Chapter_08.Section_08_2_Counting_Sort.CountTables
 import CLRSLean.FourthEdition.Chapter_08.Section_08_2_Counting_Sort.MutableOutputArray
 import CLRSLean.FourthEdition.Chapter_08.Section_08_3_Radix_Sort
 import CLRSLean.FourthEdition.Chapter_08.Section_08_4_Bucket_Sort
 import CLRSLean.FourthEdition.Chapter_08.Section_08_4_Bucket_Sort.ExpectedExecution
+import CLRSLean.FourthEdition.Chapter_08.Section_08_4_Bucket_Sort.CollisionFamily
 
 /-!
 # Chapter 8 — Sorting in Linear Time
@@ -31,6 +33,8 @@ to these sources.
 
 The comparison-tree interpreter returns its actual leaf and comparison count;
 {lit}`comparisonSort_exists_run_lowerBound` gives a reachable input witness.
+{lit}`comparisonSort_exists_run_robbins` keeps the strict finite correction
+from Chapter 3 in the lower bound for that execution.
 Counting sort uses one indexed stable-bucket distribution and one output
 traversal. Its output refines the original stable filter specification, including
 out-of-range omissions, and radix passes consume that same execution. This is
@@ -44,6 +48,9 @@ insertion sort, and emits the sorted buckets. Its actual work is bounded by
 {lit}`expectedBucketExecutionWork_isBigO` proves linear expected work. Output
 sortedness additionally assumes the cross-bucket rank condition. The legacy
 {lit}`bucketSortByRankCost` denotes the abstract occupancy budget.
+{lit}`collisionFamily_work_le` also covers correlated assignments with collision
+probability at most {lit}`1/m` on each pair of distinct inputs. When there is
+one bucket per key it gives the same {lit}`12n` expected work bound.
 
 All these ledgers count declared controller/indexed primitives. Persistent-array
 copying, array/list view conversion, allocation internals, and key-function

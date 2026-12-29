@@ -46,6 +46,10 @@ The formalization packages the textbook argument in four layers:
 
 ## Coverage boundary
 
+The {lit}`circuit_budget` theorem accounts for the concrete Cook–Levin compiler
+run, both encoded word lengths and a decoder check under one polynomial
+depending on the verifier. All refer to the same membership-preserving map.
+
 Status: main-proof-complete.  Every represented section has an explicit
 reader page, concrete polynomial-time machines where the advertised reduction
 or verifier claim requires one, exact all-input semantic bridges, and the

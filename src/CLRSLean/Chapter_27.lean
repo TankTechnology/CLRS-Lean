@@ -111,10 +111,11 @@ dynamic-multithreading model and analyzes parallel algorithms in terms of
   costs to {lit}`CLRS.Chapter27.pAddWork`,
   {lit}`CLRS.Chapter27.pAddSpan`,
   {lit}`CLRS.Chapter27.pMatMulExecWork`, and
-  {lit}`CLRS.Chapter27.pMatMulExecSpan`. Actual matrix constructors operate at
-  dimension {lit}`2^k`; the all-input theorems extend their numerical cost
-  recurrences, without constructing arbitrary-dimension padding/unpadding.
-  The resulting recurrence bounds are
+  {lit}`CLRS.Chapter27.pMatMulExecSpan`. The block constructors operate at
+  dimension {lit}`2^k`. For arbitrary square dimensions the fourth-edition
+  wrappers {lit}`pAddPadded` and {lit}`pMatMulPadded` extend the matrices
+  with zeros and crop the result. Their scalar and fork/join costs exclude
+  reindexing, allocation and copying. The execution bounds are
   Θ(n²) work / Θ(log n) span for P-ADD and Θ(n³) work /
   Θ(log² n) span for executable P-MATMUL.  The legacy
   {lit}`CLRS.Chapter27.pMatMulSpan` recurrence instead models a constant-time

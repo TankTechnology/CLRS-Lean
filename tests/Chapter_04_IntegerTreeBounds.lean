@@ -25,7 +25,7 @@ example : balancedIntegerCost 1 1 2 = 7 := by
   norm_num [balancedIntegerCost_base]
 
 -- Unequal branches at input four: the size-one child stops, size three expands.
-example : unbalancedIntegerCost 1 1 4 = 10 := by
+private theorem four_cost : unbalancedIntegerCost 1 1 4 = 10 := by
   have hthree : unbalancedIntegerCost 1 1 3 = 5 := by
     rw [unbalancedIntegerCost_step (by norm_num : 2 < 3)]
     norm_num [twoThirdsCeil, Nat.ceilDiv_eq_add_pred_div, unbalancedIntegerCost_base]
@@ -36,3 +36,7 @@ example : unbalancedIntegerCost 1 1 4 = 10 := by
 example (c base : ℝ) (hc : 0 ≤ c) (hb : 0 ≤ base) :
     balancedIntegerCost c base 0 ≤ 4*c+base := by
   simpa using (balancedIntegerCost_bounds hc hb 0).2
+
+-- Every solution with these unit charges must agree with the generated tree.
+example (T : ℕ → ℝ) (hT : UnbalancedIntegerRecurrence 1 1 T) : T 4 = 10 :=
+  (unbalancedIntegerTree_totalCost_eq hT 4).symm.trans four_cost

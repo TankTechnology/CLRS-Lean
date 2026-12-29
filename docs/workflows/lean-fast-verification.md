@@ -1,205 +1,163 @@
 # Lean Fast Verification Workflow
 
-This guide is for agents working on CLRS-Lean proof files.  Its goal is to keep
-the edit-check loop fast while still leaving a reliable path to full
-verification before handoff.
+Start with the changed file. Build its immediate dependents and run the relevant
+tests before building the whole library. Run these examples from the repository
+root with the project's Lean toolchain and dependencies installed.
 
-## Rule 0: Do Not Start With `lake build CLRSLean`
+## 1. Check a file
 
-`CLRSLean` is the root module.  It imports every chapter, including large
-in-progress graph proofs.  Running the root target after every edit turns a
-local proof step into a whole-project build.
-
-Use the root target only at milestone points:
-
-- before claiming that a cross-chapter change is complete;
-- before committing a broad refactor;
-- after the narrow target and chapter target already pass.
-
-## The Three-Level Loop
-
-### 1. Current File
-
-After a local edit, build the module you touched:
+The sources live in `src/CLRSLean/`. Native fourth-edition sections live under
+`src/CLRSLean/FourthEdition/`. A Lake module name starts with `CLRSLean` and
+omits `src/` and the `.lean` suffix. These commands elaborate the same file
+with `lake lean`, which builds the imports first.
 
 ```bash
-lake --log-level=error build CLRSLean.Chapter_22.Section_22_3_DFS.SCC
+scripts/check.sh src/CLRSLean/FourthEdition/Chapter_20/Section_20_3_DFS/S4_SCC.lean
+scripts/check.sh CLRSLean.FourthEdition.Chapter_20.Section_20_3_DFS.S4_SCC
+scripts/check.sh FourthEdition/Chapter_20/Section_20_3_DFS/S4_SCC
 ```
 
-For a source path instead of a module name:
+Pass `--build` to write the module's compiled output for its dependents.
 
 ```bash
-lake --log-level=error build CLRSLean/Chapter_22/Section_22_3_DFS/SCC.lean
+scripts/check.sh --build src/CLRSLean/FourthEdition/Chapter_20/Section_20_3_DFS/S4_SCC.lean
+lake --log-level=error build CLRSLean.FourthEdition.Chapter_20.Section_20_3_DFS.S4_SCC
 ```
 
-This is the default inner loop.  It catches elaboration errors, failed tactics,
-and theorem statement mismatches without rebuilding unrelated chapters.
+For quick feedback during a long edit, `scripts/check.sh --old MODULE` runs
+`lake --old build MODULE`. Lake can reuse stale transitive dependencies in
+this mode. Repeat the build without `--old` before relying on the result.
+Use `scripts/check.sh --help` for other build options.
 
-### 2. Immediate Dependents
+## 2. Check dependents and the chapter
 
-When the current file passes, build the next module that imports it.
-
-For Chapter 22 DFS/SCC work, the dependency shape is:
-
-```text
-Section_22_3_DFS
-  -> Section_22_3_DFS.WhitePath
-  -> Section_22_3_DFS.Intervals
-  -> Section_22_3_DFS.Bridge
-  -> Section_22_3_DFS.SCC
-  -> Section_22_5_Strongly_Connected_Components
-  -> Chapter_22
-  -> CLRSLean
-```
-
-Examples:
+In fourth-edition Chapter 20, the DFS proof modules include `S1_WhitePath`,
+`S2_Intervals`, `S3_Bridge`, and `S4_SCC`. Both `S5_EdgeClassification`
+and the strongly connected components section import `S4_SCC` directly.
+After changing `S4_SCC`, check both dependents and then the chapter.
 
 ```bash
-lake --log-level=error build CLRSLean.Chapter_22.Section_22_5_Strongly_Connected_Components
-lake --log-level=error build CLRSLean.Chapter_22
+lake --log-level=error build CLRSLean.FourthEdition.Chapter_20.Section_20_3_DFS.S5_EdgeClassification
+lake --log-level=error build CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components
+lake --log-level=error build CLRSLean.FourthEdition.Chapter_20
 ```
 
-Do not jump straight to `CLRSLean` unless the chapter-level target already
-passes.
-
-### 3. Full Library
-
-Only after the current module and chapter module pass:
+Standalone tests live in lowercase `tests/`. Pass their paths directly to
+`scripts/check.sh`. Use the test runner to select groups by **filename**.
+The legacy graph imports use Chapter 22, so check the relevant legacy files
+as well as the fourth-edition ones. See the
+[edition map](../clrs-fourth-edition-map.csv) for module mappings.
 
 ```bash
+scripts/check.sh tests/FourthEdition_Chapter_20_Cost_Interface.lean
+scripts/check.sh tests/Chapter_22_Interface.lean
+python3 scripts/check_lean_tests.py --chapter 20 --list
+python3 scripts/check_lean_tests.py --chapter 20
+python3 scripts/check_v1_trust_gate.py --chapters 20-20
+```
+
+The test runner uses `lake lean` on each file. With `--chapters`, the trust
+gate checks only the selected chapter files and the audit command regressions.
+It uses `lake env lean`, so build the selected chapters first. For a range
+including 33, also build `CLRSLean.Chapter_33` for the online geometry tests.
+
+## 3. Verify the library and regression suites
+
+The root module imports all chapters. Reserve the full build for milestones
+such as a cross-chapter change or a chapter status update.
+
+```bash
+python3 scripts/check_repository.py
 lake --log-level=error build CLRSLean
+python3 scripts/check_v1_trust_gate.py
+python3 scripts/check_lean_tests.py
+lake env python3 scripts/check_lean_tests.py --review --prebuilt
+lake env python3 scripts/check_contract_uses.py --self-test
+lake env python3 scripts/check_contract_uses.py --jobs 4
+lake env python3 scripts/check_contract_uses.py --reviewed-examples --jobs 4
 ```
 
-If this fails outside your edited area, record the first failing module and stop.
-Do not chase unrelated chapters unless the task explicitly asks for it.
+The default trust gate runs the audit command regressions, checks every project
+theorem, the named inventory and the compiled signatures in the
+[review ledger](../audits/theorem-roles.csv), checks the
+[semantic review ledger](../audits/semantic-review.md), then elaborates the chapter files under
+`tests/Trust/`, including both Chapter 33 files. To omit the chapter tests, use
+`python3 scripts/check_v1_trust_gate.py --all-theorems`.
 
-## Use `--old` For Local Iteration
+The runner generates a temporary Lean file importing every `.lean` source
+under `src/`, including Research and other modules outside the root import
+closure. It uses `lake lean` to build any missing or changed imports. The
+audit fails if a source cannot be mapped to a `CLRSLean` module, the loaded
+module count differs from the source count, or no theorems are found.
+Lean checks every theorem declaration, including private and generated helpers,
+and every project axiom declaration. The only allowed transitive axioms are
+`propext`, `Classical.choice` and `Quot.sound`. This rejects dependencies on
+`sorryAx` and compiler-generated axioms from `native_decide`. The reported
+theorem count includes implementation details. The chapter tests separately
+pin selected public signatures and examples.
 
-Lake normally rebuilds transitive dependents when an upstream module changes.
-That is correct for final verification but expensive during proof surgery.
+The [named inventory](../clrs-theorems.csv) uses comma-free, unquoted fields.
+Run `python3 scripts/check_book_coverage.py` to check chapter counts, imports,
+section ownership, uniqueness and source lines. After building the library,
+run `lake env lean tests/Trust/TheoremInventory.lean` to check the names,
+modules, source positions and type hashes against the compiled fourth edition.
+An entry's line is the one-based line of its theorem name. When moving a
+proof, update that position. For a type change, inspect the old and new
+statements and their assumptions before adopting the reported hash. Lean's
+expression hash depends on the pinned toolchain and serves as a change
+detector. The kernel checks the proof of the current statement. The hash
+cannot certify that a statement captures the textbook claim.
 
-For quick local feedback:
+The manual **Lean Action CI** workflow runs the metadata checks, library build,
+full trust gate, four smoke cases, the semantic regression suite and all
+registered proof paths, including a negative fixture. The four
+cases cover pointer rotations, LCS tabulation, interval insertion and cache
+validity. Select **Also run every Lean interface test** for `*_Interface.lean`
+or **Run every standalone Lean test across four shards** for the full suite
+and the separate check of the recorded example lines. Locally, use
+`lake env python3 scripts/check_contract_uses.py --file tests/Chapter_09_CountedSelection.lean`
+to check a single changed regression.
+The `--prebuilt` mode invokes Lean directly in the environment set up by
+`lake env`. Use it only after the project audit has built all source modules,
+including compatibility imports. Finish that build before running shards.
+
+Use `--interfaces` locally for the same set or `--all` for every Lean file
+outside `tests/Trust/`. The runner discovers nested directories, fails on
+empty selections, and stops at the first failing file. Add `--list` to inspect
+the selection without invoking Lean.
 
 ```bash
-lake --old --log-level=error build CLRSLean.Chapter_22.Section_22_3_DFS.SCC
+python3 scripts/check_lean_tests.py --interfaces
+python3 scripts/check_lean_tests.py --all --list
 ```
 
-Use `--old` only for the inner loop.  Before handoff, rerun without `--old` on
-the current module and the chapter target.
-
-## Keep Logs Small
-
-The repository enables documentation and linter messages.  A successful build
-can still print many warnings from imported modules.
-
-Prefer:
+To split a long run, use `--shard I/N` on the same revision. Each shard takes
+every Nth path from the sorted selection, starting at position I. All shards
+must pass for a complete result. This example runs four shards in sequence.
 
 ```bash
-lake --log-level=error build TARGET
+for i in 1 2 3 4; do
+  python3 scripts/check_lean_tests.py --interfaces --shard "$i/4" || exit 1
+done
 ```
 
-When you need a clean log file:
+## Troubleshoot slow builds
+
+Measure one module before repeating a whole chapter build. For a slow proof,
+profile the file after building its imports and inspect the largest declarations.
 
 ```bash
-lake --log-level=error build TARGET > /tmp/clrs-lean-build.log 2>&1
-```
-
-Then inspect only the useful lines:
-
-```bash
-rg -n "^error:|unsolved goals|Tactic|declaration uses" /tmp/clrs-lean-build.log
-```
-
-## Time The Target Before Scaling Up
-
-If a module feels slow, measure the narrow target once:
-
-```bash
-/usr/bin/time -p lake --log-level=error build CLRSLean.Chapter_22.Section_22_3_DFS.SCC
-```
-
-If the narrow target takes more than a minute, keep the proof split small and
-avoid repeatedly building the chapter.  Finish one lemma, build the file, then
-move on.
-
-## Use Lean Profiling For Hot Definitions
-
-When one file is unusually slow and already passes, profile that file directly:
-
-```bash
-lake env lean --profile CLRSLean/Chapter_22/Section_22_3_DFS/SCC.lean \
+/usr/bin/time -p lake --log-level=error build CLRSLean.FourthEdition.Chapter_20.Section_20_3_DFS.S4_SCC
+lake env lean --profile src/CLRSLean/FourthEdition/Chapter_20/Section_20_3_DFS/S4_SCC.lean \
   > /tmp/dfs-scc-profile.log 2>&1
 ```
 
-Look for definitions or theorems with the largest elaboration time.  Common
-fixes are:
+Try narrowing a broad `simp` with `simp only`, factoring repeated case splits
+into helpers or reducing large goals before arithmetic tactics.
 
-- replace broad `simp` with `simp only [...]`;
-- split one large theorem into named helper lemmas;
-- avoid repeatedly unfolding large recursive definitions;
-- move expensive `by_cases`/`rcases` work into small lemmas;
-- reduce giant goals before calling `omega`, `linarith`, or `aesop`.
+## Handoff checklist
 
-## Chapter 22 Specific Advice
-
-Chapter 22 is sealed for main functional correctness, but remains one of the
-heaviest dependency areas.  When maintaining or refining it, treat it as
-several smaller build islands:
-
-- Basic graph model: `Section_22_1_Representing_Graphs`
-- BFS: `Section_22_2_BFS`
-- DFS core: `Section_22_3_DFS`
-- DFS intervals/white path: `Section_22_3_DFS.WhitePath`,
-  `Section_22_3_DFS.Intervals`
-- DFS/SCC bridge: `Section_22_3_DFS.Bridge`, `Section_22_3_DFS.SCC`
-- DFS edge classification: `Section_22_3_DFS.EdgeClassification`
-- Topological sorting: `Section_22_4_Topological_Sort`
-- SCC algorithm: `Section_22_5_Strongly_Connected_Components`
-
-If you are editing `Section_22_3_DFS.SCC`, the usual validation ladder is:
-
-```bash
-lake --old --log-level=error build CLRSLean.Chapter_22.Section_22_3_DFS.SCC
-lake --log-level=error build CLRSLean.Chapter_22.Section_22_3_DFS.SCC
-lake --log-level=error build CLRSLean.Chapter_22.Section_22_5_Strongly_Connected_Components
-lake --log-level=error build CLRSLean.Chapter_22
-```
-
-Run `lake --log-level=error build CLRSLean` only after this ladder passes.
-
-## Handoff Checklist
-
-Before handing work back:
-
-- `git status --short` shows only the files you intentionally changed.
-- The current module passes without `--old`.
-- The nearest dependent module passes.
-- The chapter module passes if you changed a public theorem, import, or shared
-  lemma.
-- The final response reports the exact commands run and whether root
-  `CLRSLean` was skipped or passed.
-
-If root `CLRSLean` is skipped because another in-progress module is failing,
-say that explicitly and name the failing module.
-
-## Command Cheat Sheet
-
-```bash
-# Fastest useful local loop
-lake --old --log-level=error build CLRSLean.Chapter_22.Section_22_3_DFS.SCC
-
-# Honest local module check
-lake --log-level=error build CLRSLean.Chapter_22.Section_22_3_DFS.SCC
-
-# Next dependent for SCC work
-lake --log-level=error build CLRSLean.Chapter_22.Section_22_5_Strongly_Connected_Components
-
-# Chapter-level check
-lake --log-level=error build CLRSLean.Chapter_22
-
-# Full library check, for milestones only
-lake --log-level=error build CLRSLean
-
-# Extract useful failures from a noisy log
-rg -n "^error:|unsolved goals|Tactic|declaration uses" /tmp/clrs-lean-build.log
-```
+- Check `git status --short` for unintended changes.
+- Record the module, dependent, chapter and test commands that passed.
+- Report whether the root build ran, any skipped suites or shards, and the
+  first failing module or test if a check failed.

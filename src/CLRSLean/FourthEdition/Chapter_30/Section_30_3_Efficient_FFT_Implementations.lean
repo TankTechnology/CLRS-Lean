@@ -43,3 +43,9 @@ namespace Chapter30
 
 end Chapter30
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Convolution circuit size and depth](CLRSLean/FourthEdition/Chapter_30/Section_30_3_Efficient_FFT_Implementations/Convolution/)
+-/

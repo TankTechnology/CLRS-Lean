@@ -988,7 +988,7 @@ tends to `1/e` (floor asymptotics), and the harmonic difference tends to `1`
 noncomputable def e0 : ℝ := Real.exp 1
 noncomputable section
 
-/-- The optimal threshold `⌊n/e⌋`. -/
+/-- The threshold `⌊n/e⌋` attains the asymptotic 1/e rate. Finite maximizers can differ. -/
 def optThreshold (n : ℕ) : ℕ := ⌊(n : ℝ) / e0⌋₊
 
 /-- `e > 0`. -/

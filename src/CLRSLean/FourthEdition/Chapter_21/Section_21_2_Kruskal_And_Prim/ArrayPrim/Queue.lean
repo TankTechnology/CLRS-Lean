@@ -143,6 +143,17 @@ theorem scan_some (q : Cells n E) (vs : List (Fin n)) (u : Fin n) (c : Cell E)
       · exact (ha hxactive).elim
       · exact old.2.2.2 x hx hxactive
 
+/-- Both the full scan and the indexed queue may choose any active minimum. -/
+def IsMinimum (q : Cells n E) (u : Fin n) : Prop :=
+  (read q u).active = true ∧
+    ∀ v, (read q v).active = true → (read q u).key ≤ (read q v).key
+
+theorem scan_minimum {q : Cells n E} {indices : List (Fin n)}
+    (hfull : ∀ v, v ∈ indices) {u : Fin n} {c : Cell E}
+    (hs : (scan q indices).choice = some (u,c)) :
+    c = read q u ∧ IsMinimum q u := by
+  obtain ⟨_,rfl,hu,hmin⟩ := scan_some q indices u c hs
+  exact ⟨rfl, hu, fun v => hmin v (hfull v)⟩
 
 structure Relaxed (n : Nat) (E : Type) where
   cells : Cells n E

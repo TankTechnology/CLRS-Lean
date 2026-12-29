@@ -2,6 +2,15 @@ name: Lean Action CI
 
 on:
   workflow_dispatch:
+    inputs:
+      interfaces:
+        description: Also run every Lean interface test
+        type: boolean
+        default: false
+      full_suite:
+        description: Run every standalone Lean test across four shards
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -30,5 +39,40 @@ jobs:
             .lake/build/lib/lean/CLRSLean
             .lake/build/lib/lean/CLRSLean.*
           key: clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
-      - name: Check v1 theorem trust gate
+      - name: Audit every project theorem and check chapter trust files
         run: python3 scripts/check_v1_trust_gate.py
+      - name: Check rotations, LCS, interval insertion and cache validity
+        run: python3 scripts/check_lean_tests.py
+      - name: Check semantic regressions and linked examples
+        run: lake env python3 scripts/check_lean_tests.py --review --prebuilt
+      - name: Check the proof-body probe against a type-only reference
+        run: lake env python3 scripts/check_contract_uses.py --self-test
+      - name: Verify every linked proof body
+        run: lake env python3 scripts/check_contract_uses.py --jobs 2
+      - name: Check recorded example paths on a full release
+        if: inputs.full_suite
+        run: lake env python3 scripts/check_contract_uses.py --reviewed-examples --jobs 2
+      - name: Check all Lean interfaces
+        if: inputs.interfaces
+        run: python3 scripts/check_lean_tests.py --interfaces
+
+  standalone:
+    if: inputs.full_suite
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Restore compiled project
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            .lake/build/lib/lean/CLRSLean
+            .lake/build/lib/lean/CLRSLean.*
+          key: clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
+      - uses: leanprover/lean-action@v1
+      - name: Elaborate standalone tests
+        run: python3 scripts/check_lean_tests.py --all --shard ${{ matrix.shard }}/4

@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import csv
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 import check_book_coverage
 from check_book_coverage import (
@@ -95,6 +98,20 @@ class SectionRefTest(unittest.TestCase):
 
 
 class ClosureDeclaredTest(unittest.TestCase):
+    def test_shared_lemmas_do_not_import_their_algorithm_clients(self) -> None:
+        index = check_book_coverage.build_module_index(check_book_coverage.ROOT)
+        edition = "CLRSLean.FourthEdition."
+        cases = (
+            ("CLRSLean.Probability.Choices", edition),
+            (edition + "Chapter_09", edition + "Chapter_07.Section_07_3_Randomized_Quicksort.IndexedQuicksort"),
+            (edition + "Chapter_22", edition + "Chapter_23"),
+        )
+        for module, forbidden in cases:
+            with self.subTest(module=module):
+                self.assertIn(module, index)
+                imports = check_book_coverage.import_closure(index, {module})
+                self.assertEqual(sorted(m for m in imports if m.startswith(forbidden)), [])
+
     def test_follows_imports_once(self) -> None:
         index = {
             "CLRSLean.A": (2, frozenset({"CLRSLean.B"})),
@@ -141,6 +158,15 @@ class SectionCoverageTest(unittest.TestCase):
 
 
 class TheoremAccountingTest(unittest.TestCase):
+    def test_accepts_tracking_all_or_some_declared_heads(self) -> None:
+        rows = [map_row("2", "2.1", source="CLRSLean.Foo")]
+        progress = [progress_row("2", tracked="7", proved="7")]
+        for count in (7, 8):
+            errors, _ = check_theorem_accounting(
+                rows, progress, {"CLRSLean.Foo": (count, frozenset())}
+            )
+            self.assertEqual(errors, [])
+
     def test_flags_tracked_without_declared_heads(self) -> None:
         index = {"CLRSLean.FourthEdition.Chapter_02.Section_02_1_Insertion_Sort": (0, frozenset())}
         rows = [map_row("2", "2.1", source="CLRSLean.FourthEdition.Chapter_02.Section_02_1_Insertion_Sort")]
@@ -233,7 +259,71 @@ class StatusConsistencyTest(unittest.TestCase):
         self.assertEqual(check_status_consistency(rows, progress, {2: 20}), [])
 
 
+class TheoremInventoryTest(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.section = "CLRSLean.FourthEdition.Chapter_02.Section_02_1_Sort"
+        self.source = self.section + ".Proofs"
+        path = check_book_coverage.module_source(self.root, self.source)
+        path.parent.mkdir(parents=True)
+        path.write_text("-- theorem sorted\ntheorem sorted : True := by trivial\n")
+        self.row = dict(section_no="2.1", declaration="CLRS.sorted", module=self.source,
+                        line="2", type_hash="42")
+        self.index = {
+            self.section: (0, frozenset()), self.source: (1, frozenset()),
+            "CLRSLean.FourthEdition.Chapter_02": (0, frozenset({self.section, self.source})),
+        }
+
+    def errors(self, rows, source=None):
+        return check_book_coverage.check_inventory(
+            self.root, rows, [map_row("2", "2.1", source=source or self.section)],
+            [progress_row("2")], self.index)
+
+    def test_chapter_owned_companion(self):
+        self.assertEqual(self.errors([self.row]), [])
+        self.assertIn("outside section", str(self.errors([self.row], "CLRSLean.Elsewhere")))
+        self.index.pop("CLRSLean.FourthEdition.Chapter_02")
+        self.assertIn("unreachable", str(self.errors([self.row])))
+
+    def test_rejects_stale_name_comment_duplicate_and_missing_evidence(self):
+        for changes in [dict(line="1"), dict(line="0"), dict(declaration="CLRS.wrong"),
+                        dict(type_hash=""), dict(type_hash="x"), dict(section_no="2.2")]:
+            with self.subTest(changes=changes):
+                self.assertTrue(self.errors([self.row | changes]))
+        self.assertIn("duplicate", str(self.errors([self.row, self.row])))
+        self.assertIn("missing named theorem", str(self.errors([])))
+        self.assertIn("disagree", str(self.errors([])))
+
+
 class CollectErrorsIntegrationTest(unittest.TestCase):
+    def test_default_command_rejects_inflated_tracked_and_proved_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "docs"
+            docs.mkdir()
+            source = root / "src/CLRSLean/Chapter_02.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("theorem sample : True := by trivial\n", encoding="utf-8")
+            write_csv(
+                docs / "clrs-fourth-edition-map.csv", MAP_HEADER,
+                [map_row("2", "2.1", source="CLRSLean.Chapter_02")],
+            )
+            write_csv(
+                docs / "clrs-proof-progress.csv", PROGRESS_HEADER,
+                [progress_row("2", tracked="999999", proved="999999")],
+            )
+            err = io.StringIO()
+            with (
+                patch.object(check_book_coverage, "ROOT", root),
+                patch("sys.argv", ["check_book_coverage.py"]),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(err),
+            ):
+                self.assertEqual(check_book_coverage.main(), 1)
+            self.assertIn("chapter 2: tracked 999999 exceeds declared 1", err.getvalue())
+
     def test_collect_errors_runs_on_live_repo(self) -> None:
         # The checker must run end-to-end on the real checkout without raising.
         errors, declared, map_rows, progress_rows = collect_errors(

@@ -1,0 +1,193 @@
+section,scope
+2.1,Order and multiplicity are separate obligations. Stability needs tags on equal keys.
+2.2,Separate supplied line counts from executed comparisons. Check sorted and strictly descending traces independently.
+2.3,Keep merge output length and exact-power recurrences separate from the all-input comparison envelope.
+3.1,"Check eventual thresholds, positive constants, symmetry and translation to the textbook growth relations."
+3.2,Keep real and natural growth relations distinct. Transitivity preserves the strict eventually quantified condition.
+3.3,"Use the domains on rounding, powers and logarithms. Separate finite identities, iterated logs and asymptotics of factorial, Fibonacci and harmonic sequences."
+3.3/rounding,"Floors, ceilings and their nested quotients require the stated signs and nonzero divisors."
+3.3/fibonacci,Transfer recurrence and closed form to the rounding estimate and growth rate.
+3.3/local-analysis,"Log and exponential inequalities, expansions and limits retain their local domains."
+3.3/remainder,Keep integer floor division distinct from natural remainder identities.
+3.3/asymptotics,Growth comparisons and leading-term estimates hold in the stated limit regime.
+3.3/iteration,Check the stopping threshold and explicit values of the iterated logarithm.
+3.3/power-laws,"Use the exact base, exponent and positivity constraints for powers and logarithms."
+4.1,Distinguish a padded corner identity from an end-to-end count. Eight recursive products determine the exact-power recurrence.
+4.2,"Seven products work over arbitrary rings. Zero padding preserves multiplication, while counting additions requires a scalar traversal."
+4.3,Keep upper and lower substitution hypotheses explicit for linear and geometric recurrences.
+4.4,"Validate internal and leaf sizes, level sums and leaf costs separately. Rounding changes the uneven split."
+4.4/tree-cost,"Split total cost into internal levels and leaves, retaining the stopping size."
+4.4/uneven,Floor and ceiling comparisons and the characteristic root control unequal splits.
+4.5,The case-one geometric and case-two polylogarithmic bounds have different forcing assumptions.
+4.6,"Check rounding direction, the leaf term and the scale for each case. Exact powers alone do not justify interpolation."
+4.6/ceiling,The ceiling recurrence needs its own initial segment and interpolation hypotheses.
+4.6/forcing,"Check the continuous sum, tail regularity and forcing hypotheses before specializing."
+4.6/floor,The floor recurrence controls values between complete recursion levels.
+4.7,"Root existence, uniqueness and leaf work use the stated branch hypotheses. Preserve the direction of one-sided bounds."
+5.1,Bound the number of hires pointwise. Use a random ranking only for the logarithmic expectation.
+5.2,Linearity combines marginal probabilities without requiring independent fixed-point events.
+5.3,Separate a uniform first slot from uniformity of the full permutation and subsequent hiring costs.
+5.4,"Keep finite thresholds, failure to hire, occupancy and upper tails under their respective sample spaces."
+6.1,Scope the local heap exception to one index. The maximum argument requires a nonempty heap.
+6.2,Distinguish stopping at the maximum child from moving the exception and repairing a subtree within fuel.
+6.3,Check the final heap property and input multiset separately from the bottom-up construction budget.
+6.4,"Preserve the sorted suffix and active prefix across extraction. Separate heap operations, loop control and asymptotic estimates."
+6.4/suffix,The exact state and suffix invariants connect successive heap extractions.
+6.4/scale,"Asymptotic control bounds classify a named budget, independent of program erasure."
+6.5,"Check active length, failure conditions and contents across insert, maximum and delete. A capacity bound concerns the physical array."
+7.1,"Separate the pure partition, loop invariant, pivot placement and array trace. Retain the range bounds of each."
+7.2,Use the partition sizes and stopping rule of the deterministic recurrence when interpreting worst-case bounds.
+7.3,"Distinguish uniform pivot choices, sampled traces and pair indicators. Equal values change pair probabilities and may give quadratic cost."
+7.4,Apply linearity to the stated pair events. Converting expected comparisons to running time requires a cost model.
+8.1,A reachable leaf and a worst-case lower bound require a correct comparison tree on permutations.
+8.2,"Stable order concerns equal-key records. Keep reverse traversal, table refinement and the charged array operations distinct."
+8.3,Use the digit range and number of passes when moving from one stable pass to the indexed work bound.
+8.4,Expected bucket work needs a bound on collisions. Charge the quadratic term before averaging over assignments.
+9.1,Minima and maxima on nonempty inputs have different obligations from counting pair comparisons.
+9.2,Check the index convention and rank witness of each selection wrapper. Preserve the schedule and failure cases.
+9.3,"Separate fresh random choices from deterministic median pivots. Check full groups, leftover keys, smaller branches and nested comparisons."
+9.3/recurrence,Separate recurrence induction and rank correctness from charging the actual primitive comparisons.
+9.3/random,Randomized rank witnesses and expectation bounds use different quantifiers over choices.
+9.3/split,"Bound pivot membership, leftover keys, branch sizes and one-step work before recursion."
+10.1,"Check logical contents and physical indices separately, including overwrites, wraparound and capacity failures."
+10.2,Absence means no matching key. Successful lookup concerns the first matching list position.
+10.3,Use the correct direction of the forest conversion. Count nodes independently of sibling and child links.
+11.1,A write changes the addressed key and preserves searches at every other address.
+11.2,Separate membership after updates from finite averages. Charge the unsuccessful lookup base cost in addition to chain length.
+11.2/chains,The load and chain-length formulas require the stated table occupancy and hashing distribution.
+11.2/dictionary,Insertion and deletion specify membership under the bucket update policy.
+11.2/average,These finite-average identities provide the indicator and linearity steps in expectations.
+11.3,Range obligations for division and multiplication hashing differ from collision and expected search guarantees for an affine family.
+11.4,"Keep probe coverage, failure and the uniform probe expectation distinct. Preserve load and coprimality conditions."
+11.5,"A collision-free local choice proves existence. A built table also needs an external key test, a retry policy and space accounting."
+12.1,Use ordered-tree membership and explicit nonmembership for set reasoning.
+12.2,"Separate extrema, missing neighbors, zipper reconstruction and traversal height. Retain ordering for maximality."
+12.2/navigation,A zipper must preserve the tree. Ordered extrema and absent-neighbor laws need their own premises.
+12.2/height,Charge the search path under the specified height convention.
+12.3,"Check transplant context and ordering, updated keys, neighbor lookup and height-sensitive work independently."
+13.1,Local rotations and recoloring preserve only the stated membership and shape facts. Check the black-height premise before composing.
+13.2,Uniqueness of the tree represented by a store does not imply uniqueness of store addresses. Check the affected links.
+13.3,Apply the insertion height estimate to valid input trees. Keep recursive work distinct from low-level pointer writes.
+13.4,Use the deletion budget under its shape assumptions. Record which maintenance steps the logarithmic bound charges.
+14.1,"Check the optimum over equal-length plans. Distinguish table cells, candidate cuts and warm cache hits."
+14.1/calls,"Count trials and aggregate steps, excluding arithmetic internals."
+14.1/table,Connect revenue arrays and the bottom-up recurrence only at initialized indices.
+14.1/plan,Compare feasible plan revenues at equal length to the optimal table entry.
+14.2,Parenthesization reconstruction and optimal cost depend on the dimension sequence. Keep space separate from split visits.
+14.3,"Keep cell writes, preservation of old cells and memo consistency separate from the number of distinct states."
+14.4,A reconstructed answer must be common and attain the optimum length. State cell costs independently of rolling storage.
+14.5,The reconstructed search tree must attain the cost of the interval table with the given weights.
+15.1,Use finish-time order when comparing the iterative selector to the compatible activity witness.
+15.2,Separate the exchange argument from optimal substructure and cardinality of the resulting schedule.
+15.3,Prefix-code optimality uses the given frequencies. A merge budget needs an explicit priority-queue cost model.
+15.4,"Check legality and misses on the same schedule, including empty requests and caches that fit. Keep the tie rule explicit."
+16.1,Prefix bounds imply aggregate charges. Distinguish the bit-flip counter from the push and pop trace.
+16.2,"Check credit conservation, output count and the actual number removed by a multi-pop, including underflow."
+16.3,Retain both endpoint potentials when telescoping a sequence with arbitrary initial state.
+16.4,"Separate empty, growth, ordinary and contraction cases. Check load, capacity and nonnegative potential before summing copy and write costs."
+16.4/charge,Check the branch-specific charge against physical copies and the successful update.
+16.4/potential,Nonnegativity and the amortized inequalities justify telescoping over a whole trace.
+16.4/empty,Deletion on an empty table has its own no-work branch and positivity characterization.
+16.4/resize,"Capacity, size and load inequalities justify the next operation after growth or shrinkage."
+17.1,Use well-sized subtrees for rank selection. Separate key preservation under rotation from membership changes after insert and delete.
+17.1/keys,Rotations and recomputation preserve keys. Insert and delete change membership.
+17.1/select,Stored subtree sizes justify selecting a rank after rotation or update.
+17.1/projection,"Erasure exposes the underlying shape and operations, independently of cached sizes."
+17.1/sizes,Rebuild or rotate using the well-sized invariant before trusting a stored size.
+17.2,Check erasure to the underlying red-black tree and the cached summary equation after each balancing or join operation.
+17.2/erasure,"Match each balancing, minimum-extraction and join case to its unaugmented counterpart."
+17.2/summary,"Connect the cached summary to the mathematical fold, with the size instance as a specialization."
+17.3,Only read a cached interval maximum after proving it agrees with the underlying subtree.
+18.1,Keep one-way search soundness distinct from completeness under ordering and child bounds. Count page visits separately from separator comparisons.
+18.1/pages,"The original page model counts a descent, excluding separator search work and physical I/O."
+18.1/height,Minimum occupancy and the empty-root exception justify converting height to key count.
+18.1/lookup,Forward soundness alone permits a missing answer. The equivalence additionally needs ordered child bounds.
+18.1/occupancy,"Check the child split, separator and parent occupancy separately from changes to membership."
+18.2,Distinguish key movement in a split from insertion of a new key. State separately which invariants preserve unique lookup.
+18.3,"Track readiness, occupancy, child bounds and membership through composed deletion and root contraction. Check duplicate policies for page bounds."
+18.3/contents,Preserve non-target keys and the specified logical deletion model through subtree moves.
+18.3/root,Root collapse may remove a level. Validate membership and the returned search result after collapse.
+18.3/invariant,"Track sortedness, uniqueness, separator bounds, nonroot occupancy and readiness throughout repair."
+19.1,Preserve equivalence outside a union and handle self-union. Composed traces use the intermediate partition.
+19.2,Use the head invariant and size doubling argument to bound moves of a single member.
+19.3,A representative must belong to the requested class. A comparison may compress paths while preserving the partition.
+19.4,"Separate rank, individual path length and the inverse-Ackermann amortized argument. Count the trace actually executed."
+19.4/amortized,Preserve the precise inverse-Ackermann threshold and potential terms across the trace.
+19.4/rank,Height and path lengths use the rank invariant. Single-operation bounds do not imply the amortized estimate.
+20.1,Symmetric reachability requires the relevant edge symmetry. A directed singleton may contain a loop.
+20.2,"Check the queue, reachable distances and parents together on discovered vertices."
+20.3,The timestamp classification depends on completed DFS intervals. Check nesting and disjointness separately.
+20.4,Ordering by finish time gives a permutation. The topological implication requires acyclicity.
+20.5,"Distinguish SCC coverage, disjointness and maximality from finish order and filtering work, including the edgeless case."
+21.1,Use the empty extension as the bridge from a safe partial forest to a minimum spanning tree.
+21.2,"Keep exact sorted edge scans separate from indexed Prim. Check forest connectivity, exchange and the extra assumptions of edge-only costs."
+21.2/prim,"Relate frontier minima and indexed heap work to the Prim trace, retaining graph size conditions."
+21.2/exchange,"Use simple paths, cut replacement and acyclicity for the graph-theoretic exchange argument."
+21.2/kruskal,Connect each component query and sorted scan state with the abstract greedy algorithm.
+22.1,Distinguish stabilization of labels from successful Bellman–Ford termination. Failure must concern the source component.
+22.2,Account for computing a topological order and relaxing the actual DAG edges.
+22.3,A bound using edges alone assumes sufficiently many edges. Stored rows also account for isolated vertices.
+22.4,Use the same constraint system for both negative-cycle obstruction and a satisfying potential.
+22.5,A tight edge is a local equality. Path convergence additionally needs the full shortest walk and its relaxations.
+23.1,The squaring bound charges distance-product operations over a bounded path length.
+23.2,Separate table-update complexity from predecessor reconstruction. Exclude negative cycles only where required.
+23.3,Preserve the sparse representation and reweighting hypotheses when combining preparation and per-source costs.
+24.1,"Check skew symmetry, capacities and conservation before applying a cut bound."
+24.2,Shortest residual paths support the critical-edge growth bound. Keep the stopping certificate separate from the augmentation count.
+24.3,Use integral augmentations and the unit-capacity matching construction for the cardinality equality.
+24.4,"Discharge correctness uses a valid labeling, excess and residual capacities."
+24.5,Distinguish generic step counts from a particular discharge order and its work.
+25.1,Maximum cardinality needs a completed augmenting-path search. Preserve the bipartition and BFS premises.
+25.2,Separate stable existence from proposer optimality and charges for proposals on ordered lists.
+25.3,A perfect tight matching certifies optimality with feasible dual labels. Termination requires its own progress argument.
+26.1,Longest paths and parallel loop span count dependency depth under the specified scheduling assumptions.
+26.2,"Distinguish symbolic recurrences from charged products. Specify padded size, parallel addition depth and fork costs."
+26.2/addition,Separate the parallel addition recurrence from recursive matrix multiplication.
+26.2/product,"Check work and span for the eight-product recurrence, separating execution and all-input estimates."
+26.2/strassen,Interpolate the seven-product recurrence using monotonicity and explicit bounds on powers.
+26.3,Power-of-two sandwiches for merge and merge sort have different work and span recurrences.
+27.1,Check the deterministic threshold and adversarial lower bound with the same rental and purchase units.
+27.2,Physical indices and adjacent exchanges require duplicate-free permutations and requests for present keys.
+27.3,"State cache capacity, page supply, initialization and the additive constant of the lower bound."
+28.1,An existential factorization and a successful pivoting run are distinct obligations over an exact field.
+28.2,Retain nonsingularity for the inverse identity. The shared solver also specifies failure on singular inputs.
+28.3,Check strict positivity for the triangular factor. Least-squares normal equations require separate rank assumptions for uniqueness.
+29.1,"A unique slack extension describes feasibility. Solver outcomes have distinct optimal, infeasible and unbounded witnesses."
+29.2,Preserve the objective and feasibility under the chosen LP representation. Directed arcs can cancel in a net flow.
+29.3,Weak and strong duality require different premises. Check optimality certificates against the same primal.
+30.1,Keep coefficient evaluation and pointwise algebra separate from the exact schoolbook and Horner work.
+30.2,Check root order at the actual transform length. Padded transforms have different counts from exact-size recursion.
+30.3,"Keep butterfly depth and total arithmetic gates distinct, including normalization and pointwise products."
+31.1,Preserve divisor positivity and the exact quotient and remainder identity.
+31.2,"The Euclidean recursion counts divisions in the displayed argument order, with zero as the stopping case."
+31.3,A modular inverse depends on the stated coprimality premise.
+31.4,Completeness of the returned solutions is distinct from checking one congruence.
+31.5,The simultaneous congruence witness uses the stated pairwise coprimality conditions.
+31.6,Keep primality and unit assumptions explicit when specializing the modular exponentiation identity.
+31.7,The round-trip theorem specifies functional correctness under the given key and message premises only.
+31.8,Separate the trial-count bound from the conclusion under the stated sampling assumptions.
+32.1,"Check the prefix and suffix lengths, zero length, and exact domain of valid shifts."
+32.1/prefix,Valid shifts and prefix bounds limit the candidate starting positions.
+32.1/suffix,Check suffix lengths and the empty and zero-boundary conventions.
+32.2,Separate rolling-update cost from the verification of candidate matches. Preserve soundness and completeness.
+32.3,Include transition-table construction separately from the finite automaton scan and match equivalence.
+32.4,Soundness and completeness of the match list require the prefix-table invariant at each fallback.
+32.5,"A valid suffix array must preserve every represented start. State the empty-pattern convention, index construction and reporting costs."
+33.1,Use the same objective for assignment and center updates. Specify ties and the treatment of empty clusters.
+33.2,"Bound expected loss for the specified learning rate and comparator, retaining the additive term."
+33.3,A finite comparison bound and convergence to a minimizer use different conditions on the comparator and step size.
+34.1,Closure under complement and intersection uses total deciders and their polynomial budgets.
+34.2,Polynomial verification uses the displayed certificate-length bound and alphabet.
+34.3,Compose time and length witnesses for the same encoded map as the membership equivalence.
+34.4,"Distinguish verifier acceptance, bounded certificates, membership and hardness at each circuit or formula encoding."
+34.4/membership,Bound certificates and verifier acceptance before transporting membership to the encoded language.
+34.4/hardness,"The map, output language and reduction direction identify each hardness transfer."
+34.5,Check the reduction direction and encoding size separately from target membership for each NP-completeness transfer.
+34.5/membership,Verification of a candidate solution is a membership obligation for the target language.
+34.5/completeness,Each completeness conclusion combines a separate hardness proof and membership theorem.
+34.5/maps,Preserve equivalence on the specified encoding and bound the produced instance separately.
+35.1,The vertex-cover ratio compares a valid cover to the same optimum on a finite graph.
+35.2,The tour bound relies on the metric hypotheses for shortening repeated visits.
+35.3,The harmonic factor depends on the largest available set and the stated coverability assumption.
+35.4,Check the rounding or assignment method against its own relaxation or clause-width premise.
+35.5,Preserve the retained subset sums at each trim and the allowed approximation parameter in the polynomial bound.

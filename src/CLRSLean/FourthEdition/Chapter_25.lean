@@ -1,6 +1,8 @@
 import CLRSLean.FourthEdition.Chapter_25.Section_25_1_Maximum_Bipartite_Matching
 import CLRSLean.FourthEdition.Chapter_25.Section_25_2_Stable_Marriage
+import CLRSLean.FourthEdition.Chapter_25.Section_25_2_Stable_Marriage.Queued
 import CLRSLean.FourthEdition.Chapter_25.Section_25_3_Hungarian_Algorithm
+import CLRSLean.FourthEdition.Chapter_25.Section_25_3_Hungarian_Algorithm.Execution
 
 /-!
 # Chapter 25 — Matchings in Bipartite Graphs
@@ -53,13 +55,28 @@ arcs and does not automatically give {lit}`O(V E)` in the original sparse
 edge count, especially when the original graph has many isolated vertices.
 Section 25.2 proves Gale-Shapley stability (Theorem 25.5),
 stable-pairing existence, perfectness, man-optimality (Theorem 25.6), and
-woman-pessimality.  Section 25.3 formalizes the assignment model and Lemma
+woman-pessimality. The FIFO execution reads pre-ranked permutations through
+per-proposer cursors and indexed receiver ranks. It proves stability and
+proposer optimality for unequal and empty sides as well as equal sides.
+On {lit}`m` proposers and {lit}`n` receivers, the proof bounds proposals by
+{lit}`mn`, logical queue pushes and pops by {lit}`m + 2mn`, and cursor reads
+and writes by {lit}`3mn`. Preparing the two tables writes {lit}`2mn` entries.
+List copying and output materialization are outside these counts.
+
+Section 25.3 formalizes the assignment model and Lemma
 25.8 (dual optimality via feasible potentials), the alternating tree, the
 potential-adjustment step, the augmentation step (a tight edge to a free right
 vertex enlarges the matching via Berge), the tree-growth step, and the local
-progress theorem; the full adjustment-plus-augmentation loop is packaged as a
-terminating recursion (`innerLoop` and `exists_perfect_tight`) whose perfect
-tight matching is optimal by Lemma 25.8.
+progress theorem. On ordered vertex types,
+[the Hungarian execution](CLRSLean/FourthEdition/Chapter_25/Section_25_3_Hungarian_Algorithm/Execution/)
+returns a perfect matching, feasible dual labels and a proof that the two
+costs agree. Its
+[slack table](CLRSLean/FourthEdition/Chapter_25/Section_25_3_Hungarian_Algorithm/Slack/)
+stores a minimizing parent per active column. For {lit}`n` vertices per side,
+the run uses {lit}`n` augmentations, at most {lit}`n²` potential shifts,
+{lit}`n³` new slack evaluations, {lit}`n³` pivot inspections and {lit}`2n²`
+matching edits. These counters exclude initialization of labels, filtering,
+ordering, partner searches, path recovery and potential evaluation.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

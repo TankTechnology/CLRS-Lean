@@ -3,7 +3,7 @@ import CLRSLean.Chapter_29
 /-!
 # Chapter 29 closure contract
 
-This aggregator-only test seals the main-text boundary for Sections 29.1--29.5.
+This aggregator test covers Sections 29.1–29.3 and the online simplex material.
 -/
 
 namespace CLRS
@@ -18,18 +18,18 @@ namespace Chapter29
 #check MinimumCostFlowLP.isOptimal_iff
 #check MulticommodityFlowLP.isMinimumCost_iff
 
--- 29.3: exact PIVOT, anti-cycling, and finite SIMPLEX.
+-- Online simplex material covers pivots, anti-cycling and termination.
 #check Dictionary.pivot_satisfies_iff
 #check Dictionary.bland_no_repeated_basis
 #check Dictionary.simplex_optimal_or_unbounded
 
--- 29.4: weak/strong duality and complementary slackness.
+-- Section 29.3 covers duality and complementary slackness.
 #check StandardLP.weak_duality
 #check Dictionary.dualCertificate_isDualFeasible
 #check StandardLP.strongDuality
 #check StandardLP.complementarySlackness_iff_optimal
 
--- 29.5: phase I and the complete initialized solver.
+-- Online initialization material includes phase I and the initialized solver.
 #check StandardLP.isFeasible_iff_phaseOneTerminal_v_eq_zero
 #check StandardLP.phaseTwoStart_isBasicFeasible
 #check StandardLP.initializedSimplex_complete

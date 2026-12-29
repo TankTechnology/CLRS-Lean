@@ -16,8 +16,8 @@ Main results:
 - `PreferenceProfile` / `Pairing`: the preference and pairing model
 - `Pairing.Stable`: absence of blocking pairs (CLRS eq. (25.10))
 - `gs`: the Gale–Shapley output pairing
-- `gs_terminates_le_n_sq`: the proposal loop terminates within `|M| · |W|`
-  proposals
+- `gsLoopN_eq_gsLoop_of_ge` and `gsLoop_no_pending` show that the initial
+  proposal loop needs at most `|M| · |W|` proposals
 - `gs_stable` (Theorem 25.5): the Gale–Shapley output is stable
 - `stable_matching_exists`: every preference profile has a stable pairing
 - `gs_perfect`: equal-size sides yield a perfect Gale–Shapley pairing
@@ -42,4 +42,10 @@ The section is split into the following sub-modules:
 * [Preference Model](CLRSLean/FourthEdition/Chapter_25/Section_25_2_Stable_Marriage/S1_Preference_Model/)
 * [Gale–Shapley Algorithm](CLRSLean/FourthEdition/Chapter_25/Section_25_2_Stable_Marriage/S2_Gale_Shapley/)
 * [Optimality](CLRSLean/FourthEdition/Chapter_25/Section_25_2_Stable_Marriage/S3_Optimality/)
+-/
+
+/-!
+## Related proofs and executions
+
+* [Deferred acceptance with a FIFO queue](CLRSLean/FourthEdition/Chapter_25/Section_25_2_Stable_Marriage/Queued/)
 -/

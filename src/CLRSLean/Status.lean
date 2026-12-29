@@ -15,10 +15,12 @@ and Chapter 1 is {lit}`expository`.  No chapter remains {lit}`partial` or
 {lit}`not-started`, and the generated dashboard reports all 1,689 selected
 reader-facing theorem entries proved with zero edition-coverage gap units.
 
-This is a selected, reviewed theorem inventory.  It does not claim every
-exercise, chapter-end Problem, pointer/RAM model, or floating-point
-implementation.  The generated dashboard owns the live totals; this page
-explains how to read them.
+Each entry in {lit}`docs/clrs-theorems.csv` identifies a Lean theorem, its
+fourth-edition section, its defining module and its source line. This is a
+new selection based on the earlier chapter counts and descriptions. The
+earlier ledger did not retain individual names. The selection excludes
+exercises and makes no general claim about RAM or floating-point costs.
+The dashboard reports the totals.
 
 The September 8 source audit and its chapter-by-chapter repair record are kept
 separately in {lit}`docs/audits/2026-09-08-chapter-review/` and
@@ -88,9 +90,11 @@ That label applies only to the represented fourth-edition sections, never
 automatically to exercises, chapter-end Problems, pointer/RAM models, or
 floating-point implementations.
 
-Chapter 2 now includes the complete symbolic insertion-sort line-cost table:
-all seven `cᵢ` contributions, their trace-derived execution counts, and exact
-best/worst substitutions.  It also includes a local executable MERGE whose
+Chapter 2 expresses the seven insertion-sort line costs as functions of
+supplied symbolic while-test counts, with exact best- and worst-case
+substitutions. A separate recursive counter measures key comparisons and
+attains the quadratic worst-case bound on descending inputs.
+The chapter also includes a local executable MERGE whose
 bundled contract proves sortedness, exact permutation preservation, a linear
 head-comparison bound, and exactly one output write per input element.
 Operational mutable-array and word-RAM semantics remain lower-level
@@ -108,8 +112,9 @@ activity-selection development now has the textbook input predicate, iterative
 algorithm, and exact scan count; the generic greedy framework separates its two
 structural properties and is instantiated back to activity selection; Huffman
 has equation (15.4), separate Lemma 15.2/15.3 interfaces, and honest list/heap
-cost layers; offline caching includes literal-empty-start optimality through
-`CLRS.Caching.fifo_optimal_from_empty`.
+cost layers; offline caching proves empty-start optimality for each
+positive capacity against all legal schedules in Section 27.3 through
+{lit}`CLRS.Caching.Belady.execute_optimal`.
 
 ## Online And Supplementary Material
 

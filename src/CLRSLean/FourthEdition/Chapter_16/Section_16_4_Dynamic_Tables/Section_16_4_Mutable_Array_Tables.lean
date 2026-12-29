@@ -1,24 +1,19 @@
 import CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables
 
 /-!
-# CLRS Section 16.4 - Mutable-array dynamic tables and sharper load-factor potential
+# CLRS Section 16.4 - Array tables and the load-factor potential
 
 This nested section refines the size-level dynamic-table model of
 {lit}`Section_16_4_Dynamic_Tables` in two independent directions requested by
 CLRS Section 16.4.
 
-**Sub-issue A - mutable-array copying.**  We model the physical array-copy step
-that a real dynamic table performs on reallocation with {lit}`growTo`, an actual
-{lit}`Array` operation that allocates a larger backing store and copies every
-existing element.  A concrete {lit}`ArrayTable` structure carries a backing
-{lit}`Array` together with its capacity, and its insertion projects onto the
-abstract {lit}`dynamicTableInsert` transition and matches the abstract
-{lit}`dynamicTableInsertCost`.  The connecting theorem {lit}`insert_copy_cost`
-splits the abstract cost into copied elements plus one write, and
-{lit}`dynamicTableCopyCount_eq_growCopyCost` identifies the abstract copy count
-with the number of elements a physical {lit}`growTo` moves.
+**Array model.** The table stores its live elements in an array and tracks
+logical capacity separately. Insertion appends one element. The cost model
+charges for copying all live elements when the logical capacity grows.
+{lit}`growTo` is a separate padding operation. The bounds describe the
+size-level trace and do not measure allocations or physical copies.
 
-**Sub-issue B - sharper load-factor potential.**  We define the CLRS
+**Load-factor potential.** We define the CLRS
 load-factor potential Φ, whose value depends on whether the load factor
 α = num / size is at least 1/2, via a division-free doubled integer form
 {lit}`sharpPotentialZ` (Ψ = 2Φ) and its rational wrapper {lit}`sharpPotential`.
@@ -29,15 +24,11 @@ least 1/2) immediately after a contraction.
 
 Main results:
 
-- Definition {lit}`growTo`: allocate a larger array and copy every element.
-- Theorems {lit}`growTo_size` and {lit}`growTo_toList`: the physical copy has
-  the requested length and preserves every copied element in order.
-- Theorems {lit}`arrayTable_toState_insert` and {lit}`arrayTable_insertCost_eq`:
-  the concrete mutable-array insertion refines the abstract transition and cost.
-- Theorem {lit}`insert_copy_cost`: abstract insertion cost equals copied
-  elements plus one write.
-- Theorem {lit}`dynamicTableCopyCount_eq_growCopyCost`: the abstract copy count
-  equals the number of elements a physical {lit}`growTo` moves.
+- {lit}`growTo_size` and {lit}`growTo_toList` specify the padding helper.
+- {lit}`arrayTable_toState_insert` and {lit}`arrayTable_insertCost_eq` relate
+  insertion and its budget to the size model.
+- {lit}`insert_copy_cost` and {lit}`dynamicTableCopyCount_eq_growCopyCost`
+  decompose the budget into logical copies and writes.
 - Definitions {lit}`sharpPotentialZ`, {lit}`sharpPotential`, {lit}`loadFactor`:
   the CLRS load-factor potential and load factor.
 - Theorems {lit}`sharpPotentialZ_nonneg` and {lit}`sharpPotential_nonneg`: the
@@ -56,7 +47,7 @@ Main results:
 - Theorem {lit}`trace_amortized_le`: the whole-trace amortized cost telescopes,
   so a valid trace of `n` operations costs at most `3n + Φ(s₀)`.
 - Theorem {lit}`trace_totalCost_le_three_mul`: starting from the empty table, a
-  trace of `n` operations has total actual cost at most `3n`.
+  trace of `n` operations has total charge at most `3n` in the size model.
 
 Notation conventions used in this section:
 
@@ -73,21 +64,16 @@ Current gaps:
 namespace CLRS
 namespace Chapter17
 
-/-! ## Sub-issue A: an actual array copy operation -/
+/-! ## Array padding and logical insertion charges -/
 
 /--
-Physical array-copy step of a dynamic table: allocate an array of length
-{lit}`newSize`, copy every element of {lit}`old`, and pad the remaining slots
-with {lit}`dflt`.  This models CLRS's "copy the items into the new table"
-operation on reallocation.
+Pad the array with {lit}`dflt` up to {lit}`newSize`, keeping a longer input intact.
 -/
 def growTo {α : Type u} (old : Array α) (newSize : Nat) (dflt : α) : Array α :=
   old ++ (List.replicate (newSize - old.size) dflt).toArray
 
 /--
-The physical copy preserves every existing element in order: its list of
-elements is exactly {lit}`old` followed by the padding.  This certifies that
-{lit}`growTo` is a faithful copy rather than an arbitrary array.
+Padding preserves every live element in its original position.
 -/
 theorem growTo_toList {α : Type u} (old : Array α) (newSize : Nat) (dflt : α) :
     (growTo old newSize dflt).toList
@@ -103,21 +89,18 @@ theorem growTo_size {α : Type u} (old : Array α) (newSize : Nat) (dflt : α)
   omega
 
 /--
-Number of elements a physical copy of {lit}`old` moves: one per existing
-element.  This is the per-element copy cost that CLRS charges on reallocation.
+The logical charge for copying the live prefix, one unit per element.
 -/
 def growCopyCost {α : Type u} (old : Array α) : Nat := old.size
 
 /--
-A concrete mutable-array dynamic table: a backing {lit}`Array` whose length is
-the allocated capacity, with the invariant that it is never overfilled.  The
-number of stored elements is {lit}`elements.size` and the capacity is
-{lit}`capacity`.
+The live array has length {lit}`elements.size`. The separate logical capacity
+can exceed that length. Both project to the size-level state.
 -/
 structure ArrayTable (α : Type u) where
-  /-- Backing store; its length is the number of stored elements. -/
+  /-- The array contains the live elements only. -/
   elements : Array α
-  /-- Allocated capacity. -/
+  /-- Logical capacity used by the amortized model. -/
   capacity : Nat
   /-- The table never stores more elements than its capacity. -/
   hcap : elements.size ≤ capacity
@@ -127,10 +110,8 @@ def ArrayTable.toState {α : Type u} (t : ArrayTable α) : DynamicTableState :=
   { num := t.elements.size, size := t.capacity }
 
 /--
-Concrete mutable-array insertion of {lit}`x`.  If there is spare capacity, write
-{lit}`x` in place; otherwise reallocate to a capacity that both fits the new
-element and at least doubles the old allocation (the value padded into new slots
-is {lit}`x` itself).
+Append to the live array. If the previous capacity would be exceeded, double
+the logical capacity with a minimum of one. Both branches use Array.push.
 -/
 def ArrayTable.insert {α : Type u} (t : ArrayTable α) (x : α) : ArrayTable α :=
   if h : t.elements.size + 1 ≤ t.capacity then
@@ -142,7 +123,7 @@ def ArrayTable.insert {α : Type u} (t : ArrayTable α) (x : α) : ArrayTable α
       capacity := max (t.elements.size + 1) (2 * t.capacity)
       hcap := by rw [Array.size_push]; exact le_max_left _ _ }
 
-/-- Concrete insertion cost: one write, plus one copy per existing element on reallocation. -/
+/-- Charge one write and, on logical expansion, one copy per live element. -/
 def ArrayTable.insertCost {α : Type u} (t : ArrayTable α) : Nat :=
   if t.elements.size + 1 ≤ t.capacity then 1 else t.elements.size + 1
 
@@ -158,24 +139,21 @@ theorem arrayTable_toState_insert {α : Type u} (t : ArrayTable α) (x : α) :
   · simp only [ArrayTable.insert, ArrayTable.toState, dynamicTableInsert,
       dynamicTableInsertSize, dif_neg h, if_neg h, Array.size_push]
 
-/-- The concrete insertion cost matches the abstract size-level insertion cost. -/
+/-- The array insertion budget matches the abstract size-level insertion cost. -/
 theorem arrayTable_insertCost_eq {α : Type u} (t : ArrayTable α) :
     t.insertCost = dynamicTableInsertCost t.toState := by
   unfold ArrayTable.insertCost dynamicTableInsertCost ArrayTable.toState
   by_cases h : t.elements.size + 1 ≤ t.capacity <;> simp [h]
 
 /--
-Number of elements a real reallocation copies for one abstract insertion: none
-when there is spare capacity, otherwise every stored element.
+Logical copy budget for one insertion. Spare capacity incurs no copies.
 -/
 def dynamicTableCopyCount (s : DynamicTableState) : Nat :=
   if s.num + 1 ≤ s.size then 0 else s.num
 
 /--
-**Insertion-cost accounting matches copy calls.**  The abstract insertion cost is
-exactly the number of elements physically copied plus the single write of the
-new element.  This is CLRS's decomposition of `TABLE-INSERT` cost into copy work
-and the constant insert step.
+The abstract insertion cost counts one logical copy per existing element
+on expansion and one write of the inserted element.
 -/
 theorem insert_copy_cost (s : DynamicTableState) :
     dynamicTableInsertCost s = dynamicTableCopyCount s + 1 := by
@@ -183,9 +161,7 @@ theorem insert_copy_cost (s : DynamicTableState) :
   by_cases h : s.num + 1 ≤ s.size <;> simp [h]
 
 /--
-At a reallocation, the abstract copy count equals the number of elements a
-physical {lit}`growTo` moves out of the old backing store: one per stored
-element.
+When expansion is due, the size-level and live-array copy budgets agree.
 -/
 theorem dynamicTableCopyCount_eq_growCopyCost {α : Type u} (s : DynamicTableState)
     (t : ArrayTable α) (hcount : t.elements.size = s.num)
@@ -195,9 +171,7 @@ theorem dynamicTableCopyCount_eq_growCopyCost {α : Type u} (s : DynamicTableSta
   rw [if_neg hexpand, hcount]
 
 /--
-Concrete form of {lit}`insert_copy_cost` for a real {lit}`ArrayTable` at a
-reallocation: the insertion cost is the number of elements the physical copy
-moves plus one write.
+On expansion the logical insertion charge equals the old live length plus one.
 -/
 theorem arrayTable_insert_copy_cost_of_expand {α : Type u} (t : ArrayTable α)
     (hfull : ¬ t.elements.size + 1 ≤ t.capacity) :
@@ -329,9 +303,9 @@ theorem sharpInsert_doubledAmortized_le_six (s : DynamicTableState)
 
 /--
 **Insertion is O(1) amortized under the load-factor potential.**  For a valid
-table, the amortized cost of `TABLE-INSERT` - actual cost plus the change in the
+table, the amortized cost of `TABLE-INSERT` - model cost plus the change in the
 CLRS load-factor potential Φ - is at most `3`.  In particular this covers the
-low-load case α < 1, where the actual cost is a single write.
+low-load case α < 1, where the model cost is a single write.
 
 This is CLRS Theorem 16.4-style amortized analysis for insertion.
 -/
@@ -379,9 +353,9 @@ theorem sharpDelete_doubledAmortized_le_six (s : DynamicTableState)
 
 /--
 **Deletion is O(1) amortized under the load-factor potential.**  For a valid
-nonempty table, the amortized cost of `TABLE-DELETE` - actual cost plus the
+nonempty table, the amortized cost of `TABLE-DELETE` - model cost plus the
 change in the CLRS load-factor potential Φ - is at most `3`.  In particular this
-covers the high-load case α > 1/4, where the actual cost is a single delete.
+covers the high-load case α > 1/4, where the model cost is a single delete.
 
 This is CLRS Theorem 16.4-style amortized analysis for deletion.
 -/
@@ -451,7 +425,7 @@ def execTrace : List TableOp → DynamicTableState → DynamicTableState
   | [], s => s
   | op :: rest, s => execTrace rest (tableStep op s)
 
-/-- The total actual cost of a whole trace. -/
+/-- The total model cost of a whole trace. -/
 def traceCost : List TableOp → DynamicTableState → ℚ
   | [], _ => 0
   | op :: rest, s => tableOpCost op s + traceCost rest (tableStep op s)
@@ -485,7 +459,7 @@ theorem sharpDelete_amortized_le_three_of_empty (s : DynamicTableState) (hempty 
 /--
 **Single-operation amortized bound.**  Every dynamic-table operation — an
 insertion or a deletion — has amortized cost at most `3` under the CLRS
-load-factor potential: actual cost plus the potential change is `≤ 3`.
+load-factor potential: model cost plus the potential change is `≤ 3`.
 -/
 theorem tableOp_amortized_le_three (op : TableOp) (s : DynamicTableState)
     (hvalid : DynamicTableState.Valid s) :
@@ -500,7 +474,7 @@ theorem tableOp_amortized_le_three (op : TableOp) (s : DynamicTableState)
 /--
 **Whole-trace amortized bound.**  The per-operation amortized bounds telescope:
 for a valid initial table, a trace of `n` insertions and deletions has total
-amortized cost (actual cost plus the potential change) at most `3n`.  This is
+amortized cost (model cost plus the potential change) at most `3n`.  This is
 the interleaved insert/delete amortized analysis of CLRS Section 16.4.
 -/
 theorem trace_amortized_le (s : DynamicTableState) (hvalid : DynamicTableState.Valid s)
@@ -539,7 +513,7 @@ theorem emptyState_valid : DynamicTableState.Valid { num := 0, size := 0 } := by
 
 /--
 **Interleaved trace cost is linear.**  Starting from the empty table, any trace
-of `n` insertions and deletions has total actual cost at most `3n`: the CLRS
+of `n` insertions and deletions has total model cost at most `3n`: the CLRS
 `O(1)` amortized bound for a sequence of dynamic-table operations.
 -/
 theorem trace_totalCost_le_three_mul (ops : List TableOp) :

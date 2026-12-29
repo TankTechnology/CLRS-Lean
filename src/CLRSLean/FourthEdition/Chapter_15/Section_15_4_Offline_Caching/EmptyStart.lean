@@ -15,8 +15,8 @@ For a capacity greater than one, the deterministic compulsory-fill phase is
 represented separately by {lit}`compulsoryFillCost`; once a nonempty resident set is
 handed to the eviction phase, adding the same fill cost preserves optimality.
 The fill cost, resident set, and remaining suffix are supplied parameters. This
-module does not compute them from a capacity and empty initial state, or prove
-that such a capacity-parametric fill execution realizes this decomposition.
+module does not compute them. The companion {lit}`Capacity` module implements
+{lit}`Belady.execute` from empty and proves optimality for every positive capacity.
 -/
 
 namespace CLRS.Caching

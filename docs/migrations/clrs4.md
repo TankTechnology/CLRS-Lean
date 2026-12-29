@@ -7,6 +7,15 @@ third-edition meanings throughout the compatibility period. In particular,
 data structures for disjoint sets, is imported as
 `CLRSLean.FourthEdition.Chapter_19`.
 
+## Directed cycles in Section 20.1
+
+`CLRS.Chapter22.Graph.IsCycle` now accepts a singleton path precisely when
+its vertex has a self-loop. Code unpacking the old final pair of hypotheses
+should use the closing edge `G.Adj v u` directly. Add the separate hypothesis
+`v ≠ u` to arguments that specifically need two distinct endpoints.
+`Graph.isDAG_iff_no_cycle` relates the corrected predicate to the existing
+`IsDAG` premise of the topological-sort theorems.
+
 ## Import examples
 
 New code should import the fourth-edition facade:

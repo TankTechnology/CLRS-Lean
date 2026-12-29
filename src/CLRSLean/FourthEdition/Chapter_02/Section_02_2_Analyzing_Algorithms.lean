@@ -341,3 +341,9 @@ theorem insertionSortBestComparisons_theta_linear :
 
 end Chapter02
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Insertion loop events and line counts](CLRSLean/FourthEdition/Chapter_02/Section_02_2_Analyzing_Algorithms/InsertionTrace/)
+-/

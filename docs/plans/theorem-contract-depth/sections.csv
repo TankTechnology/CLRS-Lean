@@ -1,0 +1,136 @@
+section,title,review_phase,selected,selected_live,supplemental_live,selected_missing,example_hits,contract_dependencies,chapter_axioms,none_of_three,selected_proposed,supplemental_proposed,review_note,example,dependency,trust,proposed_dependency,section_review,existing_ids,proposals
+2.1,Insertion sort,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,insertion-order insertion-permutation,
+2.2,Analyzing algorithms,2,7,2,0,5,2,2,5,0,0,0,0,2,0,3,0,0,insertion-lines insertion-maximum,
+2.3,Designing algorithms,2,11,1,0,10,0,0,6,4,3,0,0,0,0,4,1,2,merge-work,D02.03.01 D02.03.02 D02.03.03
+3.1,O-notation Ω-notation and Θ-notation,2,5,1,0,4,0,0,0,4,0,0,0,0,0,0,1,3,theta-threshold,
+3.2,Asymptotic notation: formal definitions,2,8,1,0,7,0,1,1,6,1,0,1,0,0,0,0,5,little-o-strict,D03.02.01
+3.3,Standard notations and common functions,2,58,1,0,57,1,5,5,47,3,0,1,1,5,2,0,45,growth-hierarchy,D03.03.01 D03.03.02 D03.03.03
+4.1,Multiplying square matrices,2,12,1,0,11,1,4,1,6,0,0,0,1,4,0,0,6,recursive-product,
+4.2,Strassen’s algorithm for matrix multiplication,2,13,1,0,12,1,3,2,7,1,0,1,0,3,1,1,5,strassen-product,D04.02.01
+4.3,The substitution method for solving recurrences,2,7,1,0,6,1,2,0,4,0,0,0,1,1,0,0,4,substitution-sandwich,
+4.4,The recursion-tree method for solving recurrences,2,24,1,0,23,3,1,8,14,1,0,0,2,1,5,1,13,uneven-tree,D04.04.01
+4.5,The master method for solving recurrences,2,8,1,0,7,2,0,1,5,0,0,0,2,0,0,3,2,master-regularity,
+4.6,Proof of the continuous master theorem,2,19,0,1,19,0,0,1,18,2,0,0,0,0,1,4,12,power-leaves,D04.06.01 D04.06.02
+4.7,Akra–Bazzi recurrences,2,21,1,0,20,1,9,2,8,1,0,1,1,9,2,0,6,akra-bazzi,D04.07.01
+5.1,The hiring problem,2,5,1,0,4,0,2,0,2,0,0,1,0,1,0,0,2,hiring-indicators,
+5.2,Indicator random variables,2,2,1,0,1,0,0,1,0,0,0,1,0,0,0,0,0,permutation-fixed-points,
+5.3,Randomized algorithms,2,6,1,0,5,0,0,5,0,1,0,0,0,0,4,0,0,permutation-hires,D05.03.01
+5.4,Probabilistic analysis and further uses of indicator random variables,2,13,1,0,12,0,3,3,6,3,0,0,0,3,1,2,3,hiring-success,D05.04.01 D05.04.02 D05.04.03
+6.1,Heaps,2,6,1,0,5,1,3,0,2,0,0,0,1,2,0,0,2,heap-root,
+6.2,Maintaining the heap property,2,19,1,0,18,1,16,0,2,0,0,0,1,15,0,0,2,heap-repair,
+6.3,Building a heap,2,4,1,0,3,0,3,0,0,0,0,0,0,3,0,0,0,heap-build,
+6.4,The heapsort algorithm,2,41,1,0,40,4,26,1,13,2,0,1,4,21,1,0,11,heapsort-run,D06.04.01 D06.04.02
+6.5,Priority queues,2,15,0,1,15,0,7,0,8,1,2,0,0,7,0,3,4,heap-delete-active,D06.05.01 D06.05.02 D06.05.03
+7.1,Description of quicksort,2,11,1,1,10,0,0,3,7,1,0,0,0,0,2,0,7,lomuto-segment partition-pivot,D07.01.01
+7.2,Performance of quicksort,2,2,1,0,1,0,1,0,0,0,0,0,0,1,0,0,0,quicksort-upper,
+7.3,A randomized version of quicksort,2,18,0,2,18,0,4,6,8,2,2,1,0,4,5,1,5,indexed-quicksort-mean quicksort-traces,D07.03.01 D07.03.02 D07.03.03 D07.03.04
+7.4,Analysis of quicksort,2,3,1,0,2,1,0,0,1,0,0,0,1,0,0,0,1,quicksort-theta,
+8.1,Lower bounds for sorting,2,5,1,0,4,1,2,2,0,0,0,0,1,1,2,0,0,comparison-tree-witness,
+8.2,Counting sort,2,20,2,0,18,1,9,5,7,0,0,1,1,8,2,0,6,counting-indexed-work counting-stability,
+8.3,Radix sort,2,13,2,0,11,0,6,2,4,2,0,0,0,5,0,0,4,radix-order radix-pass-cost,D08.03.01 D08.03.02
+8.4,Bucket sort,2,20,1,0,19,5,10,5,4,2,0,1,5,6,2,2,1,bucket-work,D08.04.01 D08.04.02
+9.1,Minimum and maximum,2,4,2,0,2,0,2,0,0,0,0,0,0,2,0,0,0,minmax-comparisons minmax-pair,
+9.2,Selection in expected linear time,2,14,0,2,14,0,12,0,2,0,1,1,0,11,0,0,2,position-select-comparisons select-traces,D09.02.01
+9.3,Selection in worst-case linear time,2,54,2,0,52,0,23,1,28,2,0,3,0,20,1,2,24,selection-linear-budget selection-rank,D09.03.01 D09.03.02
+10.1,Simple array-based data structures,2,13,0,1,13,2,0,10,3,1,0,2,2,0,7,0,1,circular-fifo,D10.01.01
+10.2,Linked lists,2,3,2,0,1,0,0,1,0,0,0,0,0,0,1,0,0,list-delete-all list-first-match,
+10.3,Representing rooted trees,2,5,1,0,4,1,0,1,2,1,0,0,0,0,1,0,2,forest-round-trip,D10.03.01
+11.1,Direct-address tables,2,4,1,0,3,1,0,0,2,0,0,0,1,0,0,0,2,direct-address-delete,
+11.2,Hash tables,2,19,1,0,18,0,1,0,17,1,0,2,0,1,0,1,13,chaining-expectation,D11.02.01
+11.3,Hash functions,2,6,1,0,5,0,0,0,5,0,0,0,0,0,0,0,5,affine-universality,
+11.4,Open addressing,2,18,1,0,17,1,6,4,9,2,0,1,1,4,2,0,7,failed-probes,D11.04.01 D11.04.02
+11.5,Practical considerations,2,15,0,1,15,2,3,8,4,1,2,0,2,3,5,3,1,perfect-indexed-lookup,D11.05.01 D11.05.02 D11.05.03
+12.1,What is a binary search tree?,3,8,1,0,7,0,0,1,6,2,0,0,0,0,1,3,1,bst-search,D12.01.01 D12.01.02
+12.2,Querying a binary search tree,3,17,2,0,15,0,0,0,15,2,0,0,0,0,0,2,11,bst-predecessor bst-successor,D12.02.01 D12.02.02
+12.3,Insertion and deletion,3,19,1,0,18,0,0,3,15,2,0,0,0,0,2,5,9,bst-transplant,D12.03.01 D12.03.02
+13.1,Properties of red-black trees,3,21,1,0,20,0,12,0,8,2,0,0,0,11,0,0,7,red-black-height,D13.01.01 D13.01.02
+13.2,Rotations,3,8,1,0,7,5,0,7,0,1,0,0,4,0,2,0,0,rotation-context,D13.02.01
+13.3,Insertion,3,2,0,1,2,0,1,1,1,0,0,0,0,1,0,0,1,red-black-insertion,
+13.4,Deletion,3,9,0,1,9,1,8,1,1,1,0,0,1,6,0,0,1,red-black-delete-work,D13.04.01
+14.1,Rod cutting,3,22,2,0,20,1,4,3,13,1,0,0,1,3,3,0,12,rod-optimality rod-table,D14.01.01
+14.2,Matrix-chain multiplication,3,18,1,0,17,3,2,11,5,1,0,0,3,2,6,0,5,matrix-chain-plan,D14.02.01
+14.3,Elements of dynamic programming,3,15,1,0,14,0,4,3,9,1,0,0,0,4,1,2,6,dp-layers,D14.03.01
+14.4,Longest common subsequence,3,16,1,1,15,0,5,4,8,0,0,0,0,5,2,0,8,lcs-rolling-row lcs-traceback,
+14.5,Optimal binary search trees,3,19,1,0,18,2,3,11,6,1,0,2,2,2,7,0,4,optimal-bst-plan,D14.05.01
+15.1,An activity-selection problem,3,8,1,0,7,1,3,3,2,1,0,0,1,2,1,0,2,activity-selection,D15.01.01
+15.2,Elements of the greedy strategy,3,7,1,0,6,1,0,1,5,0,0,0,1,0,0,0,5,greedy-optimality,
+15.3,Huffman codes,3,13,2,0,11,1,6,6,1,2,0,1,1,3,3,0,1,huffman-heap-work huffman-optimality,D15.03.01 D15.03.02
+15.4,Offline caching,3,12,0,1,12,2,3,4,4,1,1,1,1,3,3,1,2,belady-empty-optimal,D15.04.01 D15.04.02
+16.1,Aggregate analysis,3,8,1,0,7,0,1,3,4,1,0,0,0,1,2,1,2,stack-trace,D16.01.01
+16.2,The accounting method,3,11,1,0,10,0,6,5,0,1,0,0,0,5,4,0,0,accounting-credit,D16.02.01
+16.3,The potential method,3,2,1,0,1,1,0,0,0,0,0,0,1,0,0,0,0,potential-endpoints,
+16.4,Dynamic tables,3,48,1,0,47,0,16,0,31,2,0,5,0,15,0,0,25,table-trace,D16.04.01 D16.04.02
+17.1,Dynamic order statistics,3,29,1,0,28,0,4,3,24,2,0,0,0,4,0,0,22,order-statistic-rank,D17.01.01 D17.01.02
+17.2,How to augment a data structure,3,35,2,0,33,1,6,8,23,1,0,0,1,6,3,5,17,augmentation-insertion augmentation-maintenance,D17.02.01
+17.3,Interval trees,3,15,1,0,14,3,9,6,2,2,0,0,3,6,1,2,0,interval-insertion,D17.03.01 D17.03.02
+18.1,Definition of B-trees,3,37,0,1,37,1,16,1,20,2,0,1,0,15,1,2,16,btree-pages,D18.01.01 D18.01.02
+18.2,Basic operations on B-trees,3,30,0,1,30,0,19,1,11,2,0,0,0,18,0,1,9,btree-insertion,D18.02.01 D18.02.02
+18.3,Deleting a key from a B-tree,3,80,0,1,80,3,55,1,23,1,0,0,3,53,1,1,21,btree-fused,D18.03.01
+19.1,Disjoint-set operations,3,8,1,0,7,2,1,0,5,0,0,1,2,0,0,0,4,partition-union,
+19.2,Linked-list representation of disjoint sets,3,21,1,0,20,1,9,8,7,2,0,1,1,8,2,2,4,weighted-union,D19.02.01 D19.02.02
+19.3,Disjoint-set forests,3,9,2,0,7,2,1,0,4,0,0,0,2,1,0,2,2,forest-compression forest-union,
+19.4,Analysis of union by rank with path compression,3,46,1,0,45,0,30,1,14,2,0,3,0,27,0,2,11,forest-trace,D19.04.01 D19.04.02
+20.1,Representations of graphs,4,5,0,1,5,0,4,1,1,1,0,0,0,3,0,0,1,singleton-cycle,D20.01.01
+20.2,Breadth-first search,4,14,2,0,12,1,11,0,0,0,0,0,1,11,0,0,0,bfs-state bfs-work,
+20.3,Depth-first search,4,16,1,0,15,2,9,2,5,2,0,0,2,7,1,0,3,dfs-edge-kind,D20.03.01 D20.03.02
+20.4,Topological sort,4,6,0,1,6,0,2,1,3,1,0,0,0,2,1,0,2,dag-cycles,D20.04.01
+20.5,Strongly connected components,4,9,0,4,9,0,2,1,6,1,0,0,0,1,1,0,6,component-filter finish-stack linear-scc scc-partition,D20.05.01
+21.1,Growing a minimum spanning tree,4,5,1,0,4,0,3,0,1,0,0,0,0,3,0,0,1,safe-cut-edge,
+21.2,The algorithms of Kruskal and Prim,4,47,0,1,47,4,18,7,24,4,1,0,4,14,3,2,20,prim-indexed,D21.02.01 D21.02.02 D21.02.03 D21.02.04 D21.02.05
+22.1,The Bellman–Ford algorithm,4,4,0,1,4,0,2,2,1,0,2,0,0,2,1,0,1,bellman-source,D22.01.01 D22.01.02
+22.2,Single-source shortest paths in directed acyclic graphs,4,4,0,2,4,0,3,0,1,0,0,1,0,3,0,0,0,dag-distances dag-work,
+22.3,Dijkstra’s algorithm,4,7,0,1,7,0,6,1,1,0,1,0,0,6,0,0,1,sparse-distances,D22.03.01
+22.4,Difference constraints and shortest paths,4,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,difference-feasibility,
+22.5,Proofs of shortest-paths properties,4,15,1,0,14,6,10,2,4,2,0,0,6,3,0,0,3,shortest-path-tree,D22.05.01 D22.05.02
+23.1,Shortest paths and matrix multiplication,4,6,1,1,5,0,3,1,2,0,0,0,0,3,0,1,1,squaring-distances squaring-visits,
+23.2,The Floyd–Warshall algorithm,4,10,1,1,9,1,3,5,4,2,0,0,1,2,2,1,1,floyd-diagonal floyd-distances,D23.02.01 D23.02.02
+23.3,Johnson’s algorithm for sparse graphs,4,13,0,3,13,3,4,6,3,1,2,0,3,3,3,1,2,johnson-abort johnson-edge-visits johnson-solvers,D23.03.01 D23.03.02 D23.03.03
+24.1,Flow networks,4,3,1,0,2,0,2,0,0,0,0,0,0,2,0,0,0,flow-cut-bound,
+24.2,The Ford–Fulkerson method,4,15,0,3,15,5,3,8,4,2,1,0,4,2,3,1,3,flow-cut flow-searches flow-stop,D24.02.01 D24.02.02 D24.02.03
+24.3,Maximum bipartite matching,4,5,1,0,4,1,1,0,3,0,0,0,1,0,0,0,3,integral-matching,
+24.4,Push-relabel algorithms,4,5,3,0,2,0,2,0,0,1,0,0,0,1,0,0,0,preflow-optimality push-height relabel-height,D24.04.01
+24.5,Relabel-to-front,4,7,1,0,6,4,5,4,1,0,0,0,4,1,0,0,1,relabel-to-front,
+25.1,Maximum bipartite matching revisited,4,5,1,0,4,0,3,2,0,1,0,0,0,2,1,0,0,maximum-matching,D25.01.01
+25.2,The stable-marriage problem,4,5,2,0,3,1,0,0,2,1,0,0,1,0,0,0,1,deferred-acceptance proposer-optimality,D25.02.01
+25.3,The Hungarian algorithm for the assignment problem,4,8,0,1,8,0,1,1,6,1,1,0,0,1,1,2,3,hungarian-duality,D25.03.01 D25.03.02
+26.1,The basics of fork-join parallelism,4,22,1,0,21,6,13,0,3,0,0,0,6,12,0,0,3,greedy-scheduling,
+26.2,Parallel matrix multiplication,4,30,1,1,29,8,4,1,16,2,0,6,7,0,1,1,12,padded-product parallel-product,D26.02.01 D26.02.02
+26.3,Parallel merge sort,4,43,3,0,40,26,17,0,8,2,0,0,24,6,0,1,7,parallel-merge-sort parallel-merge-span parallel-merge-work,D26.03.01 D26.03.02
+27.1,Waiting for an elevator,4,5,0,1,5,1,1,1,2,2,0,0,0,1,0,0,2,elevator-threshold,D27.01.01 D27.01.02
+27.2,Maintaining a search list,4,2,1,0,1,0,1,0,0,0,0,0,0,1,0,0,0,move-to-front,
+27.3,Online caching,4,3,0,1,3,0,0,1,2,2,1,0,0,0,0,0,1,cache-inhabited,D27.03.01 D27.03.02 D27.03.03
+28.1,Solving systems of linear equations,4,9,2,0,7,1,6,2,1,2,0,0,1,3,0,0,1,lup-failure lup-success,D28.01.01 D28.01.02
+28.2,Inverting matrices,4,1,0,1,1,0,0,1,0,0,1,0,0,0,1,0,0,shared-inverse,D28.02.01
+28.3,Symmetric positive-definite matrices and least-squares approximation,4,3,1,0,2,1,0,1,1,2,0,0,0,0,0,0,0,least-squares,D28.03.01 D28.03.02
+29.1,Linear programming formulations and algorithms,4,1,0,1,1,1,0,0,0,0,1,0,1,0,0,0,0,slack-extension,D29.01.01
+29.2,Formulating problems as linear programs,4,5,1,0,4,0,1,0,3,0,0,2,0,1,0,0,1,shortest-path-lp,
+29.3,Duality,4,4,1,0,3,1,3,1,0,3,0,0,0,0,0,0,0,lp-slackness,D29.03.01 D29.03.02 D29.03.03
+30.1,Representing polynomials,5,9,1,0,8,1,0,0,7,0,0,0,1,0,0,1,6,coefficient-round-trip,
+30.2,The DFT and FFT,5,18,1,0,17,7,2,2,9,2,0,1,6,1,0,2,5,dft-inversion,D30.02.01 D30.02.02
+30.3,FFT circuits,5,7,1,0,6,4,0,1,1,2,0,0,3,0,1,0,0,fft-agreement,D30.03.01 D30.03.02
+31.1,Elementary number-theoretic notions,5,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,division-remainder,
+31.2,Greatest common divisor,5,4,1,0,3,0,0,0,3,1,0,0,0,0,0,1,1,euclid-divisions,D31.02.01
+31.3,Modular arithmetic,5,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,inverse-existence,
+31.4,Solving modular linear equations,5,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,congruence-solvability,
+31.5,The Chinese remainder theorem,5,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,chinese-remainder,
+31.6,Powers of an element,5,2,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,euler-identity,
+31.7,The RSA public-key cryptosystem,5,2,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,rsa-round-trip,
+31.8,Primality testing,5,6,1,0,5,0,4,2,1,0,0,0,0,4,0,0,1,primality-error,
+32.1,The naive string-matching algorithm,5,19,2,0,17,2,5,0,11,0,0,2,1,4,0,0,10,naive-completeness naive-soundness,
+32.2,The Rabin–Karp algorithm,5,10,1,1,9,0,4,1,5,0,0,0,0,4,0,0,5,rolling-matches rolling-work,
+32.3,String matching with finite automata,5,13,0,2,13,0,8,0,5,1,0,1,0,7,0,0,4,automaton-matches automaton-transitions,D32.03.01
+32.4,The Knuth–Morris–Pratt algorithm,5,12,0,1,12,0,10,2,2,1,0,0,0,9,0,0,2,kmp-table,D32.04.01
+32.5,Suffix arrays,5,7,1,0,6,0,2,1,3,1,0,0,0,2,1,0,2,suffix-membership,D32.05.01
+33.1,Clustering,5,4,1,0,3,1,3,0,0,1,0,0,1,1,0,0,0,lloyd-iteration,D33.01.01
+33.2,Multiplicative-weights algorithms,5,6,1,0,5,0,5,0,0,0,0,0,0,5,0,0,0,expert-loss,
+33.3,Gradient descent,5,5,0,1,5,1,5,1,0,1,0,0,1,3,0,0,0,horizon-rate,D33.03.01
+34.1,Polynomial time,5,5,1,0,4,0,2,0,2,0,0,1,0,1,0,0,2,decider-union,
+34.2,Polynomial-time verification,5,2,1,0,1,0,1,0,0,0,0,0,0,1,0,0,0,bounded-verification,
+34.3,NP-completeness and reducibility,5,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,reduction-composition,
+34.4,NP-completeness proofs,5,31,1,1,30,1,13,1,17,2,0,0,1,10,0,0,17,clique-completeness clique-membership-map,D34.04.01 D34.04.02
+34.5,NP-complete problems,5,20,1,0,19,2,1,0,16,2,0,0,2,1,0,0,14,clique-cover-map,D34.05.01 D34.05.02
+35.1,The vertex-cover problem,5,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,vertex-cover-size,
+35.2,The traveling-salesperson problem,5,2,1,0,1,0,1,1,0,0,0,0,0,1,0,0,0,metric-tour,
+35.3,The set-covering problem,5,4,1,0,3,1,2,2,0,1,0,0,1,1,0,0,0,greedy-cover-size,D35.03.01
+35.4,Randomization and linear programming,5,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,random-clause-expectation rounded-cover,
+35.5,The subset-sum problem,5,4,1,0,3,0,2,1,0,1,0,0,0,1,1,0,0,trimmed-subset-sum,D35.05.01

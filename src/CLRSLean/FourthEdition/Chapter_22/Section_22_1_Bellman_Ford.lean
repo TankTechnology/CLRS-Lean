@@ -8,11 +8,11 @@ finite weighted directed graph, walks and their weights, the single-source
 shortest-path distance {lit}`δ(s, ·)`, and the Bellman-Ford
 relaxation dynamic program.  It then proves that the relaxation values are exact
 shortest-path distances after {lit}`|V| - 1` rounds when the graph has no
-negative-weight cycle anywhere in the graph. This is a valid-input distance
-interface, not a source-relative negative-cycle detector with failure return.
-A negative cycle unreachable from the chosen source still violates the stated
-{lit}`NoNegCycle` premise. The separate {lit}`O(V·E)` formula is an abstract
-round/edge budget, not a cached-table execution counter.
+negative-weight cycle reachable from the chosen source. The global
+{lit}`NoNegCycle` hypothesis remains sufficient for the original interface.
+The [source-relative execution](CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford/SourceRelative/) provides a failure result, stored
+distances and path witnesses, and counts edge visits including the final scan.
+The original {lit}`bellmanFordWork` formula covers relaxation rounds only.
 
 Main results:
 
@@ -123,6 +123,28 @@ structure IsWalkFrom (s v : V) (p : List V) : Prop where
 theorem IsWalkFrom.ne_nil {s v : V} {p : List V} (h : G.IsWalkFrom s v p) : p ≠ [] := by
   rintro rfl
   simpa using h.head
+
+/-- Extend a walk by a single edge. -/
+lemma IsWalkFrom.append_step {s u : V} {p : List V} {v : V}
+    (hp : G.IsWalkFrom s u p) (h_edge : G.Adj u v) :
+    G.IsWalkFrom s v (p ++ [v]) := by
+  refine ⟨hp.chain.append (List.isChain_singleton v) ?_, ?_, by simp⟩
+  · intro x hx y hy
+    simp [hp.last] at hx
+    simp at hy
+    subst x
+    subst y
+    exact h_edge
+  · rw [List.head?_append_of_ne_nil _ hp.ne_nil]
+    exact hp.head
+
+/-- The weight of a walk extended by a single edge. -/
+lemma walkWeight_append_step {s u : V} {p : List V} {v : V}
+    (hp : G.IsWalkFrom s u p) (h_edge : G.Adj u v) :
+    (walkWeight G.w (p ++ [v]) : WithTop ℝ) =
+      (walkWeight G.w p : WithTop ℝ) + (G.w u v : WithTop ℝ) := by
+  rcases List.getLast?_eq_some_iff.mp hp.last with ⟨q, rfl⟩
+  simp [walkWeight_concat G.w q u v]
 
 /-! ## The Bellman-Ford relaxation dynamic program -/
 
@@ -299,28 +321,10 @@ theorem exists_walk_of_relaxDist (s : V) :
           rw [hu_eq, h, WithTop.top_add]
         rcases ih u with htop | ⟨q, hq, hqlen, hqw⟩
         · exact absurd htop hutop
-        · have hqne : q ≠ [] := hq.ne_nil
-          have hgl : q.getLast hqne = u := by
-            have := List.getLast?_eq_some_getLast hqne
-            rw [hq.last] at this
-            exact (Option.some.inj this).symm
-          refine ⟨q ++ [v], ?_, ?_, ?_⟩
-          · refine ⟨?_, ?_, ?_⟩
-            · refine List.IsChain.append hq.chain (List.isChain_singleton v) ?_
-              intro x hx y hy
-              have hxu : x = u := by
-                rw [Option.mem_def, hq.last] at hx
-                exact (Option.some.inj hx).symm
-              have hyv : y = v := Eq.symm (by simpa using hy)
-              subst hxu; subst hyv
-              exact hedge
-            · rw [List.head?_append_of_ne_nil _ hqne]; exact hq.head
-            · simp
+        · refine ⟨q ++ [v], IsWalkFrom.append_step G hq hedge, ?_, ?_⟩
           · simp only [List.length_append, List.length_cons, List.length_nil]
             omega
-          · rw [hu_eq, walkWeight_append_singleton G.w q hqne v, hgl]
-            push_cast
-            rw [hqw]
+          · rw [hu_eq, walkWeight_append_step G hq hedge, hqw]
 
 /-! ## No negative cycles and cycle removal -/
 
@@ -328,6 +332,16 @@ theorem exists_walk_of_relaxDist (s : V) :
 This is CLRS's hypothesis under which shortest paths (and Bellman-Ford) are
 well defined; a negative closed walk would contain a negative cycle. -/
 def NoNegCycle : Prop := ∀ (x : V) (c : List V), G.IsWalkFrom x x c → 0 ≤ walkWeight G.w c
+
+/-- A negative closed walk based at a vertex reachable from the source.
+The walk witnessing reachability may have length zero in edges. -/
+def ReachableNegativeCycle (s : V) : Prop :=
+  ∃ x p c, G.IsWalkFrom s x p ∧ G.IsWalkFrom x x c ∧ walkWeight G.w c < 0
+
+theorem NoNegCycle.not_reachable {s : V} (hNC : G.NoNegCycle) :
+    ¬ G.ReachableNegativeCycle s := by
+  rintro ⟨x, _, c, _, hc, hneg⟩
+  exact not_lt_of_ge (hNC x c hc) hneg
 
 omit [Fintype V] [DecidableEq V] in
 /-- Weight of a walk splits at any interior vertex {lit}`x`. -/
@@ -360,11 +374,13 @@ theorem exists_dup_decomp : ∀ {l : List V}, ¬ l.Nodup →
       obtain ⟨a, l₁, l₂, l₃, ht⟩ := ih hnt
       exact ⟨a, b :: l₁, l₂, l₃, by rw [ht]; simp⟩
 
-/-- **Cycle removal.**  With no negative cycle, every walk from {lit}`s` to {lit}`v` can
-be shortened to a simple (repetition-free) path of no larger weight. -/
-theorem exists_simple_le (hNC : G.NoNegCycle) (s v : V) :
+/-- A walk can be shortened if no negative cycle is reachable from its source.
+Only the prefix ending at the first occurrence of a repeated vertex is needed
+to certify that the intervening closed walk is reachable. -/
+theorem exists_simple_le_shorter_from (s : V) (hNC : ¬ G.ReachableNegativeCycle s) (v : V) :
     ∀ (n : ℕ) (p : List V), p.length ≤ n → G.IsWalkFrom s v p →
-      ∃ q, G.IsWalkFrom s v q ∧ q.Nodup ∧ walkWeight G.w q ≤ walkWeight G.w p := by
+      ∃ q, G.IsWalkFrom s v q ∧ q.Nodup ∧ walkWeight G.w q ≤ walkWeight G.w p ∧
+        (q = p ∨ q.length < p.length) := by
   intro n
   induction n with
   | zero =>
@@ -373,7 +389,7 @@ theorem exists_simple_le (hNC : G.NoNegCycle) (s v : V) :
   | succ n ih =>
     intro p hlen hp
     by_cases hnd : p.Nodup
-    · exact ⟨p, hp, hnd, le_refl _⟩
+    · exact ⟨p, hp, hnd, le_refl _, .inl rfl⟩
     · obtain ⟨x, l₁, l₂, l₃, ht⟩ := exists_dup_decomp hnd
       -- chains of the pieces
       have hc_l1x2 : List.IsChain G.Adj (l₁ ++ (x :: l₂)) :=
@@ -408,7 +424,13 @@ theorem exists_simple_le (hNC : G.NoNegCycle) (s v : V) :
           rw [ht]; simp [List.append_assoc]
         · rw [List.cons_append]; rfl
         · exact List.getLast?_concat
-      have hcyc : (0 : ℝ) ≤ walkWeight G.w ((x :: l₂) ++ [x]) := hNC x _ hcyc_walk
+      have hreach : G.IsWalkFrom s x (l₁ ++ [x]) := by
+        refine ⟨hc_l1x2.prefix ⟨l₂, by simp⟩, ?_, List.getLast?_concat⟩
+        have hh := hp.head
+        rw [ht] at hh
+        cases l₁ <;> simpa using hh
+      have hcyc : (0 : ℝ) ≤ walkWeight G.w ((x :: l₂) ++ [x]) :=
+        le_of_not_gt fun hneg => hNC ⟨x, _, _, hreach, hcyc_walk, hneg⟩
       -- weight decomposition
       have hwp : walkWeight G.w p
           = walkWeight G.w (l₁ ++ [x]) + walkWeight G.w ((x :: l₂) ++ [x])
@@ -428,8 +450,22 @@ theorem exists_simple_le (hNC : G.NoNegCycle) (s v : V) :
       have hlp' : (l₁ ++ x :: l₃).length = l₁.length + l₃.length + 1 := by
         simp only [List.length_append, List.length_cons]; omega
       have hlen' : (l₁ ++ x :: l₃).length ≤ n := by omega
-      obtain ⟨q, hq, hqnd, hqle⟩ := ih (l₁ ++ x :: l₃) hlen' hp'
-      exact ⟨q, hq, hqnd, le_trans hqle hle⟩
+      obtain ⟨q, hq, hqnd, hqle, hshort⟩ := ih (l₁ ++ x :: l₃) hlen' hp'
+      refine ⟨q, hq, hqnd, le_trans hqle hle, .inr ?_⟩
+      rcases hshort with rfl | hlt <;> omega
+
+theorem exists_simple_le_from (s : V) (hNC : ¬ G.ReachableNegativeCycle s) (v : V) :
+    ∀ (n : ℕ) (p : List V), p.length ≤ n → G.IsWalkFrom s v p →
+      ∃ q, G.IsWalkFrom s v q ∧ q.Nodup ∧ walkWeight G.w q ≤ walkWeight G.w p := by
+  intro n p hlen hp
+  obtain ⟨q, hq, hnd, hle, _⟩ := G.exists_simple_le_shorter_from s hNC v n p hlen hp
+  exact ⟨q, hq, hnd, hle⟩
+
+/-- Global cycle removal as a consequence of the source-relative result. -/
+theorem exists_simple_le (hNC : G.NoNegCycle) (s v : V) :
+    ∀ (n : ℕ) (p : List V), p.length ≤ n → G.IsWalkFrom s v p →
+      ∃ q, G.IsWalkFrom s v q ∧ q.Nodup ∧ walkWeight G.w q ≤ walkWeight G.w p :=
+  G.exists_simple_le_from s (NoNegCycle.not_reachable G hNC) v
 
 /-! ## Correctness of Bellman-Ford (CLRS Theorem 22.4) -/
 
@@ -440,15 +476,24 @@ def IsShortestDist (s v : V) (d : WithTop ℝ) : Prop :=
   (∀ p, G.IsWalkFrom s v p → d ≤ (walkWeight G.w p : WithTop ℝ)) ∧
     (d = ⊤ ∨ ∃ p, G.IsWalkFrom s v p ∧ (walkWeight G.w p : WithTop ℝ) = d)
 
-/-- **CLRS Theorem 22.4 (correctness of Bellman-Ford).**  With no
-negative-weight cycle, the relaxation values after {lit}`|V| - 1` rounds are exactly
-the single-source shortest-path distances {lit}`δ(s, ·)`. -/
-theorem relaxDist_isShortestDist (hNC : G.NoNegCycle) (s v : V) :
+/-- The triangle inequality only requires shortest-distance witnesses at the two
+endpoints. In particular, individual edge weights may be negative. -/
+theorem IsShortestDist.le_add_edge {s u v : V} {du dv : WithTop ℝ}
+    (hu : G.IsShortestDist s u du) (hv : G.IsShortestDist s v dv) (he : G.Adj u v) :
+    dv ≤ du + (G.w u v : WithTop ℝ) := by
+  rcases hu.2 with rfl | ⟨p, hp, hw⟩
+  · simp
+  · have h := hv.1 _ (IsWalkFrom.append_step G hp he)
+    rwa [walkWeight_append_step G hp he, hw] at h
+
+/-- **CLRS Theorem 22.4, distance part.** Absence of negative cycles reachable
+from the source suffices for exact distances after {lit}`|V| - 1` rounds. -/
+theorem relaxDist_isShortestDist_from (s : V) (hNC : ¬ G.ReachableNegativeCycle s) (v : V) :
     G.IsShortestDist s v (G.relaxDist s (Fintype.card V - 1) v) := by
   have hcard : 1 ≤ Fintype.card V := Fintype.card_pos_iff.mpr ⟨s⟩
   refine ⟨?_, ?_⟩
   · intro p hp
-    obtain ⟨q, hq, hqnd, hqle⟩ := G.exists_simple_le hNC s v p.length p le_rfl hp
+    obtain ⟨q, hq, hqnd, hqle⟩ := G.exists_simple_le_from s hNC v p.length p le_rfl hp
     have hqlen : q.length ≤ Fintype.card V := hqnd.length_le_card
     have hle := G.relaxDist_le_walkWeight s (Fintype.card V - 1) v q hq (by omega)
     calc G.relaxDist s (Fintype.card V - 1) v
@@ -457,6 +502,11 @@ theorem relaxDist_isShortestDist (hNC : G.NoNegCycle) (s v : V) :
   · rcases G.exists_walk_of_relaxDist s (Fintype.card V - 1) v with htop | ⟨p, hp, _, hpw⟩
     · left; exact htop
     · right; exact ⟨p, hp, hpw⟩
+
+/-- The global no-negative-cycle specialization of the distance theorem. -/
+theorem relaxDist_isShortestDist (hNC : G.NoNegCycle) (s v : V) :
+    G.IsShortestDist s v (G.relaxDist s (Fintype.card V - 1) v) :=
+  G.relaxDist_isShortestDist_from s (NoNegCycle.not_reachable G hNC) v
 
 /-- **Convergence.**  With no negative cycle, one more relaxation round after
 {lit}`|V| - 1` changes nothing: the estimates have stabilized at {lit}`δ`. -/
@@ -486,3 +536,9 @@ theorem bellmanFordWork_le : G.bellmanFordWork ≤ Fintype.card V * G.edges.card
 end WeightedGraph
 end Chapter24
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Negative-cycle witnesses from path labels](CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford/CertifiedFailure/)
+-/

@@ -24,3 +24,7 @@ import CLRSLean.FourthEdition.Chapter_02
 
 example : CLRS.Chapter02.merge [1, 4, 7] [2, 3, 9] = [1, 2, 3, 4, 7, 9] := by
   norm_num [CLRS.Chapter02.merge, CLRS.Chapter02.mergeWithCost]
+
+open CLRS.Chapter02 in
+example : (mergeSortWithCost [3, 1, 2]).comparisons ≤ (mergeSortWithCost [3, 1, 2]).work :=
+  mergeSortWithCost_comparisons_le_work _

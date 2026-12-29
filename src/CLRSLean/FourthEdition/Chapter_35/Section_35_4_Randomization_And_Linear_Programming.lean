@@ -456,3 +456,9 @@ theorem approxMinWeightVC_two_approx (G : ApproxVertexCover.Graph V E) {w : V â†
 end RandomizedLP
 
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Deterministic conditional expectations](CLRSLean/FourthEdition/Chapter_35/Section_35_4_Randomization_And_Linear_Programming/Conditional/)
+-/

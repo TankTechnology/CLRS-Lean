@@ -10,6 +10,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+from scripts.lean_source import strip_lean_comments_and_strings
 
 CHECK_COMMANDS = [
     ("scripts/check_english_only.py",),
@@ -22,16 +25,26 @@ CHECK_COMMANDS = [
     ("scripts/test_check_status_claims.py",),
     ("scripts/check_book_coverage.py",),
     ("scripts/test_check_book_coverage.py",),
+    ("scripts/check_section_reviews.py",),
+    ("scripts/test_check_section_reviews.py",),
     ("scripts/gen_readme_table.py", "--check"),
     ("scripts/test_gen_readme_table.py",),
     ("scripts/check_site_consistency.py",),
     ("scripts/test_check_site_consistency.py",),
     ("scripts/test_check_v1_trust_gate.py",),
+    ("scripts/test_check_sh.py",),
+    ("scripts/test_check_lean_tests.py",),
+    ("scripts/check_semantics.py", "--metadata-only"),
+    ("scripts/test_check_semantics.py",),
+    ("scripts/check_theorem_roles.py",),
+    ("scripts/test_check_theorem_roles.py",),
     ("scripts/test_check_repository.py",),
     ("scripts/test_literate_config.py",),
     ("scripts/test_literate_navigation.py",),
     ("scripts/test_inline_chapter_sections.py",),
     ("scripts/test_reader_implementation.py",),
+    ("scripts/test_proof_index.py",),
+    ("scripts/test_check_contract_uses.py",),
     ("scripts/test_check_reader_site.py",),
     ("scripts/test_audit_reader_book.py",),
     ("scripts/test_reader_layout.py",),
@@ -55,79 +68,16 @@ def run_script(path: str, *args: str) -> None:
     subprocess.run([sys.executable, *command], cwd=ROOT, check=True)
 
 
-def strip_lean_comments_and_strings(text: str) -> str:
-    """Replace Lean comments and string contents while preserving token spacing."""
-    output: list[str] = []
-    i = 0
-    block_depth = 0
-    in_line_comment = False
-    in_string = False
-
-    while i < len(text):
-        pair = text[i : i + 2]
-
-        if in_line_comment:
-            if text[i] == "\n":
-                in_line_comment = False
-                output.append("\n")
-            else:
-                output.append(" ")
-            i += 1
-            continue
-
-        if block_depth:
-            if pair == "/-":
-                block_depth += 1
-                output.extend("  ")
-                i += 2
-            elif pair == "-/":
-                block_depth -= 1
-                output.extend("  ")
-                i += 2
-            else:
-                output.append("\n" if text[i] == "\n" else " ")
-                i += 1
-            continue
-
-        if in_string:
-            if text[i] == "\\" and i + 1 < len(text):
-                output.extend("  ")
-                i += 2
-            elif text[i] == '"':
-                in_string = False
-                output.append(" ")
-                i += 1
-            else:
-                output.append("\n" if text[i] == "\n" else " ")
-                i += 1
-            continue
-
-        if pair == "--":
-            in_line_comment = True
-            output.extend("  ")
-            i += 2
-        elif pair == "/-":
-            block_depth = 1
-            output.extend("  ")
-            i += 2
-        elif text[i] == '"':
-            in_string = True
-            output.append(" ")
-            i += 1
-        else:
-            output.append(text[i])
-            i += 1
-
-    if block_depth:
-        raise SystemExit("Unclosed Lean block comment encountered during placeholder scan")
-    return "".join(output)
-
-
 def check_lean_placeholders() -> None:
     print("==> Lean placeholder policy", flush=True)
-    pattern = re.compile(r"\b(sorry|admit|axiom)\b")
     errors: list[str] = []
-    for source_root in (ROOT / "src" / "CLRSLean", ROOT / "tests"):
+    for source_root in (ROOT / "src", ROOT / "tests"):
+        # Standalone smoke tests may evaluate native code. Library proofs must
+        # remain checkable with the standard axioms alone.
+        tokens = "sorry|admit|axiom"
+        if source_root == ROOT / "src":
+            tokens += "|native_decide"
+        pattern = re.compile(rf"\b({tokens})\b")
         for path in sorted(source_root.rglob("*.lean")):
             code = strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
             for match in pattern.finditer(code):
