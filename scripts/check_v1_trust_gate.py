@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Elaborate the per-chapter v1 flagship trust surfaces.
 
-The default invocation is the release gate and requires Chapter 1 through 35.
+The default invocation requires Chapters 1 through 35 and online geometry.
 During staged development, ``--chapters LOW-HIGH`` checks one contiguous band.
+Ranges containing Chapter 33 also check the separate online geometry surface.
 """
 
 from __future__ import annotations
@@ -54,7 +55,11 @@ def validate_chapter_files(root: Path, low: int, high: int) -> list[Path]:
         if match is None or not 1 <= int(match.group(1)) <= 35:
             raise TrustGateError(f"unexpected chapter filename: {path.name}")
 
-    expected = [trust_dir / f"Chapter_{chapter:02d}.lean" for chapter in range(low, high + 1)]
+    expected: list[Path] = []
+    for chapter in range(low, high + 1):
+        expected.append(trust_dir / f"Chapter_{chapter:02d}.lean")
+        if chapter == 33:
+            expected.append(trust_dir / "Online_Chapter_33.lean")
     missing = [path.name for path in expected if not path.is_file()]
     if missing:
         raise TrustGateError(f"missing chapter trust files: {', '.join(missing)}")

@@ -13,16 +13,17 @@ The main concepts are:
 - {lit}`Graph.IsWalk p`: {lit}`p` is a non-empty list of vertices where each
   consecutive pair is an edge.
 - {lit}`Graph.IsPath p`: a walk with no repeated vertices.
-- {lit}`Graph.IsCycle p u v`: a non-trivial closed path built from a path from
-  {lit}`u` to {lit}`v` plus the edge {lit}`v → u`.
+- {lit}`Graph.IsCycle p u v`: a path from {lit}`u` to {lit}`v` closed by
+  the edge {lit}`v → u`. A singleton path represents a self-loop.
 - {lit}`Graph.Reachable u v`: the reflexive-transitive closure of adjacency.
 - {lit}`Graph.ConnectedComponent u`: the set of vertices reachable from
   {lit}`u`.
 
-We define reachability as the reflexive-transitive closure of adjacency; this
-makes reflexivity and transitivity immediate and keeps the first pass simple.
-The equivalence with the existence of a walk will be proved once the model is
-stable.
+For a start vertex in the graph, {lit}`Graph.exists_isPath_of_reachable`
+extracts a simple path from a reachability proof. In the other direction,
+{lit}`Graph.reachable_of_isWalkFromTo` turns any walk into reachability.
+Closing a path by one edge gives the cycle characterization
+{lit}`Graph.transGen_self_iff_exists_cycle`.
 -/
 
 namespace CLRS
@@ -68,11 +69,10 @@ def IsWalkFromTo (p : List V) (u v : V) : Prop :=
 def IsPath (p : List V) : Prop :=
   G.IsWalk p ∧ p.Nodup
 
-/-- A cycle is a non-trivial closed path: at least one edge and no repeated
-internal vertices.  We represent it as a path from {lit}`u` to {lit}`v` together with an
-edge {lit}`v → u`. -/
+/-- A directed cycle stores each vertex once. The closing edge from {lit}`v`
+to {lit}`u` supplies at least one edge even when the path is {lit}`[u]`. -/
 def IsCycle (p : List V) (u v : V) : Prop :=
-  G.IsPath p ∧ p.head? = some u ∧ p.getLast? = some v ∧ v ≠ u ∧ u ∈ G.adj v
+  G.IsPath p ∧ p.head? = some u ∧ p.getLast? = some v ∧ G.Adj v u
 
 /-- Reachability: reflexive-transitive closure of the adjacency relation. -/
 def Reachable (u v : V) : Prop :=
@@ -88,7 +88,7 @@ def ConnectedComponent (u : V) : Set V :=
 
 -- Basic facts about walks.
 
-/-- A single-vertex list is a walk iff the vertex belongs to the graph. -/
+/-- A graph vertex by itself forms a walk. -/
 theorem isWalk_singleton {u : V} (hu : u ∈ G.vertices) : G.IsWalk [u] := by
   constructor
   · simp
@@ -97,6 +97,11 @@ theorem isWalk_singleton {u : V} (hu : u ∈ G.vertices) : G.IsWalk [u] := by
     simp at hv
     rwa [hv]
   · simp
+
+/-- A one-vertex path forms a cycle exactly when its vertex has a self-loop. -/
+theorem isCycle_singleton_iff (u : V) : G.IsCycle [u] u u ↔ G.Adj u u :=
+  ⟨fun h => h.2.2.2, fun h =>
+    ⟨⟨G.isWalk_singleton (G.adj_mem_left h), by simp⟩, rfl, rfl, h⟩⟩
 
 /-- Adjacency implies a two-vertex walk. -/
 theorem isWalk_pair {u v : V} (hu : u ∈ G.vertices) (hadj : G.Adj u v) :
@@ -135,6 +140,57 @@ theorem reachable_mem_vertices {u v : V} (hu : u ∈ G.vertices) (h : G.Reachabl
   induction h with
   | refl => exact hu
   | tail _ hadj _ih => exact G.adj_mem_right hadj
+
+/-- Following the edges of a walk proves reachability of its last vertex. -/
+theorem reachable_of_isWalkFromTo {p : List V} {u v : V}
+    (h : G.IsWalkFromTo p u v) : G.Reachable u v := by
+  obtain ⟨⟨hne, _, hchain⟩, hhead, hlast⟩ := h
+  rw [List.head?_eq_some_head hne, Option.some.injEq] at hhead
+  rw [List.getLast?_eq_some_getLast hne, Option.some.injEq] at hlast
+  rw [← hhead, ← hlast]
+  exact List.relationReflTransGen_of_exists_isChain p hchain hne
+
+/-- Reachability from a graph vertex admits a simple path. When the next
+vertex already occurs on the path, keep the prefix ending at that vertex. -/
+theorem exists_isPath_of_reachable {u v : V} (hu : u ∈ G.vertices)
+    (h : G.Reachable u v) :
+    ∃ p, G.IsPath p ∧ p.head? = some u ∧ p.getLast? = some v := by
+  induction h with
+  | refl => exact ⟨[u], ⟨G.isWalk_singleton hu, by simp⟩, rfl, rfl⟩
+  | @tail v w _ hvw ih =>
+    obtain ⟨p, ⟨⟨hne, hmem, hchain⟩, hnodup⟩, hhead, hlast⟩ := ih
+    by_cases hw : w ∈ p
+    · obtain ⟨s, t, hsplit⟩ := List.mem_iff_append.mp hw
+      have hpre : s ++ [w] <+: p := ⟨t, by simp [hsplit]⟩
+      have hs : s ++ [w] ≠ [] := by simp
+      refine ⟨s ++ [w], ⟨⟨hs, fun x hx => hmem x (hpre.subset hx),
+        hchain.prefix hpre⟩, hpre.nodup hnodup⟩, ?_, by simp⟩
+      rw [List.head?_eq_some_head hs, hpre.head hs, ← List.head?_eq_some_head]
+      exact hhead
+    · refine ⟨p ++ [w], ⟨⟨by simp, ?_, ?_⟩, ?_⟩, ?_, by simp⟩
+      · intro x hx
+        rcases List.mem_append.mp hx with hx | hx
+        · exact hmem x hx
+        · obtain rfl := List.mem_singleton.mp hx
+          exact G.adj_mem_right hvw
+      · refine hchain.append (List.isChain_singleton w) ?_
+        simpa [hlast, Adj] using hvw
+      · rw [List.nodup_append_comm, List.singleton_append, List.nodup_cons]
+        exact ⟨hw, hnodup⟩
+      · rw [List.head?_append_of_ne_nil p hne]
+        exact hhead
+
+/-- A nonempty closed walk through {lit}`u` exists exactly when a simple
+directed cycle through {lit}`u` exists, including a one-edge self-loop. -/
+theorem transGen_self_iff_exists_cycle (u : V) :
+    Relation.TransGen G.Adj u u ↔ ∃ p v, G.IsCycle p u v := by
+  rw [Relation.TransGen.tail'_iff]
+  constructor
+  · rintro ⟨v, huv, hvu⟩
+    obtain ⟨p, hp, hhead, hlast⟩ := G.exists_isPath_of_reachable (G.adj_mem_right hvu) huv
+    exact ⟨p, v, hp, hhead, hlast, hvu⟩
+  · rintro ⟨p, v, hp, hhead, hlast, hvu⟩
+    exact ⟨v, G.reachable_of_isWalkFromTo ⟨hp.1, hhead, hlast⟩, hvu⟩
 
 /-- The total number of directed edges of {lit}`G`, counted as the sum of
 out-degrees over the vertex set. -/

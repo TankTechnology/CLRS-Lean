@@ -33,3 +33,12 @@ example :
 #assert_axioms CLRS.Chapter13.rotateLeftP_missing
 #check CLRS.Chapter13.rotateRightP_missing
 #assert_axioms CLRS.Chapter13.rotateRightP_missing
+
+open CLRS.Chapter13
+
+example {s : RBStore} {p x F z G plug c A k d B m C}
+    (hs : s.get RBStore.nil = none)
+    (h : StoreReprAt s p x (.node c A k (.node d B m C)) F)
+    (ctx : RotationContext s p x F RBStore.nil z G plug) :
+    Represents (rotateLeftP s x).1 (plug (.node d (.node c A k B) m C)) :=
+  CLRS.Chapter13.rotateLeftP_refines_context hs h ctx

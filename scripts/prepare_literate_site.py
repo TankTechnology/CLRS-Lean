@@ -30,6 +30,7 @@ from scripts.reader_layout import reader_chrome, canonical_section_title
 from scripts.prepare_search_assets import prepare_search_assets
 from scripts.book_presentation import book_metadata, present_book
 from scripts.reader_implementation import enrich_sections, section_companions
+from scripts.proof_index import add_proof_index
 
 
 DEFAULT_BASE_URL = "https://tanktechnology.github.io/CLRS-Lean/"
@@ -111,24 +112,22 @@ def prepare_site(
     config_text = config.read_text(encoding="utf-8")
     order_children = parse_order_children(config_text)
     titles = parse_module_titles(config_text)
-    for parent, children in order_children.items():
-        if not parent.startswith("CLRSLean.FourthEdition.Chapter_") or parent.count(".") != 2:
-            continue
-        for child in children:
-            if not child.startswith(parent + ".Section_") or child not in titles:
-                continue
-            path = destination.joinpath(*child.split("."), "index.html")
-            if path.is_file():
-                text = path.read_text(encoding="utf-8")
-                updated = canonical_section_title(text, titles[child])
-                if updated != text:
-                    path.write_text(updated, encoding="utf-8")
     reader_sections = [
         child for parent, children in order_children.items()
         if parent.startswith('CLRSLean.FourthEdition.Chapter_') and parent.count('.') == 2
         for child in children
         if child.startswith(parent + '.Section_') and child.count('.') == 3
     ]
+    # Keep the old fragment and route usable without adding a duplicate
+    # section to Chapter 26 or the fourth-edition sidebar.
+    legacy_index = 'CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms'
+    for child in [*reader_sections, legacy_index]:
+        path = destination.joinpath(*child.split("."), "index.html")
+        if child in titles and path.is_file():
+            text = path.read_text(encoding="utf-8")
+            updated = canonical_section_title(text, titles[child])
+            if updated != text:
+                path.write_text(updated, encoding="utf-8")
     selections = json.loads((ROOT / 'docs/literate/reader-implementations.json').read_text())
     implementation = enrich_sections(destination, reader_sections, selections,
                                      section_companions(ROOT, reader_sections))
@@ -136,6 +135,8 @@ def prepare_site(
         json.dumps(implementation.coverage, indent=2) + '\n', encoding='utf-8')
     composition = compose_chapter_pages(destination, order_children)
     present_book(destination)
+    if config == DEFAULT_CONFIG.resolve():
+        add_proof_index(destination, reader_sections)
 
     failures = check_site(destination)
     if failures:

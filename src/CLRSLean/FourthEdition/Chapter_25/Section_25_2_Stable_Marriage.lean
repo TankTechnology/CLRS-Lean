@@ -16,8 +16,8 @@ Main results:
 - `PreferenceProfile` / `Pairing`: the preference and pairing model
 - `Pairing.Stable`: absence of blocking pairs (CLRS eq. (25.10))
 - `gs`: the Gale–Shapley output pairing
-- `gs_terminates_le_n_sq`: the proposal loop terminates within `|M| · |W|`
-  proposals
+- `gsLoopN_eq_gsLoop_of_ge` and `gsLoop_no_pending` show that the initial
+  proposal loop needs at most `|M| · |W|` proposals
 - `gs_stable` (Theorem 25.5): the Gale–Shapley output is stable
 - `stable_matching_exists`: every preference profile has a stable pairing
 - `gs_perfect`: equal-size sides yield a perfect Gale–Shapley pairing

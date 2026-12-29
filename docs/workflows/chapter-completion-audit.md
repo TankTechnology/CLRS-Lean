@@ -1,11 +1,9 @@
 # Chapter Completion Audit
 
-This checklist is run whenever we claim a chapter or section is
-`main-proof-complete`, `proved`, or ready for a phase milestone.
-It is stricter than the normal build loop because it checks that the proof is
-*believable* and *documented*, not merely compiler-clean.
-
-Run this before any commit that changes a chapter status.
+Run this checklist before a commit that changes a chapter status or claims
+that a chapter or section is `main-proof-complete`, `proved`, or ready for a
+milestone. The [fast verification guide](lean-fast-verification.md) covers
+the edit loop and optional test shards.
 
 ---
 
@@ -13,14 +11,15 @@ Run this before any commit that changes a chapter status.
 
 ### 1.1 Build
 
+- [ ] Build each changed module by its source path, for example `scripts/check.sh --build src/CLRSLean/FourthEdition/Chapter_02/Section_02_1_Insertion_Sort.lean`.
+- [ ] Run relevant interface, compatibility and execution tests under `tests/`. Use `python3 scripts/check_lean_tests.py --chapter 2` for the Chapter 2 files. Check the [edition map](../clrs-fourth-edition-map.csv) for legacy numbering.
 - [ ] `lake build CLRSLean` passes with no errors.
-- [ ] `lake build CLRSLean.Chapter_XX.Section_XX_Y_Zzz` passes for every changed section.
-- [ ] If the chapter has a `Tests/Chapter_XX_Interface.lean`, it also passes.
+- [ ] `python3 scripts/check_v1_trust_gate.py` and `python3 scripts/check_lean_tests.py` pass.
 
 ### 1.2 No Holes
 
-- [ ] Run `grep -R "sorry\|admit\|axiom" CLRSLean/Chapter_XX/` and confirm the output is empty.
-- [ ] For every new public theorem, run `#print axioms TheoremName` and confirm it reports no axioms other than `propext`, `Quot.sound`, and standard Lean/MK4 axioms.
+- [ ] Run `python3 scripts/check_repository.py` and confirm the placeholder scan passes for `src/CLRSLean/` and `tests/`.
+- [ ] For every new public theorem, run `#print axioms TheoremName` and confirm its dependencies are limited to `propext`, `Classical.choice` and `Quot.sound`. For flagship theorems, include `#assert_axioms` and an example of the expected proposition in the corresponding file under `tests/Trust/`.
 - [ ] No `partial` definitions are used where totality is part of the specification.
 
 ### 1.3 Theorem Statements Match the Textbook
@@ -63,23 +62,20 @@ Run this before any commit that changes a chapter status.
 
 ### 3.1 Section Module Doc
 
-- [ ] The section `.lean` file opens with a module doc (`/-! ... -/`) that explains:
-  - what CLRS section is being formalized;
-  - the model choices and simplifications;
-  - the main public theorems by name;
-  - any remaining gaps.
+- [ ] The module doc (`/-! ... -/`) identifies the CLRS section, model choices,
+  simplifications, main public theorems and remaining gaps.
 
 ### 3.2 Chapter Guide
 
-- [ ] `CLRSLean/Chapter_XX.lean` is updated to reflect the new status and theorem list.
+- [ ] `src/CLRSLean/FourthEdition/Chapter_XX.lean` reflects the new status and theorem list.
 - [ ] The chapter guide still accurately describes what is `proved`, `partial`, or `future-work`.
 
 ### 3.3 Site Navigation
 
 - [ ] `literate.toml` lists the new section under `[order_children]` for its chapter.
-- [ ] `literate.toml` has a `[modules."CLRSLean.Chapter_XX.Section_XX_Y_Zzz"]` title entry.
+- [ ] `literate.toml` has a title entry for the actual module, for example `[modules."CLRSLean.FourthEdition.Chapter_02.Section_02_1_Insertion_Sort"]`.
 - [ ] A focused interface test checks the new section's advertised declarations.
-- [ ] `CLRSLean/Status.lean` is updated if the public status summary changes.
+- [ ] `src/CLRSLean/Status.lean` is updated if the public status summary changes.
 
 ### 3.4 Role and Header Discipline
 
@@ -94,11 +90,11 @@ Run this before any commit that changes a chapter status.
 ### 4.1 Imports
 
 - [ ] No new cyclic imports introduced.
-- [ ] The section imports only what it needs; prefer local imports over importing whole chapters.
+- [ ] The section imports only what it needs. Prefer local imports over importing whole chapters.
 
 ### 4.2 Naming Consistency
 
-- [ ] New theorem names follow the existing convention: lowercase after namespace, descriptive, CLRS-facing.
+- [ ] New theorem names are descriptive, CLRS-facing and lowercase after the namespace.
 - [ ] No names collide with existing public names in other chapters.
 
 ### 4.3 Size and Maintainability

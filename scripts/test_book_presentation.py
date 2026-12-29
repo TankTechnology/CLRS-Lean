@@ -15,6 +15,7 @@ class BookPresentationTests(unittest.TestCase):
         self.assertIn('Selected models only.', result)
         self.assertEqual(result.count('<h1'), 1)
         self.assertIn('class="clrs-book-cover"', result)
+        self.assertIn('href="CLRSLean/Status/#proof-index"', result)
         self.assertIn('width="1536" height="1024"', result)
         self.assertEqual(result, present_book_page(result, 'CLRSLean'))
 

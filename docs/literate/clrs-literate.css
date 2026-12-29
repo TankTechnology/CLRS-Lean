@@ -266,10 +266,19 @@ a {
 }
 
 .title-bar {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1.5vw, 24px);
+    min-height: 76px;
+    box-sizing: border-box;
     padding: 14px clamp(18px, 3vw, 42px);
     border-bottom: 1px solid rgba(174, 187, 169, 0.72);
     background: var(--clrs-paper);
 }
+
+.title-bar > .breadcrumbs { flex: 1 1 auto; min-width: 0; }
+.title-bar .breadcrumbs li { min-width: 0; }
+.title-bar .breadcrumbs :is(a, .current) { overflow-wrap: anywhere; }
 
 .breadcrumbs {
     gap: 4px 6px;
@@ -804,27 +813,57 @@ input:focus-visible {
     .clrs-inline-section .mod-doc { overflow-wrap: anywhere; }
 }
 
-/* Search is enhanced on load by Verso; its space exists from first paint. */
-.title-bar { min-height: 76px; box-sizing: border-box; }
-.title-bar > .breadcrumbs { flex: 1; min-width: 0; }
+/* Keep Verso's search field in the same flex slot as the no-script link. */
 .title-bar > #search-wrapper,
-.clrs-search-fallback {
-    flex: 0 0 clamp(180px, 24vw, 384px);
-    width: clamp(180px, 24vw, 384px);
+.title-bar > .clrs-search-fallback {
+    position: relative;
+    inset: auto;
+    flex: 0 0 clamp(12rem, 21vw, 22rem);
+    min-width: 0;
     box-sizing: border-box;
+    padding-inline: 0;
+    background: transparent;
+    --search-bar-width: 100%;
 }
-.clrs-search-fallback { padding: 12px 8px; font-size: 0.9rem; }
+.title-bar #search-wrapper :is(.combobox-list, .group, .cb_edit) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+/* Long declaration names should scroll like a single-line search input. */
+.title-bar #search-wrapper .combobox .cb_edit {
+    white-space: pre;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.title-bar #search-wrapper ul[role="listbox"] {
+    right: 0;
+    left: auto;
+    width: min(27rem, 90vw);
+}
+.title-bar #search-wrapper .search-result { overflow-wrap: anywhere; }
+.clrs-search-fallback { padding-block: 12px; font-size: 0.9rem; }
 .title-bar:has(#search-wrapper) > .clrs-search-fallback { display: none; }
 .clrs-skip-link { position: absolute; left: 16px; top: -100px; z-index: 1000; }
 .clrs-skip-link:focus {
     top: 12px; padding: 12px 16px;
     background: var(--clrs-surface); color: var(--clrs-ink);
 }
+@media (min-width: 769px) and (max-width: 1550px) {
+    .title-bar .breadcrumbs li:not(:first-child):not(:last-child) { display: none; }
+}
+@media (min-width: 769px) and (max-width: 1090px) {
+    .title-bar .breadcrumbs li:first-child:not(:last-child) { display: none; }
+    .title-bar { padding-inline: 18px; }
+}
 @media (max-width: 768px) {
     .title-bar { min-height: 64px; padding-right: 12px; }
     .title-bar > #search-wrapper,
-    .clrs-search-fallback { flex-basis: 45%; width: 45%; }
+    .title-bar > .clrs-search-fallback { flex-basis: 45%; }
     .title-bar > .breadcrumbs { font-size: 0.8rem; }
+}
+@media (max-width: 360px) {
+    .title-bar .breadcrumbs li:first-child > :is(a, .current)::before { display: none; }
 }
 .clrs-search-status {
     position: absolute; top: 100%; right: 0; z-index: 30;
@@ -844,3 +883,48 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* The proof index remains a normal list of deep links without scripting. */
+#proof-index {
+    margin-top: 1.5rem;
+    scroll-margin-top: 1.5rem;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+}
+#proof-index [hidden] { display: none !important; }
+#proof-index h2, #proof-index h3 { color: var(--clrs-ink); margin: 1.5rem 0 .7rem; }
+#proof-index ul { padding: 0; list-style: none; margin: 0; }
+#proof-index li { border-top: 1px solid var(--clrs-line); padding: .6rem 0; }
+#proof-index li[id] { scroll-margin-top: 5rem; }
+#proof-index li:target { background: var(--clrs-green-soft); }
+#proof-index strong { display: block; margin-bottom: .3rem; }
+#proof-index code { white-space: normal; overflow-wrap: anywhere; font-size: .9em; }
+#proof-index a { color: var(--clrs-blue); text-underline-offset: .2em; }
+#proof-index li p, #proof-index small { color: var(--clrs-ink-soft); margin: .3rem 0; }
+#proof-index .proof-tools {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin-block: 1rem;
+    padding: 1rem;
+    background: var(--clrs-green-soft);
+    color: var(--clrs-ink);
+    font: 500 .9rem/1.5 var(--verso-structure-font-family);
+}
+#proof-index .proof-tools label { min-width: 0; }
+#proof-index .proof-tools label:nth-child(-n+2) { flex: 1 1 15rem; }
+#proof-index :is(input[type=search], select, button) {
+    display: block;
+    box-sizing: border-box;
+    margin: .3rem 0 0;
+    padding: .45rem;
+    border: 1px solid var(--clrs-line-strong);
+    border-radius: 3px;
+    color: var(--clrs-ink);
+    background: var(--clrs-surface);
+    font: inherit;
+}
+#proof-index :is(input[type=search], select) { width: 100%; min-height: 2.5rem; }
+#proof-index :is(select, button) { cursor: pointer; }
+#proof-index output { margin-left: auto; }

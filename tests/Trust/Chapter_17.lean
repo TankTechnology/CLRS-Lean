@@ -52,5 +52,17 @@ example :
 #assert_axioms CLRS.Chapter14.intervalSearch_insert_spec
 #check CLRS.Chapter14.intervalSearch_insert_finds
 #assert_axioms CLRS.Chapter14.intervalSearch_insert_finds
+
+open CLRS.Chapter14 in
+example (q query : Interval) {t : AugmentedRBTree Interval Nat}
+    (hB : IntervalTree.IsBST (AugmentedRBTree.toIntervalTree t))
+    (hW : AugmentedRBTree.WellAugmented IntervalTree.maxHighAug t)
+    (hq : Interval.overlaps q query = true) :
+    ∃ i, IntervalTree.intervalSearch?
+      (AugmentedRBTree.toIntervalTree
+        (AugmentedRBTree.insert IntervalTree.maxHighAug AugmentedRBTree.intervalLt q t)) query = some i ∧
+      (i = q ∨ i ∈ AugmentedRBTree.keys t) ∧ Interval.overlaps i query = true :=
+  CLRS.Chapter14.intervalSearch_insert_finds q query hB hW hq
+
 #check CLRS.Chapter14.intervalSearch_cachedInsert_spec
 #assert_axioms CLRS.Chapter14.intervalSearch_cachedInsert_spec

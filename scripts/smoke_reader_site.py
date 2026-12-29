@@ -5,7 +5,30 @@ Requires Playwright and Chromium. Set --browser to use a system installation.
 """
 import argparse
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Page, sync_playwright
+
+
+def check_header(page: Page, *, javascript: bool = True) -> None:
+    """Measure the inner field, since Verso can size it independently of its wrapper."""
+    viewport = page.viewport_size
+    selector = '#search-wrapper [role="searchbox"]' if javascript else '.clrs-search-fallback'
+    field = page.locator('.title-bar > ' + selector)
+    for width in (320, 390, 768, 769, 820, 1024, 1100, 1280, 1440, 1600, 1920):
+        page.set_viewport_size({**viewport, 'width': width})
+        where = f'{page.url} at {width}px, JavaScript={javascript}'
+        assert field.is_visible(), f'{where}: hidden {selector}'
+        metrics = field.evaluate("""field => {
+            const box = field.getBoundingClientRect();
+            const crumbs = Array.from(document.querySelectorAll('.title-bar .breadcrumbs li > *'))
+                .map(element => element.getBoundingClientRect()).filter(rect => rect.width > 0);
+            return {
+                crumbs: crumbs.length,
+                overlap: Math.max(0, ...crumbs.map(rect => rect.right - box.left)),
+                overflow: Math.max(box.right, document.documentElement.scrollWidth) - innerWidth,
+            };
+        }""")
+        assert metrics['crumbs'] and metrics['overlap'] <= 1 and metrics['overflow'] <= 1, (where, metrics)
+    page.set_viewport_size(viewport)
 
 
 def run(base: str, browser_path: str | None, screenshots: Path) -> None:
@@ -36,6 +59,14 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         page.wait_for_load_state('networkidle')
         assert page.locator('main[data-clrs-book="contents"]').count() == 1
         assert page.locator('main a[href*="/Chapter_"]').count() >= 35
+        page.goto(base + 'CLRSLean/Status/#proof-index', wait_until='networkidle')
+        index = page.locator('#proof-index')
+        assert index.locator('section[data-chapter]').count() == 34
+        index.get_by_role('searchbox').fill('partitionOnArray_pivot')
+        assert index.locator('li:visible').count() == 1
+        index.locator('#claim-partition-pivot a').first.click()
+        page.wait_for_load_state('networkidle')
+        assert '/Chapter_07/Section_07_1_' in page.url and page.locator(':target').is_visible()
         for n in (3, 26, 33):
             url = base + f'CLRSLean/FourthEdition/Chapter_{n:02d}/'
             response = page.goto(url, wait_until='domcontentloaded')
@@ -48,6 +79,8 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
             assert initial_open == page.locator('.module-tree details[open] > summary').all_text_contents()
             assert page.locator('main h1').count() == 1
             assert page.locator('.clrs-book-pagination a[rel="next"]').count() == 1
+            if n == 33:
+                check_header(page)
             page.screenshot(path=str(screenshots / f'chapter-{n}-top.png'))
             contents = page.locator('.clrs-chapter-contents a')
             assert contents.count() >= 3
@@ -66,6 +99,13 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         search.fill('pMergeSort_correct')
         results.locator('[role="option"]').filter(has_text='pMergeSort').first.wait_for(
             state='visible', timeout=30000)
+        desktop = page.viewport_size
+        page.set_viewport_size({'width': 320, 'height': 844})
+        assert results.evaluate("""list => {
+            const box = list.getBoundingClientRect();
+            return box.width > 0 && box.left >= -1 && box.right <= innerWidth + 1;
+        }"""), 'Search results extend outside the mobile viewport'
+        page.set_viewport_size(desktop)
         search.press('ArrowDown')
         search.press('Enter')
         page.wait_for_load_state('networkidle')
@@ -130,9 +170,24 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         assert nojs.locator('.clrs-implementation .code-box').count() >= 5
         assert 'induction n with' in nojs.locator('.clrs-implementation').inner_text()
         assert nojs.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+        # Old bookmarks should lead directly to both canonical sections without scripts.
+        chapter = 'CLRSLean/FourthEdition/Chapter_26/'
+        legacy = chapter + 'Section_26_2_4_Algorithms/'
+        nojs.goto(base + legacy, wait_until='load')
+        check_header(nojs, javascript=False)
+        heading = nojs.locator('main h1')
+        title = heading.text_content().strip()
+        assert 'Internal' not in title and title == nojs.locator('.breadcrumbs .current').text_content().strip()
+        fragment = 'Chapter-26-Internal-Parallel-Algorithm-Index'
+        assert heading.get_attribute('id') == fragment
+        toc = nojs.locator(f'.page-toc a[href="{legacy}#{fragment}"]')
+        assert toc.text_content().strip() == title
+        for section in ('Section_26_2_Parallel_Matrix_Multiplication', 'Section_26_3_Parallel_Merge_Sort'):
+            link = nojs.locator(f'.mod-doc p a[href="{chapter}{section}/"]')
+            assert link.is_visible(), section
         assert not errors, errors
         browser.close()
-    print('Browser smoke OK: chapter index, stable layout, anchors, search, mobile menu, dark mode, no-JS reading')
+    print('Browser smoke OK: chapter index, responsive header, anchors, search, mobile menu, dark mode, no-JS reading')
 
 
 if __name__ == '__main__':

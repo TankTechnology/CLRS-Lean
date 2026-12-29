@@ -22,6 +22,7 @@ Checks (all chapters 1..35):
      the transitive import closure of its mapped sources and compare against
      ``tracked_key_theorems``/``proved_tracked_theorems``; flag zero-crossing
      drift (tracks > 0 with no declared heads, or declared > 0 with 0 tracked).
+     Reject tracked counts above the number of reachable declarations.
   3. Gap integrity: a ``not-started`` section must not carry a theorem-bearing
      source (stale gap), gap prose must not reference a section that is actually
      complete (stale reference), and every ``not-started`` section must be named
@@ -328,6 +329,11 @@ def check_theorem_accounting(
             errors.append(
                 f"chapter {chapter}: tracks {tracked} theorems but its mapped "
                 "sources declare no theorem/lemma heads"
+            )
+        elif tracked > declared > 0:
+            errors.append(
+                f"chapter {chapter}: tracked {tracked} exceeds declared {declared} "
+                "theorem/lemma heads in the mapped import closure"
             )
     return errors, declared_by_chapter
 
