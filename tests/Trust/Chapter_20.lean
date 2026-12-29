@@ -164,3 +164,45 @@ example {V : Type} [DecidableEq V] (G : Graph V) {s : V}
 example {V : Type} [DecidableEq V] (G : Graph V) {u v : V} :
     G.Adj u v → ∃! kind, G.HasDFSEdgeKind kind u v :=
   CLRS.Chapter22.Graph.dfs_edge_classification_unique G
+
+-- §20.1
+example :
+    ∀ {V : Type} [DecidableEq V] (G : CLRS.Chapter22.Graph V) {u v : V},
+      u ∈ G.vertices → G.Reachable u v → ∃ p, G.IsPath p ∧ p.head? = Option.some u ∧ p.getLast? = Option.some v :=
+  CLRS.Chapter22.Graph.exists_isPath_of_reachable
+
+-- §20.3
+#assert_axioms CLRS.Chapter22.Graph.dfsVisit_blackens_iff_whiteReachable
+example :
+    ∀ {V : Type} [DecidableEq V] (G : CLRS.Chapter22.Graph V) {fuel : ℕ} {u v : V}
+      {s : CLRS.Chapter22.Graph.DFSState V},
+      s.color u = CLRS.Chapter22.Graph.Color.white →
+        u ∈ G.vertices →
+          s.color v = CLRS.Chapter22.Graph.Color.white →
+            fuel ≥ (G.whiteReachableSet s u).card + 1 →
+              ((G.dfsVisit fuel u s).color v = CLRS.Chapter22.Graph.Color.black ↔ v ∈ G.whiteReachableSet s u) :=
+  CLRS.Chapter22.Graph.dfsVisit_blackens_iff_whiteReachable
+
+-- §20.3
+#assert_axioms CLRS.Chapter22.Graph.intervalNestedInside_dfs_iff_ancestor
+example :
+    ∀ {V : Type} [DecidableEq V] (G : CLRS.Chapter22.Graph V) {u v : V},
+      u ∈ G.vertices →
+        v ∈ G.vertices →
+          u ≠ v →
+            (CLRS.Chapter22.Graph.intervalNestedInside G.dfs u v ↔ CLRS.Chapter22.Graph.IsDFSAncestor G.dfs u v) :=
+  CLRS.Chapter22.Graph.intervalNestedInside_dfs_iff_ancestor
+
+-- §20.4
+#assert_axioms CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder
+example :
+    ∀ {V : Type} [DecidableEq V] (G : CLRS.Chapter22.Graph V),
+      G.IsDAG → G.IsTopologicalOrder G.topologicalSort :=
+  CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder
+
+-- §20.5
+#assert_axioms CLRS.Chapter22.Graph.scc_finish_time_order
+example :
+    ∀ {V : Type} [DecidableEq V] (G : CLRS.Chapter22.Graph V) {C D : Set V},
+      G.IsSCC C → G.IsSCC D → C ≠ D → (∃ u ∈ C, ∃ v ∈ D, G.Adj u v) → G.maxFinish G.dfs D < G.maxFinish G.dfs C :=
+  CLRS.Chapter22.Graph.scc_finish_time_order

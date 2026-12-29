@@ -84,3 +84,27 @@ example {α : Type} [LinearOrder α] (t p : Text α) (i : ℕ) :
     i ∈ suffixArrayRange t p ↔
       i < List.length t ∧ isPrefix p (suffixAt t i) :=
   CLRS.Chapter32.suffixArrayRange_mem_iff t p i
+
+-- §32.3
+#assert_axioms CLRS.Chapter32.deltaStar_eq_suffixLen
+example :
+    ∀ {α : Type} [BEq α] [DecidableEq α] [LawfulBEq α] (P : CLRS.Chapter32.Text α) (q : ℕ)
+      (T : CLRS.Chapter32.Text α),
+      q ≤ List.length P → CLRS.Chapter32.deltaStar P q T = CLRS.Chapter32.suffixLen P (List.take q P ++ T) :=
+  CLRS.Chapter32.deltaStar_eq_suffixLen
+
+-- §32.4
+#assert_axioms CLRS.Chapter32.computePrefixFunction_correct
+example :
+    ∀ {α : Type} [BEq α] [DecidableEq α] [LawfulBEq α] [Inhabited α]
+      (P : CLRS.Chapter32.Text α),
+      ∀ i < List.length P,
+        (CLRS.Chapter32.computePrefixFunction P).getD i 0 = CLRS.Chapter32.prefixLen P (i + 1) :=
+  CLRS.Chapter32.computePrefixFunction_correct
+
+-- §32.5
+#assert_axioms CLRS.Chapter32.suffixArrayQueryWork_le
+example :
+    ∀ {α : Type} [LinearOrder α] (t p : CLRS.Chapter32.Text α),
+      CLRS.Chapter32.suffixArrayQueryWork t p ≤ 2 * (List.length p + 1) * (Nat.log 2 (List.length t) + 2) :=
+  CLRS.Chapter32.suffixArrayQueryWork_le

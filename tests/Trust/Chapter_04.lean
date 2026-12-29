@@ -109,3 +109,58 @@ example {branches : List (ℕ × ℝ)} {g T : ℕ → ℝ} {n₀ : ℕ} {p q : �
                 SatisfiesAkraBazzi branches g T n₀ →
                   CLRS.Chapter03.isBigTheta T (akraBazziScale p g) :=
   CLRS.Chapter04.akraBazzi_bigTheta_nonneg
+
+-- §4.2
+example :
+    ∀ (R : Type u) [Ring R] (A B : (k : ℕ) → CLRS.Chapter04.SqMat R k),
+      CLRS.Chapter03.isBigTheta
+        (fun k => ↑(CLRS.Chapter04.MatrixExecution.strassenWithCost R k (A k) (B k)).work) fun k =>
+        ((2 ^ k : ℕ) : ℝ) ^ Real.logb 2 7 :=
+  CLRS.Chapter04.MatrixExecution.strassenWithCost_theta
+
+-- §4.4
+example :
+    ∀ {c base : ℝ},
+      0 < c →
+        0 ≤ base →
+          CLRS.Chapter03.isBigTheta (CLRS.Chapter04.unbalancedIntegerCost c base) fun n => ↑n * Real.log ↑n :=
+  CLRS.Chapter04.unbalancedIntegerCost_isBigTheta
+
+-- §4.6
+#assert_axioms CLRS.Chapter04.allInput_bigTheta_of_powerStep
+example :
+    ∀ (b : ℕ) (T g : ℕ → ℝ),
+      1 < b →
+        CLRS.Chapter04.MonotoneAbs T →
+          CLRS.Chapter04.MonotoneAbs g →
+            CLRS.Chapter04.EventuallyPowerStepBound b g →
+              (CLRS.Chapter03.isBigTheta (fun i => T (b ^ i)) fun i => g (b ^ i)) →
+                CLRS.Chapter03.isBigTheta T g :=
+  CLRS.Chapter04.allInput_bigTheta_of_powerStep
+
+-- §4.6
+#assert_axioms CLRS.Chapter04.floorDivide_allInput_masterCase2_realLogLogScale
+example :
+    ∀ (a b : ℕ) (f T : ℕ → ℝ),
+      CLRS.Chapter04.FloorDivideRecurrence a b f T →
+        1 ≤ a →
+          1 < b →
+            CLRS.Chapter04.MonotoneAbs T →
+              0 ≤ CLRS.Chapter04.normalizedValue a b T 0 →
+                ∀ {c C : ℝ},
+                  0 < c →
+                    0 < C →
+                      (∀ (k : ℕ), c ≤ CLRS.Chapter04.normalizedForcing a b f k) →
+                        (∀ (k : ℕ), CLRS.Chapter04.normalizedForcing a b f k ≤ C) →
+                          CLRS.Chapter03.isBigTheta T (CLRS.Chapter04.realLogLogScale a b) :=
+  CLRS.Chapter04.floorDivide_allInput_masterCase2_realLogLogScale
+
+-- §4.7
+#assert_axioms CLRS.Chapter04.akraBazziRoot_unique
+example :
+    ∀ {branches : List (ℕ × ℝ)},
+      CLRS.Chapter04.BranchesValid branches →
+        branches ≠ [] →
+          ∀ {p q : ℝ},
+            CLRS.Chapter04.IsAkraBazziRoot branches p → CLRS.Chapter04.IsAkraBazziRoot branches q → p = q :=
+  CLRS.Chapter04.akraBazziRoot_unique

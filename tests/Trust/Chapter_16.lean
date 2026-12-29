@@ -59,3 +59,36 @@ example (tr : PotentialTrace) (n : ℕ) :
       prefixCostR (amortizedCost tr) n -
         (tr.potential n - tr.potential 0) :=
   CLRS.Chapter17.potential_totalCost_eq_totalAmortized_sub_delta tr n
+
+universe depthU1
+
+-- §16.1
+#assert_axioms CLRS.Chapter17.binaryCounter_trace_potential_le
+example :
+    ∀ (n : ℕ) (bits : List Bool),
+      CLRS.Chapter17.binaryCounterTraceFlips n bits +
+          CLRS.Chapter17.trueBitCount (CLRS.Chapter17.binaryCounterAfter n bits) ≤
+        CLRS.Chapter17.trueBitCount bits + 2 * n :=
+  CLRS.Chapter17.binaryCounter_trace_potential_le
+
+-- §16.2
+example :
+    ∀ {α : Type depthU1} (s : List α) (ops : List (CLRS.Chapter17.StackExecution.Command α)),
+      (CLRS.Chapter17.StackExecution.execute s ops).stack.length +
+          (CLRS.Chapter17.StackExecution.execute s ops).pops =
+        s.length + (CLRS.Chapter17.StackExecution.execute s ops).pushes :=
+  CLRS.Chapter17.StackExecution.execute_conservation
+
+-- §16.4
+#assert_axioms CLRS.Chapter17.arrayTable_toState_insert
+example :
+    ∀ {α : Type u} (t : CLRS.Chapter17.ArrayTable α) (x : α),
+      (t.insert x).toState = CLRS.Chapter17.dynamicTableInsert t.toState :=
+  CLRS.Chapter17.arrayTable_toState_insert
+
+-- §16.4
+#assert_axioms CLRS.Chapter17.sharpDelete_loadFactor_eq_half_of_contract
+example :
+    ∀ (s : CLRS.Chapter17.DynamicTableState),
+      2 ≤ s.num → 4 * (s.num - 1) ≤ s.size → CLRS.Chapter17.loadFactor (CLRS.Chapter17.sharpDelete s) = 1 / 2 :=
+  CLRS.Chapter17.sharpDelete_loadFactor_eq_half_of_contract

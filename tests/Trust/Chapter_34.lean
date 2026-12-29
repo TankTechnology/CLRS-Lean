@@ -14,7 +14,7 @@ import CLRSLean.FourthEdition.Chapter_34
 #assert_axioms CLRS.Chapter34.CLIQUE_npComplete
 
 /-- One audit declaration closes over every NP-completeness theorem exposed by
-§34.5, so the chapter keeps a three-declaration flagship budget without hiding
+§34.5 without hiding
 any of the four textbook reductions from the axiom audit. -/
 private theorem section34_5_npComplete_bundle :
     CLRS.Chapter34.NPComplete CLRS.Chapter34.VERTEXCOVER ∧
@@ -72,3 +72,34 @@ example (input : List CNFSym) :
     threeCNFToGeneralCliqueMap input ∈ GeneralCLIQUE ↔
       input ∈ ThreeCNFSat :=
   CLRS.Chapter34.threeCNFToGeneralCliqueMap_mem_iff input
+
+-- §34.4
+#assert_axioms CLRS.Chapter34.Turing.CookLevin.cookLevinMap_mem_generalCircuitSAT_iff
+example :
+    ∀ {Γ : Type} {L : CLRS.Chapter34.Language Γ} (W : CLRS.Chapter34.Turing.CookLevin.VerifierWitness L)
+      (x : List Γ), CLRS.Chapter34.Turing.CookLevin.cookLevinMap W x ∈ CLRS.Chapter34.GeneralCircuitSAT ↔ x ∈ L :=
+  CLRS.Chapter34.Turing.CookLevin.cookLevinMap_mem_generalCircuitSAT_iff
+
+-- §34.4
+#assert_axioms CLRS.Chapter34.Turing.CookLevin.cookLevinMap_polyTimeComputable
+example :
+    ∀ {Γ : Type} {L : CLRS.Chapter34.Language Γ} (W : CLRS.Chapter34.Turing.CookLevin.VerifierWitness L),
+      CLRS.Chapter34.PolyTimeComputable id id (CLRS.Chapter34.Turing.CookLevin.cookLevinMap W) :=
+  CLRS.Chapter34.Turing.CookLevin.cookLevinMap_polyTimeComputable
+
+-- §34.5
+#assert_axioms CLRS.Chapter34.SubsetSumReduction.cnfToSubsetSum_correct
+example :
+    ∀ {formula : CLRS.Chapter34.CNF},
+      CLRS.Chapter34.IsThreeCNF formula →
+        (CLRS.Chapter34.CnfSatisfiable formula ↔
+          (CLRS.Chapter34.SubsetSumReduction.cnfToSubsetSum formula).HasSubsetSum) :=
+  CLRS.Chapter34.SubsetSumReduction.cnfToSubsetSum_correct
+
+-- §34.5
+#assert_axioms CLRS.Chapter34.TSPReduction.hamiltonianToTSP_correct
+example :
+    ∀ (G : CLRS.Chapter34.HamiltonianCycleInstance),
+      CLRS.Chapter34.CliqueInstance.HasHamiltonianCycle G ↔
+        (CLRS.Chapter34.TSPReduction.hamiltonianToTSP G).HasTour :=
+  CLRS.Chapter34.TSPReduction.hamiltonianToTSP_correct

@@ -44,3 +44,54 @@ example {α : Type} [DecidableEq α] (A : Strategy α) (σ L M : List α) :
           mtfTotalCost σ L ≤
             4 * strategyTotalCost A σ M + 2 * invDist L M :=
   CLRS.SearchList.mtf_four_competitive A σ L M
+
+-- §27.3
+example :
+    ∀ {k : ℕ} (A : CLRS.OnlineCaching.Policy (Fin (k + 1)) k),
+      0 < k →
+        ∀ (c b : ℝ),
+          0 ≤ c →
+            c < ↑k →
+              ∃ xs,
+                0 < xs.length ∧
+                  c * ↑(CLRS.OnlineCaching.offMisses ∅ (CLRS.OnlineCaching.phases k xs)) + b <
+                    ↑(A.misses A.initial xs) :=
+  CLRS.OnlineCaching.Policy.no_real_competitive
+
+-- §27.3
+#assert_axioms CLRS.OnlineCaching.caching_lower_bound
+example :
+    ∀ (k N : ℕ),
+      0 < k →
+        ∀ (A : CLRS.OnlineCaching.Algorithm (Fin (k + 1)) k),
+          ∃ σ,
+            σ.length = N ∧
+              CLRS.OnlineCaching.misses A ∅ σ = N ∧
+                CLRS.OnlineCaching.offMisses ∅ (CLRS.OnlineCaching.phases k σ) ≤ N / k + k + 1 :=
+  CLRS.OnlineCaching.caching_lower_bound
+
+-- §27.3
+example :
+    ∀ {Page : Type} [DecidableEq Page] (k : ℕ) (σ : List Page),
+      0 < k →
+        ∀ (A : CLRS.OnlineCaching.Algorithm Page k),
+          CLRS.OnlineCaching.lruMissesGo k [] σ ≤ k * CLRS.OnlineCaching.missesGo A ∅ σ + k :=
+  CLRS.OnlineCaching.lru_k_competitive
+
+-- §27.1
+example :
+    ∀ (r p : ℝ) {a : ℕ}, 0 < r → 0 < p → ↑a * r < p → p ≤ ↑(a + 1) * r → CLRS.SkiRental.IsCompetitive r p 2 a :=
+  CLRS.SkiRental.rentThenBuy_two_competitive
+
+-- §27.1
+#assert_axioms CLRS.SkiRental.skiRental_lower_bound
+example :
+    ∀ (r p : ℝ),
+      0 < r →
+        0 < p →
+          ∀ (s : CLRS.SkiRental.Strategy),
+            ∃ T,
+              0 < T ∧
+                0 < CLRS.SkiRental.optCost r p T ∧
+                  (2 - r / p) * CLRS.SkiRental.optCost r p T ≤ CLRS.SkiRental.onlineCost r p s T :=
+  CLRS.SkiRental.skiRental_lower_bound

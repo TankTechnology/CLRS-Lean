@@ -51,3 +51,28 @@ example :
                   (isLittleO (fun n => 2 ^ n) fun n => ↑n.factorial) ∧
                     isLittleO (fun n => ↑n.factorial) fun n => ↑n ^ n :=
   CLRS.Chapter03.complete_growth_hierarchy
+
+-- §3.2
+example :
+    ∀ (f g : ℕ → ℝ),
+      CLRS.Chapter03.isBigTheta f g ↔
+        ∃ c₁ c₂, 0 < c₁ ∧ 0 < c₂ ∧ ∃ n₀, ∀ (n : ℕ), n₀ ≤ n → c₁ * |g n| ≤ |f n| ∧ |f n| ≤ c₂ * |g n| :=
+  CLRS.Chapter03.isBigTheta_iff_sharedThreshold
+
+-- §3.3
+example :
+    CLRS.Chapter03.isBigTheta (fun n => Real.log ↑n.factorial) fun n => ↑n * Real.log ↑n :=
+  CLRS.Chapter03.isBigTheta_log_factorial
+
+-- §3.3
+#assert_axioms CLRS.Chapter03.isEquivalent_harmonic_log
+example :
+    Asymptotics.IsEquivalent Filter.atTop (fun n : ℕ => (harmonic n : ℝ)) fun n : ℕ => Real.log ↑n :=
+  CLRS.Chapter03.isEquivalent_harmonic_log
+
+-- §3.3
+example :
+    ∀ (n : ℕ),
+      1 / (12 * ↑(n + 1) + 1) < CLRS.Chapter03.robbinsAlpha (n + 1) ∧
+        CLRS.Chapter03.robbinsAlpha (n + 1) < 1 / (12 * ↑(n + 1)) :=
+  CLRS.Chapter03.robbinsAlpha_bounds

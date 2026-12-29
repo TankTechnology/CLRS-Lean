@@ -43,3 +43,27 @@ example {T n : ℕ} {η : ℝ} {m : Fin T → Fin n → ℝ} {i : Fin n} :
             totalExpectedLoss η m ≤
               (1 + η) * expertLoss m i + Real.log ↑n / η :=
   CLRS.MultiplicativeWeights.totalExpectedLoss_le
+
+universe depthU1 depthU2
+
+-- §33.1
+#assert_axioms CLRS.KMeans.mean_minimizes_sumSqDist
+example :
+    ∀ {E : Type depthU1} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E] {α : Type depthU2}
+      (P : α → E) (S : Finset α) (c : E),
+      CLRS.KMeans.sumSqDist P S (CLRS.KMeans.mean P S) ≤ CLRS.KMeans.sumSqDist P S c :=
+  CLRS.KMeans.mean_minimizes_sumSqDist
+
+-- §33.3
+example :
+    ∀ {E : Type depthU1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+      {x₀ xstar : E} {η G : ℝ} {f : E → ℝ},
+      ConvexOn ℝ Set.univ f →
+        (∀ (y : E), DifferentiableAt ℝ f y) →
+          0 < η →
+            (∀ (y : E), ‖gradient f y‖ ≤ G) →
+              ∀ {K : ℕ},
+                0 < K →
+                  f (CLRS.GradientDescent.avgIterate η x₀ f K) - f xstar ≤
+                    ‖x₀ - xstar‖ ^ 2 / (2 * η * ↑K) + η * G ^ 2 / 2 :=
+  CLRS.GradientDescent.avgIterate_suboptimality_le

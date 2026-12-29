@@ -42,3 +42,29 @@ example {V : Type u} [Fintype V] [DecidableEq V]
           CLRS.Chapter24.WeightedGraph.walkWeight G.w p = d t →
             ShortestPathLP.IsOptimal G s t d :=
   CLRS.Chapter29.ShortestPathLP.optimal_of_attained_walk
+
+-- §29.1
+example :
+    ∀ (G : CLRS.Chapter29.GeneralLP), (¬∃ x, G.IsFeasible x) ∨ (∃ x, G.IsOptimal x) ∨ G.IsUnbounded :=
+  CLRS.Chapter29.GeneralLP.solve_complete
+
+-- §29.3
+#assert_axioms CLRS.Chapter29.Dictionary.dualCertificate_isDualFeasible
+example :
+    ∀ {m n : ℕ} (P : CLRS.Chapter29.StandardLP m n) (D : CLRS.Chapter29.Dictionary m n),
+      P.initialDictionary.Equivalent D → (∀ (j : Fin n), D.c j ≤ 0) → P.IsDualFeasible D.dualCertificate :=
+  CLRS.Chapter29.Dictionary.dualCertificate_isDualFeasible
+
+-- §29.3
+example :
+    ∀ {m n : ℕ} (P : CLRS.Chapter29.StandardLP m n),
+      (∃ x, P.IsFeasible x) →
+        ¬P.IsUnbounded → ∃ x y, P.IsOptimal x ∧ P.IsDualOptimal y ∧ P.objective x = P.dualObjective y :=
+  CLRS.Chapter29.StandardLP.strongDuality
+
+-- §29.3
+#assert_axioms CLRS.Chapter29.StandardLP.weak_duality
+example :
+    ∀ {m n : ℕ} (P : CLRS.Chapter29.StandardLP m n) {x : Fin n → ℝ} {y : Fin m → ℝ},
+      P.IsFeasible x → P.IsDualFeasible y → P.objective x ≤ P.dualObjective y :=
+  CLRS.Chapter29.StandardLP.weak_duality

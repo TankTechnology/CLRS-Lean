@@ -73,3 +73,41 @@ example {M : Type u} [Fintype M] [DecidableEq M] {W : Type v}
     (gs P).mPartner m = some w →
       ∀ (w' : W), validPartner P m w' → ¬P.mPrefers m w' w :=
   CLRS.StableMarriage.gs_man_optimal P m w
+
+universe depthU1 depthU2
+
+-- §25.3
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] [LinearOrder V]
+      (P : CLRS.AssignmentProblem.Problem V),
+      have w := P.hungarian.work;
+      have n := P.G.L.card;
+      w.augmentations = n ∧ w.shifts ≤ n ^ 2 ∧ w.slacks ≤ n ^ 3 ∧ w.scans ≤ n ^ 3 ∧ w.edits ≤ 2 * n ^ 2 :=
+  CLRS.AssignmentProblem.Problem.hungarian_work
+
+-- §25.1
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] {G : CLRS.Chapter26.BipartiteGraph V}
+      (M : CLRS.Chapter26.Matching V G), M.IsMaximum ↔ ¬∃ p, CLRS.Matchings.IsAugmentingPath G M p :=
+  CLRS.Matchings.berge_maximum_iff_no_augmentingPath
+
+-- §25.2
+#assert_axioms CLRS.StableMarriage.gs_woman_pessimal
+example :
+    ∀ {M : Type depthU1} [Fintype M] [DecidableEq M] {W : Type depthU2} [Fintype W]
+      [DecidableEq W] (P : CLRS.Matchings.PreferenceProfile M W) (w : W) (m₀ : M),
+      (CLRS.StableMarriage.gs P).wPartner w = Option.some m₀ →
+        ∀ (μ : CLRS.Matchings.Pairing M W),
+          CLRS.Matchings.Pairing.Stable P μ → ∀ (m' : M), μ.wPartner w = Option.some m' → ¬P.wPrefers w m₀ m' :=
+  CLRS.StableMarriage.gs_woman_pessimal
+
+-- §25.3
+#assert_axioms CLRS.AssignmentProblem.Problem.augmentable_or_adjustable_tight
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] {P : CLRS.AssignmentProblem.Problem V}
+      {y : V → ℝ} {M : CLRS.Chapter26.Matching V P.G} (tree : P.HungarianTree y M),
+      P.Feasible y →
+        P.IsTightMatching y M →
+          (∃ M' y', P.Feasible y' ∧ P.IsTightMatching y' M' ∧ M'.size = M.size + 1) ∨
+            ∃ y', P.Feasible y' ∧ P.IsTightMatching y' M ∧ ∃ tree' : P.HungarianTree y' M, tree.T.card < tree'.T.card :=
+  CLRS.AssignmentProblem.Problem.augmentable_or_adjustable_tight

@@ -59,3 +59,21 @@ open CLRS.Chapter10 in
 example {α : Type u} (f : List (RoseTree α)) :
     ofLCRSForest (toLCRSForest f) = f :=
   CLRS.Chapter10.ofLCRSForest_toLCRSForest f
+
+universe depthU1
+
+-- §10.1
+example :
+    ∀ {α : Type depthU1} (x : α) (s : CLRS.Chapter10.ArrayStack α),
+      s.top < s.capacity →
+        ((CLRS.Chapter10.arrayPush x s).bind fun s' => CLRS.Chapter10.arrayPop s') =
+          Option.some
+            (x, { store := CLRS.Chapter10.arrayWrite s.top x s.store, top := s.top, capacity := s.capacity }) :=
+  CLRS.Chapter10.arrayPop_arrayPush
+
+-- §10.3
+#assert_axioms CLRS.Chapter10.toLCRSForest_preorder
+example :
+    ∀ {α : Type depthU1} (f : List (CLRS.Chapter10.RoseTree α)),
+      (CLRS.Chapter10.toLCRSForest f).preorder = CLRS.Chapter10.forestPreorder f :=
+  CLRS.Chapter10.toLCRSForest_preorder

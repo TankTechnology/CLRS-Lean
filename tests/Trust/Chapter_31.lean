@@ -89,3 +89,9 @@ example {n : ℕ} :
           ∀ (rounds : ℕ),
             MillerRabinExecution.uniformError n rounds ≤ (1 / 4) ^ rounds :=
   CLRS.Chapter31.MillerRabinExecution.uniform_error_le
+
+-- §31.2
+#assert_axioms CLRS.Chapter31.gcd_is_smallest_positive_linear_combination
+example :
+    ∀ (a b : ℕ), a ≠ 0 ∨ b ≠ 0 → IsLeast {z : ℤ | 0 < z ∧ ∃ x y, z = x * ↑a + y * ↑b} ↑(a.gcd b) :=
+  CLRS.Chapter31.gcd_is_smallest_positive_linear_combination

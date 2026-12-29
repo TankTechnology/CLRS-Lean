@@ -100,3 +100,48 @@ example (xs : List (ℕ × ℕ)) :
     (heapHuffmanOfFreqsWithCost xs).work ≤
       xs.length * (4 * (Nat.log 2 (xs.length + 1) + 1)) :=
   CLRS.HuffmanV2.heapHuffmanOfFreqs_work_le_nlogn xs
+
+-- §15.1
+#assert_axioms CLRS.ActivitySelection.finishSorted_greedyChoiceCertificate
+example :
+    ∀ {a : CLRS.ActivitySelection.Activity} {rest selected : List CLRS.ActivitySelection.Activity},
+      CLRS.ActivitySelection.FinishSorted (a :: rest) →
+        selected.Sublist (CLRS.ActivitySelection.activitiesAfter a rest) →
+          CLRS.ActivitySelection.GreedyChoiceCertificate (a :: rest)
+            (CLRS.ActivitySelection.activitiesAfter a rest) selected a :=
+  CLRS.ActivitySelection.finishSorted_greedyChoiceCertificate
+
+-- §15.3
+#assert_axioms CLRS.HuffmanV2.MinHeap.extractMin_spec
+example :
+    ∀ {params : CLRS.HuffmanV2.HeapParams} {h : CLRS.HuffmanV2.MinHeap params} {e : CLRS.HuffmanV2.HeapEntry}
+      {h' : CLRS.HuffmanV2.MinHeap params},
+      h.extractMin = Option.some (e, h') →
+        (e :: h'.data).Perm h.data ∧ h'.data.length + 1 = h.data.length ∧ ∀ u ∈ h.data, e.PriorityLE u :=
+  CLRS.HuffmanV2.MinHeap.extractMin_spec
+
+-- §15.3
+example :
+    ∀ (t : CLRS.HuffmanV2.HuffTree),
+      CLRS.HuffmanV2.consistent t → CLRS.HuffmanV2.textbookCost t = CLRS.HuffmanV2.cost t :=
+  CLRS.HuffmanV2.textbookCost_eq_cost
+
+-- §15.4
+example :
+    ∀ {k : ℕ},
+      0 < k →
+        ∀ (xs : List CLRS.Caching.Page),
+          CLRS.OnlineCaching.lruMissesGo k [] xs ≤ k * (CLRS.Caching.Belady.execute k xs).misses + k :=
+  CLRS.Caching.Belady.lru_le_belady
+
+-- §15.4
+#assert_axioms CLRS.Caching.exchange_trace
+example :
+    ∀ {C₀ : Finset CLRS.Caching.Page} {σ : List CLRS.Caching.Page} (T : CLRS.Caching.LegalTrace C₀ σ),
+      ∀ t < σ.length,
+        CLRS.Caching.TraceAgreesWithFIF T t →
+          T.cache (t + 1) ≠ CLRS.Caching.cacheSeq (CLRS.Caching.fifoPolicy σ) C₀ σ (t + 1) →
+            ∃ T' : CLRS.Caching.LegalTrace C₀ σ,
+              CLRS.Caching.TraceAgreesWithFIF T' (t + 1) ∧
+                CLRS.Caching.traceMisses T' ≤ CLRS.Caching.traceMisses T :=
+  CLRS.Caching.exchange_trace

@@ -93,3 +93,46 @@ example {V : Type u} [Fintype V] [DecidableEq V] {n : ℕ} (e : V ≃ Fin n)
           (MatrixExecution.read
             (MatrixExecution.cycleFloydOn e G).table (e i) (e j)) :=
   CLRS.Chapter24.MatrixExecution.cycleFloydOn_shortest e G
+
+universe depthU1
+
+-- §23.3
+example :
+    ∀ {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRows),
+      (G.sparseJohnson rows).2 ≤ CLRS.Chapter24.WeightedGraph.sparseJohnsonBudget n G.edges.card :=
+  CLRS.Chapter24.WeightedGraph.sparseJohnson_cost_le
+
+-- §23.3
+example :
+    ∀ {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRows)
+      {result : CLRS.Chapter24.WeightedGraph.SparseJohnson.Matrix n},
+      (G.sparseJohnson rows).1 = Option.some result →
+        G.NoNegCycle ∧ ∀ (s v : Fin n), G.IsShortestDist s v result[↑s][↑v] :=
+  CLRS.Chapter24.WeightedGraph.sparseJohnson_success_spec
+
+-- §23.2
+#assert_axioms CLRS.Chapter24.WeightedGraph.reconstructPathFuel_weight_eq
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V),
+      G.NoNegCycle →
+        ∀ (fuel : ℕ) (i j : V),
+          CLRS.Chapter24.WeightedGraph.reconstructPathFuel G.floydWarshallPi fuel i j ≠ [] →
+            ↑(CLRS.Chapter24.WeightedGraph.walkWeight G.w
+                  (CLRS.Chapter24.WeightedGraph.reconstructPathFuel G.floydWarshallPi fuel i j)) =
+              G.floydWarshall i j :=
+  CLRS.Chapter24.WeightedGraph.reconstructPathFuel_weight_eq
+
+-- §23.2
+#assert_axioms CLRS.Chapter24.WeightedGraph.transitiveClosure_iff_exists_walk
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V),
+      G.NoNegCycle → ∀ (i j : V), G.transitiveClosure i j = Bool.true ↔ ∃ p, G.IsWalkFrom i j p :=
+  CLRS.Chapter24.WeightedGraph.transitiveClosure_iff_exists_walk
+
+-- §23.3
+#assert_axioms CLRS.Chapter24.WeightedGraph.johnsonPotential_triangle
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V)
+      (hNC : G.NoNegCycle) (u v : V),
+      (u, v) ∈ G.edges → G.johnsonPotential hNC v ≤ G.johnsonPotential hNC u + G.w u v :=
+  CLRS.Chapter24.WeightedGraph.johnsonPotential_triangle

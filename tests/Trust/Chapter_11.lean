@@ -97,3 +97,65 @@ example {m : ℕ} (occupied : Finset (Fin m)) :
           ↑(uniformUnsuccessfulProbeCount occupied σ)) ≤
         1 / (1 - openLoadFactor m occupied.card) :=
   CLRS.Chapter11.uniformUnsuccessfulExpectedProbes_le occupied
+
+universe depthU1 depthU2
+
+-- §11.5
+example :
+    ∀ {n t : ℕ} {K : Type} [DecidableEq K] (a : Fin n → Fin n)
+      (A :
+        (j : Fin n) →
+          Fin t → CLRS.Chapter11.PerfectConstruction.Hash (CLRS.Chapter11.PerfectConstruction.bucketCard a j))
+      (keys : Vector K n) (encode : K → Option (Fin n)) (x : K),
+      ((CLRS.Chapter11.PerfectConstruction.buildIndexed a A).lookupKey keys encode x).2 ≤ 6 :=
+  CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey_probes
+
+-- §11.5
+example :
+    ∀ {n : ℕ},
+      0 < n →
+        ∀ (t : ℕ),
+          (CLRS.Probability.fintypeExpect fun a : Fin n → Fin n =>
+              CLRS.Probability.fintypeExpect fun A : (j : Fin n) → Fin t →
+                  CLRS.Chapter11.PerfectConstruction.Hash (CLRS.Chapter11.PerfectConstruction.bucketCard a j) =>
+                ↑(CLRS.Chapter11.PerfectConstruction.buildIndexed a A).work) <
+            50 * ↑n :=
+  CLRS.Chapter11.PerfectConstruction.expected_buildIndexed_work_lt
+
+-- §11.2
+#assert_axioms CLRS.Chapter11.expectedRandomSuccessfulSearchCost
+example :
+    ∀ {m n : ℕ},
+      0 < m →
+        0 < n →
+          (CLRS.Probability.fintypeExpect fun a : Fin n → Fin m => CLRS.Chapter11.averageSuccessfulSearchCost a) =
+            1 + (↑n - 1) / (2 * ↑m) :=
+  CLRS.Chapter11.expectedRandomSuccessfulSearchCost
+
+-- §11.4
+#assert_axioms CLRS.Chapter11.doubleHashProbe_bijective
+example :
+    ∀ {m : ℕ} (h1 h2 : ZMod m), IsUnit h2 → Function.Bijective (CLRS.Chapter11.doubleHashProbe h1 h2) :=
+  CLRS.Chapter11.doubleHashProbe_bijective
+
+-- §11.4
+#assert_axioms CLRS.Chapter11.openSearch_openInsert
+example :
+    ∀ {S : Type depthU1} {K : Type depthU2} [DecidableEq S] [DecidableEq K] (T : S → Option K)
+      (order : List S) (k : K),
+      order.Nodup →
+        (∃ s ∈ order, T s = Option.none) →
+          CLRS.Chapter11.openSearch (CLRS.Chapter11.openInsert T order k) order k = Bool.true :=
+  CLRS.Chapter11.openSearch_openInsert
+
+-- §11.5
+example :
+    ∀ {n : ℕ},
+      0 < n →
+        ∀ (t : ℕ),
+          (CLRS.Probability.fintypeExpect fun a : Fin n → Fin n =>
+              CLRS.Probability.fintypeExpect fun A : (j : Fin n) → Fin t →
+                  CLRS.Chapter11.PerfectConstruction.Hash (CLRS.Chapter11.PerfectConstruction.bucketCard a j) =>
+                ↑(CLRS.Chapter11.PerfectConstruction.buildTwoLevel a A).work) <
+            45 * ↑n :=
+  CLRS.Chapter11.PerfectConstruction.expected_buildTwoLevel_work_lt
