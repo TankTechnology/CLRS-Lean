@@ -11,6 +11,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 from scripts.inline_chapter_sections import _code_content_bounds
+from scripts.proof_contracts import section_id
 
 MAX_INSERTED_BYTES = 12 * 1024 * 1024
 MARKER = 'data-clrs-implementation="true"'
@@ -170,6 +171,15 @@ def section_companions(root: Path, modules: list[str]) -> dict[str, list[str]]:
     if mapping.is_file():
         with mapping.open() as handle:
             rows = list(csv.DictReader(handle))
+    # Some public checks are implemented in another section or a shared
+    # library. Include the defining page, without claiming all of its children.
+    shared = {}
+    ledger = root / 'docs/audits/theorem-roles.csv'
+    if ledger.is_file():
+        with ledger.open(encoding='utf-8') as handle:
+            for row in csv.DictReader(handle):
+                if row['inventory'] == 'supplemental':
+                    shared.setdefault(row['section'], []).append(row['module'])
     result = {}
     for module in modules:
         roots = [module]
@@ -186,6 +196,8 @@ def section_companions(root: Path, modules: list[str]) -> dict[str, list[str]]:
             if directory.is_dir():
                 owned.extend('.'.join(p.relative_to(source).with_suffix('').parts)
                              for p in sorted(directory.rglob('*.lean')))
+        if shared:
+            owned.extend(shared.get(section_id(module), []))
         result[module] = list(dict.fromkeys(m for m in owned if m != module))
     return result
 

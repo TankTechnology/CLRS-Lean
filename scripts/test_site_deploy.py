@@ -128,6 +128,8 @@ class DeployTests(unittest.TestCase):
                 (['scripts/reader_implementation.py', 'docs/literate/reader-implementations.json'], 'presentation'),
                 (['scripts/proof_index.py'], 'presentation'),
                 (['docs/clrs-theorems.csv'], 'presentation'),
+                (['docs/clrs-fourth-edition-map.csv'], 'presentation'),
+                (['docs/audits/theorem-roles.csv'], 'presentation'),
                 (['docs/literate/contents.json'], 'presentation'),
                 (['tests/Proof.lean'], 'full'), (['docs/Foo.lean'], 'full'),
                 (['scripts/unknown.py'], 'full'), (['lake-manifest.json'], 'full'),

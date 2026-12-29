@@ -64,6 +64,11 @@
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.CookLevin.Circuitization.GeneratorCompleteCircuitCompiler": [
       "CLRS.Chapter34.Turing.CookLevin.cookLevinMap_polyTimeComputable"
     ],
+    "CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs.CompilerBudget": [
+      "CLRS.Chapter34.Turing.CookLevin.packed",
+      "CLRS.Chapter34.Turing.CookLevin.compilerBudget",
+      "CLRS.Chapter34.Turing.CookLevin.circuit_budget"
+    ],
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.CookLevin.Textbook": [
       "CLRS.Chapter34.Turing.CookLevin.cookLevin_textbookCircuitization"
     ],
@@ -121,6 +126,9 @@
     ],
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralClique.Language": [
       "CLRS.Chapter34.GeneralCLIQUE"
+    ],
+    "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralClique.OccurrenceReduction.Encoding": [
+      "CLRS.Chapter34.threeCNFToGeneralCliqueMap_mem_iff"
     ],
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralClique.Public": [
       "CLRS.Chapter34.CLIQUE",

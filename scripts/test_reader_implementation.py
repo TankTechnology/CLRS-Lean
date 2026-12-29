@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 import re
@@ -8,6 +9,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import reader_implementation as reader
+from scripts.check_literate_config import canonical_sections
+from scripts.proof_contracts import section_id
 
 
 FACADE = 'CLRSLean.FourthEdition.Chapter_01.Section_01_1'
@@ -225,6 +228,26 @@ class EnrichmentTests(unittest.TestCase):
         shared.write_text('theorem helper : True := by trivial')
         self.assertEqual(set(reader.section_companions(root, [FACADE])[FACADE]),
                          {A, A + '.Helper', FACADE + '.Split.Unlisted'})
+
+    def test_each_supplemental_target_has_a_reader_source(self):
+        root = Path(__file__).resolve().parents[1]
+        sections = {section_id(m): m for m in canonical_sections()}
+        companions = reader.section_companions(root, list(sections.values()))
+        curated = json.loads((root / 'docs/literate/reader-implementations.json').read_text())
+        with (root / 'docs/audits/theorem-roles.csv').open(encoding='utf-8') as f:
+            for row in csv.DictReader(f):
+                section = sections[row['section']]
+                source = row['module']
+                if row['inventory'] != 'supplemental' or source == section:
+                    continue
+                with self.subTest(section=section, declaration=row['declaration']):
+                    if section in curated:
+                        self.assertIn(source, curated[section])
+                        names = curated[section][source]
+                        if names is not None:
+                            self.assertIn(row['declaration'], names)
+                    else:
+                        self.assertIn(source, companions[section])
 
     def test_traversal_is_rejected_and_limit_preserves_original(self):
         path = self.facade(A)
