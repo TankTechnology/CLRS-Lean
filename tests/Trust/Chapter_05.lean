@@ -30,3 +30,28 @@ example : CLRS.Chapter05.hireAssistant [3, 1, 4, 1, 5, 9, 2, 6] = 4 := by
 open CLRS.Chapter05 in
 example (n : Nat) : uniformPermutationExpectedHires n = expectedHires n :=
   CLRS.Chapter05.hiringExpectationBridge n
+
+-- §5.1 The hiring problem
+#assert_axioms CLRS.Chapter05.expectedHiresByIndicators_eq_harmonic
+open CLRS.Chapter05 in
+example (n : ℕ) :
+    expectedHiresByIndicators n = CLRS.Chapter05.harmonic n :=
+  CLRS.Chapter05.expectedHiresByIndicators_eq_harmonic n
+
+-- §5.2 Indicator random variables
+#assert_axioms CLRS.Chapter05.expectedFixedPoints_eq_one
+example {n : ℕ} :
+    0 < n →
+      (CLRS.Probability.fintypeExpect fun π : Equiv.Perm (Fin n) =>
+        ∑ i : Fin n, CLRS.Probability.indicator (π i = i)) = 1 :=
+  CLRS.Chapter05.expectedFixedPoints_eq_one
+
+-- §5.4 Probabilistic analysis and further uses of indicator random variables
+#assert_axioms CLRS.Chapter05.OnlineHiring.probHireBest_eq
+open CLRS.Chapter05 in
+example (n k : ℕ) :
+    0 < k →
+      k ≤ n →
+        OnlineHiring.probHireBest n k =
+          (k : ℝ) / n * ((_root_.harmonic (n - 1) : ℝ) - (_root_.harmonic (k - 1) : ℝ)) :=
+  CLRS.Chapter05.OnlineHiring.probHireBest_eq n k

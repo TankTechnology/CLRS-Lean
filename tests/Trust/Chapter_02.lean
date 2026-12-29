@@ -69,3 +69,13 @@ example (n : Nat) : IsGreatest
     {c | ∃ xs : List Nat, xs.length = n ∧ insertionSortComparisons xs = c}
     (insertionSortWorstComparisons n) :=
   CLRS.Chapter02.insertionSortWorstComparisons_isGreatest n
+
+-- §2.1 Insertion sort
+example (xs : List ℕ) :
+    Ordered (insertionSort xs) :=
+  CLRS.Chapter02.insertionSort_sorted xs
+
+#assert_axioms CLRS.Chapter02.insertionSort_perm
+example (xs : List ℕ) :
+    (insertionSort xs).Perm xs :=
+  CLRS.Chapter02.insertionSort_perm xs
