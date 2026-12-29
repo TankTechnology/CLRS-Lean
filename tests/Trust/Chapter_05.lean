@@ -81,3 +81,14 @@ example :
 example :
     ∀ (n : ℕ), 16 ≤ n → Real.logb 2 ↑n / 8 ≤ CLRS.Chapter05.expectedLongestStreak n :=
   CLRS.Chapter05.expectedLongestStreak_lowerBound
+
+-- §5.4
+#assert_axioms CLRS.Chapter05.OnlineHiring.optimalThreshold_iff
+example :
+    ∀ {n k : ℕ},
+      1 ≤ k →
+        k ≤ n →
+          (CLRS.Chapter05.OnlineHiring.OptimalThreshold n k ↔
+            (1 < k → 1 ≤ CLRS.Chapter05.OnlineHiring.tailMass n (k - 1)) ∧
+              (k < n → CLRS.Chapter05.OnlineHiring.tailMass n k ≤ 1)) :=
+  CLRS.Chapter05.OnlineHiring.optimalThreshold_iff

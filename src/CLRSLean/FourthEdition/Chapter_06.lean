@@ -7,6 +7,7 @@ import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues
 import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.ActivePrefix
 import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.Insert
 import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.IndexedMin
+import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.QueueTrace
 
 /-!
 # Chapter 6 — Heapsort
@@ -45,6 +46,11 @@ For every valid heap and legal request, {lit}`arrayHeapIncreaseKey?_active_corre
 prove success, heap order, the exact change to the active key multiset and
 preservation of the old inactive suffix. Deletion removes a single occurrence
 of the indexed key, even when several keys tie for the maximum.
+The {lit}`QueueTrace` interpreter records each reply and the separate
+bubble-up and heapify frame counts. Erasing the counters agrees with the
+checked queue operations. The cost of every mixed trace is bounded by a
+sum of logarithmic allowances over the sizes just before each operation.
+Illegal commands leave every cell untouched and charge zero frames.
 
 {lit}`ArrayMaxHeapFrom a heapSize start` constrains all parent indices at least
 {lit}`start`, including parents outside its descendant subtree. Heapify repair

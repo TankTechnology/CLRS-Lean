@@ -1,5 +1,6 @@
 import CLRSLean.FourthEdition.Chapter_13.Section_13_1_Red_Black_Trees
 import CLRSLean.FourthEdition.Chapter_13.Section_13_2_Rotations
+import CLRSLean.FourthEdition.Chapter_13.Section_13_2_Rotations.RotationWrites
 import CLRSLean.FourthEdition.Chapter_13.Section_13_3_Insertion
 import CLRSLean.FourthEdition.Chapter_13.Section_13_4_Deletion
 import CLRSLean.FourthEdition.Chapter_13.WellFormed
@@ -31,7 +32,9 @@ The native color/black-height invariant layer and logarithmic-height theorem
   {lit}`RBStore` with parent-aware disjoint-footprint representation and unique
   tree interpretation. Pointer rotations reconnect the root or old parent's
   child and refine functional rotation through arbitrary tree contexts.
-  The six-assignment rotation budget is an upper bound, not an exact count.
+  {lit}`RotationWrites` replays individual assignments. A rotation writes
+  five fields with a NIL middle child and six otherwise. Missing pivots
+  leave the trace empty.
 - §13.3 ({lit}`Section_13_3_Insertion`): inorder and BST preservation for the
   functional Okasaki balancers and insertion. The insertion trace has
   exactly {lit}`insertCost + 1` items including the final root repaint.

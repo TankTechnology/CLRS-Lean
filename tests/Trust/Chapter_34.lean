@@ -103,3 +103,20 @@ example :
       CLRS.Chapter34.CliqueInstance.HasHamiltonianCycle G ↔
         (CLRS.Chapter34.TSPReduction.hamiltonianToTSP G).HasTour :=
   CLRS.Chapter34.TSPReduction.hamiltonianToTSP_correct
+
+-- §34.4
+#assert_axioms CLRS.Chapter34.Turing.CookLevin.circuit_budget
+example :
+    ∀ {Γ : Type} {L : CLRS.Chapter34.Language Γ} (W : CLRS.Chapter34.Turing.CookLevin.VerifierWitness L)
+      (x : List Γ),
+      have machine := CLRS.Chapter34.Turing.CookLevin.cookLevinMap_computableInPolyTime W;
+      have y :=
+        CLRS.Chapter34.Turing.PolyBuilder.fixedPairDecode CLRS.Chapter34.Turing.CookLevin.circuitSymPairDecode
+          (CLRS.Chapter34.Turing.CookLevin.packed W x);
+      y = CLRS.Chapter34.Turing.CookLevin.cookLevinMap W x ∧
+        (y ∈ CLRS.Chapter34.GeneralCircuitSAT ↔ x ∈ L) ∧
+          (machine.outputsFun x).steps + (CLRS.Chapter34.Turing.CookLevin.packed W x).length + y.length +
+              CLRS.Chapter34.Turing.PolyBuilder.fixedPairDecodeSteps
+                (CLRS.Chapter34.Turing.CookLevin.packed W x) ≤
+            Polynomial.eval x.length (CLRS.Chapter34.Turing.CookLevin.compilerBudget W) :=
+  CLRS.Chapter34.Turing.CookLevin.circuit_budget

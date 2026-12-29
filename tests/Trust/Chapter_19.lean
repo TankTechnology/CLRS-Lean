@@ -106,3 +106,24 @@ example :
               (List.map CLRS.Chapter21.Analysis.Costed.Operation.toSpec ops)).sameSet
           a b :=
   CLRS.Chapter21.Analysis.Costed.run_refines_spec
+
+-- §19.4
+#assert_axioms CLRS.Chapter21.Analysis.Costed.Observed.find_output
+example :
+    ∀ {n : ℕ} (m : CLRS.Chapter21.Analysis.Costed.Machine n)
+      (pre post : List (CLRS.Chapter21.Analysis.Costed.Operation n)) (x : Fin n),
+      have s := (CLRS.Chapter21.Analysis.Costed.run m pre).state.forest;
+      (CLRS.Chapter21.Analysis.Costed.Observed.execute m
+                (pre ++ CLRS.Chapter21.Analysis.Costed.Operation.find x :: post)).outputs[pre.length]? =
+          Option.some (Option.some (s.rootD ↑x)) ∧
+        (CLRS.Chapter21.Forest.partition s).sameSet (↑x) (s.rootD ↑x) :=
+  CLRS.Chapter21.Analysis.Costed.Observed.find_output
+
+-- §19.4
+#assert_axioms CLRS.Chapter21.Analysis.Costed.Observed.execute_bound
+example :
+    ∀ {n : ℕ} (ops : List (CLRS.Chapter21.Analysis.Costed.Operation n)),
+      (CLRS.Chapter21.Analysis.Costed.Observed.execute (CLRS.Chapter21.Analysis.Costed.Machine.initial n)
+              ops).result.cost ≤
+        9 * (ops.length + n) * CLRS.Chapter21.Analysis.inverseAckermann n :=
+  CLRS.Chapter21.Analysis.Costed.Observed.execute_bound

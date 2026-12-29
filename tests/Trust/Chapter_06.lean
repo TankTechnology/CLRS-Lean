@@ -185,3 +185,14 @@ example :
     ∀ {n : ℕ} {K : Type} [LinearOrder K] (t : CLRS.IndexedQueue.Heap n K) (i : Fin n) (k : Option K),
       (t.change i k).2 = Nat.clog 2 n + 1 :=
   CLRS.IndexedQueue.Heap.change_work
+
+-- §6.5
+#assert_axioms CLRS.Chapter06.QueueTrace.run_correct
+example :
+    ∀ {s : CLRS.Chapter06.QueueTrace.State},
+      s.Valid →
+        ∀ (cs : List CLRS.Chapter06.QueueTrace.Command),
+          have r := CLRS.Chapter06.QueueTrace.run s cs;
+          CLRS.Chapter06.QueueTrace.Matches s cs r.steps r.finalState ∧
+            r.finalState.Valid ∧ r.upFrames + r.downFrames ≤ CLRS.Chapter06.QueueTrace.allowance s cs :=
+  CLRS.Chapter06.QueueTrace.run_correct

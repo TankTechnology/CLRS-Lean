@@ -145,3 +145,25 @@ example :
               CLRS.Caching.TraceAgreesWithFIF T' (t + 1) ∧
                 CLRS.Caching.traceMisses T' ≤ CLRS.Caching.traceMisses T :=
   CLRS.Caching.exchange_trace
+
+-- §15.4
+#assert_axioms CLRS.Caching.Belady.IndexedEviction.execute_correct
+example :
+    ∀ {k : ℕ},
+      0 < k →
+        ∀ (xs : List CLRS.Caching.Page),
+          have r := CLRS.Caching.Belady.IndexedEviction.execute k xs;
+          r.result = CLRS.Caching.Belady.execute k xs ∧
+            r.states = CLRS.Caching.Belady.IndexedEviction.reference k ∅ xs ∧
+              r.preprocessOps = 2 * xs.length ∧ r.priorityOps ≤ 3 * xs.length :=
+  CLRS.Caching.Belady.IndexedEviction.execute_correct
+
+-- §15.4
+#assert_axioms CLRS.Caching.Belady.IndexedEviction.execute_optimal
+example :
+    ∀ {k : ℕ},
+      0 < k →
+        ∀ (xs : List CLRS.Caching.Page),
+          IsLeast {c | ∃ F, CLRS.OnlineCaching.Schedule k ∅ xs F c}
+            (CLRS.Caching.Belady.IndexedEviction.execute k xs).result.misses :=
+  CLRS.Caching.Belady.IndexedEviction.execute_optimal

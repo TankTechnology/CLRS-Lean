@@ -1,3 +1,4 @@
+import CLRSLean.Audit.Axioms
 import CLRSLean.FourthEdition.Chapter_28
 
 open Matrix CLRS.Chapter28
@@ -75,3 +76,23 @@ example : (-lower) * (-lower).transpose = spd ∧ ¬ IsLowerTriangularPosDiag (-
   refine ⟨by simp [lowerFactor], fun h => ?_⟩
   have h0 := h.2 0
   norm_num [lower] at h0
+
+#assert_axioms CLRS.Chapter28.Counted.run_spec
+
+example : (Counted.run spd).factor = lower ∧ (Counted.run spd).work = 6 := by
+  obtain ⟨ht, he, _⟩ := Counted.run_spec spd spdProof
+  have hl : IsLowerTriangularPosDiag lower := by
+    constructor
+    · intro i j hij
+      fin_cases i <;> fin_cases j <;> norm_num [lower] at *
+    · intro i
+      fin_cases i <;> norm_num [lower]
+  refine ⟨cholesky_unique _ _ ht hl (he.symm.trans lowerFactor.symm), ?_⟩
+  simp [Counted.run, Counted.Result.work]
+
+example (A : Matrix (Fin 0) (Fin 0) ℝ) : (Counted.run A).work = 0 := by
+  simp [Counted.run, Counted.Result.work]
+
+example : ¬ IsSymPosDef (0 : Matrix (Fin 1) (Fin 1) ℝ) := by
+  intro h
+  simpa using h.diag_pos 0

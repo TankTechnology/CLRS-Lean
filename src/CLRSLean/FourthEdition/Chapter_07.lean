@@ -4,6 +4,7 @@ import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort
 import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.Comparison_Probability
 import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.ExplicitRandomness.OperationalBridge
 import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.IndexedExpectation
+import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.Multiplicity
 import CLRSLean.FourthEdition.Chapter_07.Section_07_4_Analysis_Of_Quicksort
 
 /-!
@@ -66,6 +67,9 @@ identifies its expectation with the closed form from the recurrence.
   reindexes by the actual pivot rank. It gives the closed form on any valid
   segment by {lit}`CLRS.Chapter07.Indexed.program_mean_comparisons` and
   the whole-array bound {lit}`CLRS.Chapter07.Indexed.expectedCost_isBigTheta_nlogn`.
+  For arbitrary multiplicities {lit}`CLRS.Chapter07.Indexed.program_mean_grouped`
+  weights the two recursive costs by pivot frequency. The mean is invariant
+  under segment permutation, including changes to exterior keys.
 
   The random-priority model also proves the expected-comparison closed
   form and {lit}`Θ(n log n)` asymptotic bound, including an explicit uniform

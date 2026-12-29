@@ -91,3 +91,21 @@ example :
       (CLRS.MST.StatefulKruskal.scan G edges (CLRS.MST.StatefulKruskal.initial n E)).cost ≤
         18 * (edges.length + n) * CLRS.Chapter21.Analysis.inverseAckermann n :=
   CLRS.MST.StatefulKruskal.scan_initial_cost_le_inverseAckermann
+
+-- §21.2
+#assert_axioms CLRS.MST.StatefulKruskal.runUnsorted_mst
+example :
+    ∀ {E : Type} (w : E → ℕ) {n : ℕ} [DecidableEq E] (G : CLRS.MST.FiniteGraph (Fin n) E) (edges : List E),
+      (∀ (e : E), e ∈ edges ↔ e ∈ G.edges) →
+        G.Spans G.edges →
+          G.IsMinimumSpanningTree w (CLRS.MST.StatefulKruskal.runUnsorted w G.toGraph edges).state.selected :=
+  CLRS.MST.StatefulKruskal.runUnsorted_mst
+
+-- §21.2
+#assert_axioms CLRS.MST.StatefulKruskal.runUnsorted_work
+example :
+    ∀ {E : Type} (w : E → ℕ) {n : ℕ} [DecidableEq E] (G : CLRS.MST.Graph (Fin n) E) (edges : List E),
+      (CLRS.MST.StatefulKruskal.runUnsorted w G edges).work ≤
+        CLRS.MST.StatefulKruskal.comparisonSortWork edges.length + edges.length +
+          18 * (edges.length + n) * CLRS.Chapter21.Analysis.inverseAckermann n :=
+  CLRS.MST.StatefulKruskal.runUnsorted_work

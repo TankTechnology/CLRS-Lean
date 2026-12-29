@@ -138,3 +138,31 @@ example :
 example :
     ∀ {t : CLRS.Chapter13.RBTree}, t ≠ CLRS.Chapter13.RBTree.empty → t.splitMin.1 :: t.splitMin.2.keys = t.keys :=
   CLRS.Chapter13.RBTree.keys_splitMin_cons
+
+-- §13.2
+#assert_axioms CLRS.Chapter13.RotationWrites.left_correct
+example :
+    ∀ {s : CLRS.Chapter13.RBStore} {p x : ℕ} {F : Finset ℕ} {z : ℕ} {G : Finset ℕ}
+      {plug : CLRS.Chapter13.RBTree → CLRS.Chapter13.RBTree} {c : CLRS.Chapter13.Color}
+      {A : CLRS.Chapter13.RBTree} {k : ℕ} {d : CLRS.Chapter13.Color} {B : CLRS.Chapter13.RBTree} {m : ℕ}
+      {C : CLRS.Chapter13.RBTree},
+      CLRS.Chapter13.StoreReprAt s p x (CLRS.Chapter13.RBTree.node c A k (CLRS.Chapter13.RBTree.node d B m C)) F →
+        CLRS.Chapter13.RotationContext s p x F CLRS.Chapter13.RBStore.nil z G plug →
+          CLRS.Chapter13.RotationWrites.replay s (CLRS.Chapter13.RotationWrites.left s x) =
+              (CLRS.Chapter13.rotateLeftP s x).1 ∧
+            (CLRS.Chapter13.RotationWrites.left s x).length = CLRS.Chapter13.RotationWrites.charge B :=
+  CLRS.Chapter13.RotationWrites.left_correct
+
+-- §13.2
+#assert_axioms CLRS.Chapter13.RotationWrites.right_correct
+example :
+    ∀ {s : CLRS.Chapter13.RBStore} {p x : ℕ} {F : Finset ℕ} {z : ℕ} {G : Finset ℕ}
+      {plug : CLRS.Chapter13.RBTree → CLRS.Chapter13.RBTree} {c : CLRS.Chapter13.Color}
+      {A : CLRS.Chapter13.RBTree} {k : ℕ} {d : CLRS.Chapter13.Color} {B : CLRS.Chapter13.RBTree} {m : ℕ}
+      {C : CLRS.Chapter13.RBTree},
+      CLRS.Chapter13.StoreReprAt s p x (CLRS.Chapter13.RBTree.node c (CLRS.Chapter13.RBTree.node d A m B) k C) F →
+        CLRS.Chapter13.RotationContext s p x F CLRS.Chapter13.RBStore.nil z G plug →
+          CLRS.Chapter13.RotationWrites.replay s (CLRS.Chapter13.RotationWrites.right s x) =
+              (CLRS.Chapter13.rotateRightP s x).1 ∧
+            (CLRS.Chapter13.RotationWrites.right s x).length = CLRS.Chapter13.RotationWrites.charge B :=
+  CLRS.Chapter13.RotationWrites.right_correct

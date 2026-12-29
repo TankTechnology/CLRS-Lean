@@ -108,3 +108,28 @@ example :
     ∀ {α : Type} [LinearOrder α] (t p : CLRS.Chapter32.Text α),
       CLRS.Chapter32.suffixArrayQueryWork t p ≤ 2 * (List.length p + 1) * (Nat.log 2 (List.length t) + 2) :=
   CLRS.Chapter32.suffixArrayQueryWork_le
+
+-- §32.5
+#assert_axioms CLRS.Chapter32.SuffixIndex.query_spec
+example :
+    ∀ {α : Type} [LinearOrder α] (t p : CLRS.Chapter32.Text α),
+      have r := CLRS.Chapter32.SuffixIndex.query (CLRS.Chapter32.SuffixIndex.build t) p;
+      r.hits = CLRS.Chapter32.suffixArrayRange t p ∧
+        r.trace.length + CLRS.Chapter32.SuffixIndex.comparisons r.trace ≤
+            CLRS.Chapter32.suffixArrayQueryWork t p ∧
+          ∀ e ∈ r.trace, e.slot < List.length t :=
+  CLRS.Chapter32.SuffixIndex.query_spec
+
+-- §32.5
+#assert_axioms CLRS.Chapter32.SuffixIndex.batch_work
+example :
+    ∀ {α : Type} [LinearOrder α] (t : CLRS.Chapter32.Text α) (ps : List (CLRS.Chapter32.Text α)),
+      (CLRS.Chapter32.SuffixIndex.batch t ps).1 +
+          (List.map CLRS.Chapter32.SuffixIndex.Answer.work (CLRS.Chapter32.SuffixIndex.batch t ps).2).sum ≤
+        List.length t * (Nat.log 2 (List.length t) + 1) +
+          (List.map
+              (fun p =>
+                2 * (List.length p + 1) * (Nat.log 2 (List.length t) + 2) +
+                  (CLRS.Chapter32.suffixArrayRange t p).length)
+              ps).sum :=
+  CLRS.Chapter32.SuffixIndex.batch_work

@@ -5,6 +5,7 @@ import CLRSLean.FourthEdition.Chapter_11.Section_11_3_Hash_Functions
 import CLRSLean.FourthEdition.Chapter_11.Section_11_4_Open_Addressing
 import CLRSLean.FourthEdition.Chapter_11.Section_11_4_Open_Addressing.UniformProbe
 import CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing
+import CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing.ExternalKeys
 
 /-!
 # Chapter 11 — Hash Tables
@@ -132,6 +133,17 @@ For other key types, {lit}`buildIndexed_lookupKey` checks a supplied vector of
 the position of every stored key. Nonmembers may collide. These bounds exclude
 generation and evaluation of hash programs, encoding and equality costs,
 persistent allocation and machine arithmetic.
+
+For distinct field elements, {lit}`ExternalKeys.build_lookup` proves exact
+membership with no key encoder. The primary and secondary stages both use
+affine hashes of the query. A lookup uses at most two indexed reads and
+two hash evaluations. Expected final storage is at most {lit}`3n` row records
+and slots combined. Each bucket tries its supplied seeds first. Independent
+uniform tapes of length {lit}`k` reach exhaustive fallback with probability
+at most {lit}`2^(-k)`. The construction counter includes both distribution
+passes and every attempted secondary hash. It excludes seed generation and
+comparison costs. The dense construction time bound above applies only
+to the indexed constructor.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

@@ -102,3 +102,17 @@ example :
               (CLRS.Chapter02.mergeWithCost left right).comparisons ≤ left.length + right.length ∧
                 (CLRS.Chapter02.mergeWithCost left right).outputWrites = left.length + right.length :=
   CLRS.Chapter02.merge_correct
+
+-- §2.2
+#assert_axioms CLRS.Chapter02.InsertionTrace.line_counts
+example :
+    ∀ (xs : List ℕ),
+      CLRS.Chapter02.InsertionTrace.counts xs =
+        CLRS.Chapter02.insertionSortLineCounts xs.length (CLRS.Chapter02.InsertionTrace.testsAt xs) :=
+  CLRS.Chapter02.InsertionTrace.line_counts
+
+-- §2.2
+#assert_axioms CLRS.Chapter02.InsertionTrace.run_correct
+example :
+    ∀ (xs : List ℕ), (CLRS.Chapter02.InsertionTrace.run xs).output = CLRS.Chapter02.insertionSort xs :=
+  CLRS.Chapter02.InsertionTrace.run_correct

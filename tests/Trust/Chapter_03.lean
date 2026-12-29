@@ -76,3 +76,12 @@ example :
       1 / (12 * ↑(n + 1) + 1) < CLRS.Chapter03.robbinsAlpha (n + 1) ∧
         CLRS.Chapter03.robbinsAlpha (n + 1) < 1 / (12 * ↑(n + 1)) :=
   CLRS.Chapter03.robbinsAlpha_bounds
+
+-- §3.3
+#assert_axioms CLRS.Chapter03.factorial_logb_bounds
+example :
+    ∀ (n : ℕ),
+      1 ≤ n →
+        (CLRS.Chapter03.factorialLogMain n + 1 / (12 * ↑n + 1)) / Real.log 2 < Real.logb 2 ↑n.factorial ∧
+          Real.logb 2 ↑n.factorial < (CLRS.Chapter03.factorialLogMain n + 1 / (12 * ↑n)) / Real.log 2 :=
+  CLRS.Chapter03.factorial_logb_bounds

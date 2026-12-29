@@ -35,4 +35,4 @@ example : execute 2 [2,1,3] = ⟨{3,2}, 3⟩ := by
 example {cost : ℕ} {F : Finset CLRS.Caching.Page}
     (h : Schedule 2 ∅ [1,2,3,1,2] F cost) : 4 ≤ cost := by
   rw [← four_misses]
-  exact execute_optimal (by decide +kernel) h
+  exact CLRS.Caching.Belady.execute_optimal (by decide +kernel) h

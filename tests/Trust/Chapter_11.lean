@@ -159,3 +159,50 @@ example :
                 ↑(CLRS.Chapter11.PerfectConstruction.buildTwoLevel a A).work) <
             45 * ↑n :=
   CLRS.Chapter11.PerfectConstruction.expected_buildTwoLevel_work_lt
+
+-- §11.5
+#assert_axioms CLRS.Chapter11.ExternalKeys.build_lookup
+example :
+    ∀ {p : ℕ} [Fact (Nat.Prime p)] (xs : List (ZMod p)) (t : CLRS.Chapter11.ExternalKeys.Seed p)
+      (tapes : Fin xs.length → List (CLRS.Chapter11.ExternalKeys.Seed p)) (x : ZMod p),
+      xs.Nodup →
+        ((CLRS.Chapter11.ExternalKeys.lookup (CLRS.Chapter11.ExternalKeys.build xs t tapes) x).found = Bool.true ↔
+          x ∈ xs) :=
+  CLRS.Chapter11.ExternalKeys.build_lookup
+
+-- §11.5
+#assert_axioms CLRS.Chapter11.ExternalKeys.expected_space
+example :
+    ∀ {p : ℕ} [Fact (Nat.Prime p)] (xs : List (ZMod p)),
+      xs.Nodup →
+        ∀
+          (tapes :
+            CLRS.Chapter11.ExternalKeys.Seed p → Fin xs.length → List (CLRS.Chapter11.ExternalKeys.Seed p)),
+          (CLRS.Probability.fintypeExpect fun t => ↑(CLRS.Chapter11.ExternalKeys.build xs t (tapes t)).space) ≤
+            3 * ↑xs.length :=
+  CLRS.Chapter11.ExternalKeys.expected_space
+
+-- §11.5
+#assert_axioms CLRS.Chapter11.ExternalKeys.fallback_probability
+example :
+    ∀ {p : ℕ} [Fact (Nat.Prime p)] (xs : List (ZMod p)),
+      xs.Nodup →
+        ∀ (k : ℕ),
+          (CLRS.Probability.fintypeExpect fun tape : Fin k → CLRS.Chapter11.ExternalKeys.Seed p =>
+              CLRS.Probability.indicator
+                (∀ (i : Fin k), CLRS.Chapter11.ExternalKeys.passes xs (tape i) ≠ Bool.true)) ≤
+            (1 / 2) ^ k :=
+  CLRS.Chapter11.ExternalKeys.fallback_probability
+
+-- §11.5
+#assert_axioms CLRS.Chapter11.ExternalKeys.retry_cost_tail
+example :
+    ∀ {p : ℕ} [Fact (Nat.Prime p)] (xs : List (ZMod p)),
+      xs.Nodup →
+        xs ≠ [] →
+          ∀ (k : ℕ),
+            (CLRS.Probability.fintypeExpect fun tape : Fin k → CLRS.Chapter11.ExternalKeys.Seed p =>
+                CLRS.Probability.indicator
+                  (k * xs.length < (CLRS.Chapter11.ExternalKeys.retry xs (List.ofFn tape)).2)) ≤
+              (1 / 2) ^ k :=
+  CLRS.Chapter11.ExternalKeys.retry_cost_tail

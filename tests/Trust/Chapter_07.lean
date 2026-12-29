@@ -155,3 +155,13 @@ example :
       CLRS.Chapter07.randomizedQuicksortComparisonCount priority =
         CLRS.Chapter07.quickSortComparisons (CLRS.Chapter07.randomizedQuicksortInput priority) :=
   CLRS.Chapter07.randomizedQuicksortComparisonCount_eq_quickSortComparisons
+
+-- §7.3
+#assert_axioms CLRS.Chapter07.Indexed.program_mean_by_key
+example :
+    ∀ {a : Array ℕ} {lo n : ℕ} (fuel : ℕ),
+      n ≤ fuel →
+        lo + n ≤ a.size →
+          ((CLRS.Chapter07.Indexed.program fuel a lo n).mean fun o => ↑o.comparisons) =
+            CLRS.Chapter07.Indexed.keyMean fuel (CLRS.Chapter07.Indexed.segment a lo n) :=
+  CLRS.Chapter07.Indexed.program_mean_by_key

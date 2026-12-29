@@ -68,3 +68,17 @@ example :
     ∀ {m n : ℕ} (P : CLRS.Chapter29.StandardLP m n) {x : Fin n → ℝ} {y : Fin m → ℝ},
       P.IsFeasible x → P.IsDualFeasible y → P.objective x ≤ P.dualObjective y :=
   CLRS.Chapter29.StandardLP.weak_duality
+
+-- §29.2
+#assert_axioms CLRS.Chapter29.MaximumFlowLP.optimal_iff_cut
+example :
+    ∀ {V : Type*} [Fintype V] [DecidableEq V] {G : CLRS.Chapter26.FlowNetwork V}
+      {f : V → V → ℝ},
+      CLRS.Chapter29.MaximumFlowLP.IsFeasible (CLRS.Chapter29.MaximumFlowLP.network G) f →
+        (CLRS.Chapter29.MaximumFlowLP.IsOptimal (CLRS.Chapter29.MaximumFlowLP.network G) f ↔
+          ∃ S,
+            G.s ∈ S ∧
+              G.t ∉ S ∧
+                CLRS.Chapter29.MaximumFlowLP.objective (CLRS.Chapter29.MaximumFlowLP.network G) f =
+                  ∑ u ∈ S, ∑ v ∈ Sᶜ, G.c u v) :=
+  CLRS.Chapter29.MaximumFlowLP.optimal_iff_cut

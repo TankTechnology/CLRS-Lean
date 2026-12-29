@@ -1,6 +1,7 @@
 import CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.Capacity
 import CLRSLean.FourthEdition.Chapter_27.Section_27_1_Waiting_For_Elevator
 import CLRSLean.FourthEdition.Chapter_27.Section_27_2_Maintaining_A_Search_List
+import CLRSLean.FourthEdition.Chapter_27.Section_27_2_Maintaining_A_Search_List.Swaps
 import CLRSLean.FourthEdition.Chapter_27.Section_27_3_Online_Caching
 import CLRSLean.FourthEdition.Chapter_27.Section_27_3_Online_Caching.Competitive
 import CLRSLean.FourthEdition.Chapter_27.Section_27_3_Online_Caching.LowerBound
@@ -60,9 +61,9 @@ No legacy source is promoted into this chapter.
 The represented rental lower bounds retain positive horizons and strictly
 positive offline costs; {lit}`skiRental_not_competitive_below` rules out every
 strictly smaller ratio. The list-update theorem uses equality of distinct-key
-sets. Physical index and adjacent-swap interpretations require duplicate-free
-permutations; arbitrary offline list traces are not covered by its strategy
-interface. Paging uses explicit valid states, history-dependent online policies,
+sets. Section 27.2 also proves a four-competitive bound against arbitrary
+scan-and-swap traces on duplicate-free permutations. Each walk costs at least
+the inversion distance, and one walk attains it. Paging uses explicit valid states, history-dependent online policies,
 and separately validated offline schedules. These are abstract competitive
 cost models, not machine-runtime bounds.
 

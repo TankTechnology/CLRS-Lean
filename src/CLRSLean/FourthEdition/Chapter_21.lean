@@ -3,6 +3,7 @@ import CLRSLean.FourthEdition.Chapter_21.Section_21_1_Growing_Minimum_Spanning_T
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S1_UnionFindBridge
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S2_StatefulKruskal
+import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.SortedKruskal
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S3_ExecutablePrim
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S4_Completion
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S5_CountedFrontier
@@ -62,9 +63,12 @@ tree. Its counter is bounded by {lit}`(2n + 2|E|)(⌈log₂ n⌉ + 2)` for initi
 cells, settled vertices, relaxation visits and queue update frames.
 
 The reference frontier execution also exposes actual full-edge rescans.
-The old binary-heap expression remains a conditional backend budget. Kruskal's
-combined formula includes a sorting budget plus the actual union-find scan
-cost; it does not count an executed comparison sort.
+The old binary-heap expression remains a conditional backend budget.
+Kruskal's {lit}`runUnsorted` counts the comparisons of a stable merge sort,
+the edge visits and the union-find scan. The measured comparison count is at
+most {lit}`m (⌊log₂ m⌋ + 1)` for an enumeration of length {lit}`m`. The proof
+of optimality allows unused identifiers in the edge type and duplicate weights.
+List splitting, allocation and set representation costs are excluded.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

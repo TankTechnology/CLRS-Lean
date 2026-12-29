@@ -184,3 +184,18 @@ example :
           CLRS.Chapter15.OBST.Execution.CorrectCell p q l i
             (CLRS.Chapter15.DPExecution.get (CLRS.Chapter15.OBST.Execution.execute p q N).rows l i) :=
   CLRS.Chapter15.OBST.Execution.execute_get_correct
+
+-- §14.1
+#assert_axioms CLRS.Chapter15.MemoTrace.execute_correct
+example :
+    ∀ (price : ℕ → ℕ) (n : ℕ) (cache : CLRS.Chapter15.MemoTrace.Cache),
+      CLRS.Chapter15.MemoTrace.Correct price n cache (CLRS.Chapter15.MemoTrace.execute price n cache) :=
+  CLRS.Chapter15.MemoTrace.execute_correct
+
+-- §14.1
+#assert_axioms CLRS.Chapter15.MemoTrace.cold_counts
+example :
+    ∀ (price : ℕ → ℕ) (n : ℕ),
+      have r := CLRS.Chapter15.MemoTrace.execute price n fun _ => Option.none;
+      r.computed.length = n + 1 ∧ r.trials = n * (n + 1) / 2 ∧ r.hits + n = n * (n + 1) / 2 :=
+  CLRS.Chapter15.MemoTrace.cold_counts

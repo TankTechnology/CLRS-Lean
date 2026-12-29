@@ -1,6 +1,7 @@
 import CLRSLean.Chapter_24
 import CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford
 import CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford.SourceRelative
+import CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford.CertifiedFailure
 import CLRSLean.FourthEdition.Chapter_22.Section_22_2_SSSP_In_DAGs
 import CLRSLean.FourthEdition.Chapter_22.Section_22_3_Dijkstra
 import CLRSLean.FourthEdition.Chapter_22.Section_22_4_Difference_Constraints
@@ -39,6 +40,9 @@ fails exactly when the source can reach a negative cycle. On success,
 paths from saved labels. Synchronous vector rounds and the final check visit
 {lit}`|V|·|E|` edges in total. This count excludes allocation, indexing setup
 and path reversal.
+{lit}`bellmanFordCertified` also returns a path to a negative closed walk
+on failure. Its edge-visit count is unchanged. The separate duplicate search
+uses at most {lit}`|V|(|V| + 1)/2` vertex comparisons.
 
 {lit}`countedDAG` uses the Chapter 20 DFS finish stack to compute a complete
 topological order on an acyclic input. The same certified adjacency rows

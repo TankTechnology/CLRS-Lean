@@ -95,3 +95,18 @@ example :
                 0 < CLRS.SkiRental.optCost r p T ∧
                   (2 - r / p) * CLRS.SkiRental.optCost r p T ≤ CLRS.SkiRental.onlineCost r p s T :=
   CLRS.SkiRental.skiRental_lower_bound
+
+-- §27.2
+#assert_axioms CLRS.SearchList.invDist_minimum
+example :
+    ∀ {α : Type} [DecidableEq α] {L M : List α},
+      L.Nodup → L.Perm M → IsLeast {n | CLRS.SearchList.Walk L M n} (CLRS.SearchList.invDist L M) :=
+  CLRS.SearchList.invDist_minimum
+
+-- §27.2
+#assert_axioms CLRS.SearchList.trace_competitive
+example :
+    ∀ {α : Type} [DecidableEq α] {L M : List α} {i : ℕ} {xs : List α},
+      CLRS.SearchList.Trace xs M i →
+        L.Nodup → L.Perm M → CLRS.SearchList.scanPull xs L ≤ 4 * i + 2 * CLRS.SearchList.invDist L M :=
+  CLRS.SearchList.trace_competitive

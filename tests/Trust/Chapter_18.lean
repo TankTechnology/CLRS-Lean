@@ -110,3 +110,21 @@ example :
             (CLRS.Chapter18.BTree.composedDeleteRoot t x tr).heightOf = tr.heightOf ∨
               (CLRS.Chapter18.BTree.composedDeleteRoot t x tr).heightOf + 1 = tr.heightOf :=
   CLRS.Chapter18.BTree.composedDeleteRoot_height
+
+-- §18.1
+#assert_axioms CLRS.Chapter18.BTree.BinarySearch.execute_correct
+example :
+    ∀ {t : ℕ},
+      2 ≤ t →
+        ∀ {tr : CLRS.Chapter18.BTree},
+          CLRS.Chapter18.BTree.WellFormed t tr →
+            ∀ (x : ℕ),
+              (CLRS.Chapter18.BTree.BinarySearch.execute x tr).found = CLRS.Chapter18.BTree.searchExec x tr ∧
+                ((CLRS.Chapter18.BTree.BinarySearch.execute x tr).found = Bool.true ↔
+                    CLRS.Chapter18.BTree.mem x tr) ∧
+                  (CLRS.Chapter18.BTree.BinarySearch.execute x tr).pages = CLRS.Chapter18.BTree.searchCost x tr ∧
+                    (CLRS.Chapter18.BTree.BinarySearch.execute x tr).pages ≤
+                        Nat.log t ((tr.totalKeys + 1) / 2) + 1 ∧
+                      (CLRS.Chapter18.BTree.BinarySearch.execute x tr).comparisons ≤
+                        (CLRS.Chapter18.BTree.BinarySearch.execute x tr).pages * (Nat.log 2 (2 * t - 1) + 2) :=
+  CLRS.Chapter18.BTree.BinarySearch.execute_correct

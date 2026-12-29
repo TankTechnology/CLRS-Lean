@@ -2,6 +2,7 @@ import CLRSLean.Chapter_30
 import CLRSLean.FourthEdition.Chapter_30.Section_30_1_Representing_Polynomials
 import CLRSLean.FourthEdition.Chapter_30.Section_30_2_DFT_And_FFT
 import CLRSLean.FourthEdition.Chapter_30.Section_30_3_Efficient_FFT_Implementations
+import CLRSLean.FourthEdition.Chapter_30.Section_30_3_Efficient_FFT_Implementations.Convolution
 
 /-!
 # Chapter 30 — Polynomials and the FFT
@@ -49,6 +50,10 @@ squaring is excluded setup work. Bit-reversal movement has a separate counter.
 The parallel arithmetic-circuit model treats roots as constants. DFT correctness
 and the stated asymptotic theorems hold in these respective charge models;
 {lit}`totalWork` is not a count of every operation of the literal evaluator.
+
+{lit}`ConvolutionCircuit.product_spec` combines three stored networks, pointwise
+multiplication and scaling. Its padded product, arithmetic gates and critical
+path share one circuit. Padding and reindexing are wires in this model.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

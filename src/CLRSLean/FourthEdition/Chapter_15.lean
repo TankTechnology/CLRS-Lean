@@ -10,6 +10,7 @@ import CLRSLean.FourthEdition.Chapter_15.Section_15_3_Huffman_Codes.TextbookLemm
 import CLRSLean.FourthEdition.Chapter_15.Section_15_3_Huffman_Codes.Complexity
 import CLRSLean.FourthEdition.Chapter_15.Section_15_3_Huffman_Codes.HeapExecution
 import CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching
+import CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.IndexedEviction
 
 /-!
 # Chapter 15 — Greedy Algorithms
@@ -36,11 +37,16 @@ these sources during the compatibility period.
 
 ## Coverage boundary
 
+{lit}`Belady.IndexedEviction.execute_correct` proves that backward preprocessing
+and an ordered priority queue reproduce the exact resident sequence and misses
+of the reference policy. The trace counts two map operations and at most three
+priority operations per request, excluding their internal costs.
+
 [Section 15.4](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/)
 computes the farthest-in-future policy from an empty cache. For every positive
-capacity, `CLRS.Caching.Belady.execute_isLeast` proves that the resulting miss
+capacity, {lit}`CLRS.Caching.Belady.execute_isLeast` proves that the resulting miss
 count is the minimum among all legal §27.3 schedules. For example, requests
-`[1, 2, 1]` incur three misses at capacity one and two at capacity two.
+{lit}`[1, 2, 1]` incur three misses at capacity one and two at capacity two.
 The proof connects compulsory loads to the fixed-size exchange argument.
 The section is split into the sub-modules:
 
@@ -50,7 +56,7 @@ The section is split into the sub-modules:
 * [Arbitrary capacity](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Capacity/)
 * [Capacity-one empty start](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/EmptyStart/)
 
-The cost counts cache misses. The original `fifo_optimal_from_empty` theorem
+The cost counts cache misses. The original {lit}`fifo_optimal_from_empty` theorem
 still describes the capacity-one core model. Pointer operations, RAM time and
 hardware caching costs are outside the model.
 

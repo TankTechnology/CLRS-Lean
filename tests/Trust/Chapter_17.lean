@@ -132,3 +132,26 @@ example :
     ∀ (t : CLRS.Chapter14.AugmentedRBTree CLRS.Chapter14.Interval ℕ) (q : CLRS.Chapter14.Interval),
       t.toRB_low.RedBlackShape → t.toIntervalTree.intervalSearchCost q ≤ 2 * Nat.log 2 (t.toRB_low.size + 1) + 1 :=
   CLRS.Chapter14.intervalSearchCost_log_bound
+
+-- §17.2
+#assert_axioms CLRS.Chapter14.AugmentationExecution.delete_refines
+example :
+    ∀ {α β : Type} [Inhabited β] (aug : CLRS.Chapter14.Augmentation α β) [Inhabited α]
+      [DecidableEq α] (x : α) (lt : α → α → Bool) {t : CLRS.Chapter14.AugmentedRBTree α β},
+      CLRS.Chapter14.AugmentedRBTree.WellAugmented aug t →
+        (CLRS.Chapter14.AugmentationExecution.delete aug x lt t).tree =
+          CLRS.Chapter14.AugmentedRBTree.delete aug x lt t :=
+  CLRS.Chapter14.AugmentationExecution.delete_refines
+
+-- §17.2
+#assert_axioms CLRS.Chapter14.AugmentationExecution.delete_maintenanceCost_log_bound
+example :
+    ∀ {β : Type} [Inhabited β] (aug : CLRS.Chapter14.Augmentation ℕ β) (x : ℕ) (lt : ℕ → ℕ → Bool)
+      (t : CLRS.Chapter14.AugmentedRBTree ℕ β),
+      t.toRB.RedBlackShape →
+        ∀ (combineCharge rotationCharge : ℕ),
+          CLRS.Chapter14.AugmentationExecution.maintenanceCost combineCharge rotationCharge
+              (CLRS.Chapter14.AugmentationExecution.delete aug x lt t) ≤
+            combineCharge * (18 * Nat.log 2 (t.toRB.size + 1)) +
+              rotationCharge * (6 * Nat.log 2 (t.toRB.size + 1)) :=
+  CLRS.Chapter14.AugmentationExecution.delete_maintenanceCost_log_bound

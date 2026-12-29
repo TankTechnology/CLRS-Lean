@@ -2,6 +2,7 @@ import CLRSLean.FourthEdition.Chapter_34.Section_34_1_Polynomial_Time
 import CLRSLean.FourthEdition.Chapter_34.Section_34_2_Polynomial_Time_Verification
 import CLRSLean.FourthEdition.Chapter_34.Section_34_3_NP_Completeness_And_Reducibility
 import CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs
+import CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs.CompilerBudget
 import CLRSLean.FourthEdition.Chapter_34.Section_34_5_NP_Complete_Problems
 
 /-!
@@ -45,6 +46,10 @@ The formalization packages the textbook argument in four layers:
    HAM-CYCLE, decision-TSP, and SUBSET-SUM.
 
 ## Coverage boundary
+
+The {lit}`circuit_budget` theorem accounts for the concrete Cook–Levin compiler
+run, both encoded word lengths and a decoder check under one polynomial
+depending on the verifier. All refer to the same membership-preserving map.
 
 Status: main-proof-complete.  Every represented section has an explicit
 reader page, concrete polynomial-time machines where the advertised reduction

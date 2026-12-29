@@ -15,7 +15,7 @@ example :
       ([.rejected, .value 6, .accepted, .value 7, .value 8, .rejected, .accepted,
         .value 9, .accepted, .accepted], [10, 11]) := by
   dsimp only
-  rw [(trace_correct (q := wrapped) (by decide) requests).2.2]
+  rw [(CLRS.Chapter10.ArrayQueue.trace_correct (q := wrapped) (by decide) requests).2.2]
   decide
 
 example : (trace step (ArrayQueue.empty 1 (fun _ => 7)) [.put 1, .get]).1 =

@@ -98,3 +98,13 @@ example :
       CLRS.Chapter28.IsLowerTriangularPosDiag L1 →
         CLRS.Chapter28.IsLowerTriangularPosDiag L2 → L1 * L1.transpose = L2 * L2.transpose → L1 = L2 :=
   CLRS.Chapter28.cholesky_unique
+
+-- §28.3
+#assert_axioms CLRS.Chapter28.Counted.run_spec
+example :
+    ∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ),
+      CLRS.Chapter28.IsSymPosDef A →
+        CLRS.Chapter28.IsLowerTriangularPosDiag (CLRS.Chapter28.Counted.run A).factor ∧
+          A = (CLRS.Chapter28.Counted.run A).factor * (CLRS.Chapter28.Counted.run A).factor.transpose ∧
+            (CLRS.Chapter28.Counted.run A).work ≤ n ^ 3 :=
+  CLRS.Chapter28.Counted.run_spec

@@ -1,4 +1,5 @@
 import CLRSLean.FourthEdition.Chapter_33.Section_33_1_Clustering
+import CLRSLean.FourthEdition.Chapter_33.Section_33_1_Clustering.Rational
 import CLRSLean.FourthEdition.Chapter_33.Section_33_2_Multiplicative_Weights
 import CLRSLean.FourthEdition.Chapter_33.Section_33_3_Gradient_Descent
 
@@ -13,7 +14,9 @@ period.
 Section 33.1 (Clustering) is formalized natively in
 `CLRSLean.FourthEdition.Chapter_33.Section_33_1_Clustering`: the k-means
 clustering problem, Lloyd's algorithm, and the two monotonicity theorems of
-the cost under the assignment and update steps.  Section 33.2
+the cost under the assignment and update steps. The rational one-dimensional
+implementation breaks ties by least index. Its finite runs never increase
+the real objective. Section 33.2
 (Multiplicative-weights algorithms) is formalized natively in
 `CLRSLean.FourthEdition.Chapter_33.Section_33_2_Multiplicative_Weights`: the
 potential-based analysis of the multiplicative-weights update method and its
