@@ -29,8 +29,8 @@ Main results:
   array.
 - Definition {lit}`suffixArraySearch`: suffix-array-based pattern search.
 - Theorem {lit}`suffixArraySearch_mem_iff`: the search result is *sound and
-  complete* — an index `i` is returned exactly when `p` is a prefix of
-  {lit}`suffixAt t i` (i.e. `p` occurs at position `i`).
+  complete* on stored positions. It returns {lit}`i` exactly when {lit}`i < t.length`
+  and {lit}`p` is a prefix of {lit}`suffixAt t i`.
 
 ## Complexity
 
@@ -40,9 +40,9 @@ that the naive matcher includes. The fast construction counts whole-suffix
 comparisons; one such comparison may inspect linearly many characters.
 Query bounds exclude construction, list-index lookup and range materialization.
 
-The baseline construction sorts `n` positions by insertion sort (`O(n³)`
-worst-case work) and the scan search costs `O(n · |p|)`.  This section also
-adds the textbook-complexity layers:
+The reference scan filters an insertion-sorted list of positions. The
+following counters belong to the merge-sort and binary-search variants,
+with the comparison units described above.
 
 - {lit}`suffixArrayFast` (merge sort under a comparison model) with an explicit
   `O(n log n)` work theorem ({lit}`suffixArrayFast_work_isBigO_nlogn`), proved
@@ -53,8 +53,8 @@ adds the textbook-complexity layers:
   interval.  {lit}`suffixArrayRange_mem_iff` proves the returned range is sound
   and complete, and {lit}`suffixArrayQueryWork_le` bounds the query work by
   `2 · (|p| + 1) · (⌊log₂ n⌋ + 2)` character comparisons under the stated
-  string-comparison model (jointly `O(|p| log n)`, via
-  {lit}`suffixArrayQueryWork_isBigO_logn`).
+  string-comparison model. For a fixed pattern the logarithmic bound is
+  {lit}`suffixArrayQueryWork_isBigO_logn`.
 
 Notation conventions used in this section:
 
@@ -520,7 +520,7 @@ The `O(n log n)` construction above gives a sorted suffix array.  This section
 adds the other half of CLRS §32.5: a pattern search that finds every occurrence
 of `p` by *two* binary searches over that array.  Each probe compares `p`
 against one suffix; in the stated string-comparison model a probe costs at most
-`|p| + 1` character comparisons, so the whole query runs in `O(|p| log n)`.
+{lit}`|p| + 1` character comparisons, for a budget of {lit}`O((|p| + 1) log n)`.
 
 A suffix begins with `p` exactly when it lies between the two bounds
 
@@ -1120,7 +1120,7 @@ theorem suffixArrayQueryWork_le (t : Text α) (p : Text α) :
 
 /-- For a fixed pattern length `m`, the query work is `O(log n)` in the text
 length under the comparison model, with the `|p|` factor carried in the
-constant — jointly `O(|p| log n)`. -/
+constant. The extra unit per probe also covers an empty pattern. -/
 theorem suffixArrayQueryWork_isBigO_logn (m : ℕ) :
     isBigO (fun n : ℕ => (2 * ((m : ℝ) + 1) * (((Nat.log 2 n : ℕ) : ℝ) + 2)))
       (fun n : ℕ => ((m : ℝ) + 1) * ((Nat.log 2 n : ℕ) : ℝ)) := by
@@ -1134,3 +1134,9 @@ theorem suffixArrayQueryWork_isBigO_logn (m : ℕ) :
 
 end Chapter32
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Queries on a reusable suffix index](CLRSLean/FourthEdition/Chapter_32/Section_32_5_Suffix_Arrays/Index/)
+-/

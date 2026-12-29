@@ -31,7 +31,7 @@ AUDITED_WORKFLOW_MIGRATIONS = {
 PRESENTATION = {
     'book_presentation.py', 'prepare_literate_site.py', 'optimize_literate_html.py',
     'reader_layout.py', 'inline_chapter_sections.py', 'literate_navigation.py',
-    'reader_implementation.py',
+    'reader_implementation.py', 'proof_index.py',
     'prepare_search_assets.py', 'generate_sitemap.py',
 }
 BENIGN_SCRIPTS = {'check_repository.py', 'check_reader_site.py', 'audit_reader_book.py',
@@ -75,7 +75,8 @@ def classify_paths(paths):
             continue
         if path == 'literate.toml':
             mode = 'render'
-        elif path.startswith('docs/literate/') or (
+        elif path in {'docs/clrs-theorems.csv', 'docs/clrs-fourth-edition-map.csv',
+                      'docs/audits/theorem-roles.csv'} or path.startswith('docs/literate/') or (
                 p.parent == PurePosixPath('scripts') and p.name in PRESENTATION):
             mode = max((mode, 'presentation'), key=RANK.get)
         elif (path in BENIGN_FILES or path.startswith(('docs/', 'tests/'))

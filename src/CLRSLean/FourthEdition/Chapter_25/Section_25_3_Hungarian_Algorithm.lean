@@ -52,6 +52,8 @@ Main results:
   optimal (Lemma 25.8), so the terminating loop finds an optimal assignment
 - `hungarian_constructs_optimal`: started from the empty matching and the
   initial feasible potential, the algorithm solves the assignment problem
+- [Cached slack values and parents](CLRSLean/FourthEdition/Chapter_25/Section_25_3_Hungarian_Algorithm/Slack/)
+- [Computed matching and dual certificate](CLRSLean/FourthEdition/Chapter_25/Section_25_3_Hungarian_Algorithm/Execution/)
 
 Notation conventions used in this section:
 
@@ -524,15 +526,21 @@ lemma tree_S_nonempty {P : Problem V} {y : V → ℝ} {M : Matching V P.G}
     (tree : HungarianTree P y M) : tree.S.Nonempty :=
   ⟨tree.u, tree.hu_mem⟩
 
+/-- The partner lookup searches a finite domain with exactly one valid result. -/
+private lemma matchedPartner_unique {P : Problem V} (M : Matching V P.G) {r : V}
+    (hr : r ∈ M.matchedRight) : ∃! l, (l,r) ∈ M.edges := by
+  obtain ⟨l, hl⟩ := (M.mem_matchedRight_iff r).mp hr
+  exact ⟨l, hl, fun l' hl' => M.h_unique_right l' l r hl' hl⟩
+
 /-- The matched partner of a matched right vertex. -/
 noncomputable def matchedPartner {P : Problem V} (M : Matching V P.G) {r : V}
     (hr : r ∈ M.matchedRight) : V :=
-  Classical.choose ((M.mem_matchedRight_iff r).mp hr)
+  Fintype.choose _ (matchedPartner_unique M hr)
 
 /-- The matched partner is indeed matched to the right vertex. -/
 lemma matchedPartner_mem {P : Problem V} (M : Matching V P.G) {r : V}
     (hr : r ∈ M.matchedRight) : (matchedPartner M hr, r) ∈ M.edges :=
-  Classical.choose_spec ((M.mem_matchedRight_iff r).mp hr)
+  Fintype.choose_spec _ (matchedPartner_unique M hr)
 
 /-- A tight edge from `S` to a right vertex outside `T` is never a matching
 edge: every matching edge leaving `S` ends inside `T`. -/
@@ -685,15 +693,20 @@ lemma potential_step (P : Problem V) {y : V → ℝ} {M : Matching V P.G}
   exact ⟨hfeas, P.adjust_creates_tight_edge tree.hS_subset tree.hT_subset
     ⟨e.1, heS, e.2, heR, heNotT, hslack⟩⟩
 
+private lemma leftPartner_unique {P : Problem V} (M : Matching V P.G) {l : V}
+    (hl : l ∈ M.matchedLeft) : ∃! r, (l,r) ∈ M.edges := by
+  obtain ⟨r, hr⟩ := (M.mem_matchedLeft_iff l).mp hl
+  exact ⟨r, hr, fun r' hr' => M.h_unique_left l r' r hr' hr⟩
+
 /-- The matched partner (on the right) of a matched left vertex. -/
 noncomputable def leftPartner {P : Problem V} (M : Matching V P.G) {l : V}
     (hl : l ∈ M.matchedLeft) : V :=
-  Classical.choose ((M.mem_matchedLeft_iff l).mp hl)
+  Fintype.choose _ (leftPartner_unique M hl)
 
 /-- The left partner is indeed matched to the left vertex. -/
 lemma leftPartner_mem {P : Problem V} (M : Matching V P.G) {l : V}
     (hl : l ∈ M.matchedLeft) : (l, leftPartner M hl) ∈ M.edges :=
-  Classical.choose_spec ((M.mem_matchedLeft_iff l).mp hl)
+  Fintype.choose_spec _ (leftPartner_unique M hl)
 
 /-- The alternating path in `tree` from the free root `u` to the left vertex
 `l ∈ S`: alternating tree edges `(treeParent r, r)` and matching edges

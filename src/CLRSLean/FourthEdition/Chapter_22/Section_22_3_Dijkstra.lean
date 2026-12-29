@@ -8,9 +8,9 @@ Building on the weighted directed-graph model and the shortest-path distance
 Dijkstra's algorithm under nonnegative edge weights: the **greedy invariant**
 (CLRS Theorem 22.6), stating that the unsettled vertex with minimum tentative
 distance already has the correct shortest-path distance.  It also records the
-conditional binary-heap operation budget. The mathematical queue's minimum
-selector is not a concrete binary heap, and the budget is not a counter
-attached to its execution.
+conditional binary-heap operation budget. The
+[sparse execution](CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra/Sparse/) uses
+[indexed adjacency lists](CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra/SparseRows/) with a counted tournament queue.
 
 Main results:
 
@@ -191,11 +191,11 @@ structure DijkstraState (V : Type*) where
   d : V → WithTop ℝ
 
 /-- The initial state: source pre-settled with distance 0, and every outgoing edge
-`(s, v)` pre-relaxed to `w s v`.  All other vertices have tentative distance `⊤`.
+{lit}`(s, v)` pre-relaxed to {lit}`w s v`.  All other vertices have tentative distance {lit}`⊤`.
 
 This pre-settles the source and pre-relaxes its outgoing edges so that
-`DijkstraInvariant` holds from the start, matching CLRS's implicit first
-iteration that extracts `s` and relaxes its edges before entering the loop. -/
+{lit}`DijkstraInvariant` holds from the start, matching CLRS's implicit first
+iteration that extracts {lit}`s` and relaxes its edges before entering the loop. -/
 def dijkstraInit (s : V) : DijkstraState V :=
   { S := {s}
     d := fun v =>
@@ -203,20 +203,24 @@ def dijkstraInit (s : V) : DijkstraState V :=
       else if (s, v) ∈ G.edges then (G.w s v : WithTop ℝ)
       else ⊤ }
 
+/-- Settle the chosen vertex and relax every outgoing edge. -/
+noncomputable def dijkstraSettle (st : DijkstraState V) (u : V) : DijkstraState V :=
+  { S := insert u st.S
+    d := fun v => if (u, v) ∈ G.edges then min (st.d v) (st.d u + (G.w u v : WithTop ℝ)) else st.d v }
+
 /-- One iteration: extract an unsettled vertex of minimum tentative distance,
 settle it, and relax its outgoing edges.  When no unsettled vertex remains, the
-state is unchanged.  Noncomputable because `V` is not assumed to be linearly
+state is unchanged.  Noncomputable because {lit}`V` is not assumed to be linearly
 ordered. -/
 noncomputable def dijkstraStep (G : WeightedGraph V) (st : DijkstraState V) : DijkstraState V :=
   let U := Finset.univ \ st.S
   if hU : U.Nonempty then
     have h_min : ∃ u ∈ U, ∀ v ∈ U, st.d u ≤ st.d v := U.exists_min_image st.d hU
     let u := Classical.choose h_min
-    { S := insert u st.S
-      d := fun v => if (u, v) ∈ G.edges then min (st.d v) (st.d u + (G.w u v : WithTop ℝ)) else st.d v }
+    G.dijkstraSettle st u
   else st
 
-/-- The Dijkstra loop invariant.  For a state `st` satisfying this invariant,
+/-- The Dijkstra loop invariant.  For a state {lit}`st` satisfying this invariant,
 settled vertices have their exact shortest-path distance, and the unsettled
 vertices satisfy the two properties required by CLRS Theorem 22.6. -/
 structure DijkstraInvariant (hnn : G.Nonneg) (s : V) (δ : V → WithTop ℝ)
@@ -245,71 +249,15 @@ theorem isShortestDist_self_zero (hnn : G.Nonneg) (s : V) (δ : V → WithTop �
       rw [← hpw]; exact_mod_cast h_nonneg
     exact le_antisymm h_le hδ_nonneg
 
-/-- If `(u, v)` is an edge, then the shortest-path distance to `v` is bounded above
-by the shortest-path distance to `u` plus the edge weight (triangle inequality). -/
+/-- If {lit}`(u, v)` is an edge, then the shortest-path distance to {lit}`v` is bounded above
+by the shortest-path distance to {lit}`u` plus the edge weight (triangle inequality). -/
 theorem delta_le_delta_add_edge (hnn : G.Nonneg) (s : V) (δ : V → WithTop ℝ)
     (hδ : ∀ t, G.IsShortestDist s t (δ t)) (u v : V) (h_edge : (u, v) ∈ G.edges) :
     δ v ≤ δ u + (G.w u v : WithTop ℝ) := by
-  rcases (hδ u).2 with hutop | ⟨q, hq, hqw⟩
-  · -- δ u = ⊤, then RHS = ⊤, and the inequality holds trivially
-    rw [hutop]; simp
-  · -- δ u is finite, realized by walk q from s to u
-    rcases (hδ v).2 with htop | ⟨p, hp, hpw⟩
-    · -- δ v = ⊤: impossible because q ++ [v] is a walk from s to v (via u)
-      exfalso
-      have h_walk : G.IsWalkFrom s v (q ++ [v]) := by
-        refine ⟨?_, ?_, ?_⟩
-        · refine hq.chain.append (List.isChain_singleton v) ?_
-          intro a ha b hb
-          have ha_u : a = u := by
-            rw [Option.mem_def, hq.last] at ha
-            exact (Option.some.inj ha).symm
-          subst ha_u
-          have hb_v : b = v := by
-            simpa using hb.symm
-          subst hb_v
-          exact h_edge
-        · rw [List.head?_append_of_ne_nil _ hq.ne_nil]
-          exact hq.head
-        · simp
-      have h_contra : δ v ≤ (walkWeight G.w (q ++ [v]) : WithTop ℝ) := (hδ v).1 _ h_walk
-      rw [htop] at h_contra
-      simp at h_contra
-    · -- both δ u and δ v are finite
-      have h_getlast_u : q.getLast hq.ne_nil = u := by
-        have htemp := List.getLast?_eq_getLast_of_ne_nil hq.ne_nil
-        have h_eq_some : some u = some (q.getLast hq.ne_nil) := by
-          rw [← hq.last, htemp]
-        exact (Option.some_inj.mp h_eq_some).symm
-      have h_walk : G.IsWalkFrom s v (q ++ [v]) := by
-        refine ⟨?_, ?_, ?_⟩
-        · refine hq.chain.append (List.isChain_singleton v) ?_
-          intro a ha b hb
-          have ha_u : a = u := by
-            rw [Option.mem_def, hq.last] at ha
-            exact (Option.some.inj ha).symm
-          subst ha_u
-          have hb_v : b = v := by
-            simpa using hb.symm
-          subst hb_v
-          exact h_edge
-        · rw [List.head?_append_of_ne_nil _ hq.ne_nil]
-          exact hq.head
-        · simp
-      have h_weight : (walkWeight G.w (q ++ [v]) : WithTop ℝ) = δ u + (G.w u v : WithTop ℝ) := by
-        calc
-          (walkWeight G.w (q ++ [v]) : WithTop ℝ) = ((walkWeight G.w q + G.w (q.getLast hq.ne_nil) v : ℝ) : WithTop ℝ) := by
-            exact_mod_cast walkWeight_append_singleton G.w q hq.ne_nil v
-          _ = (walkWeight G.w q : WithTop ℝ) + (G.w (q.getLast hq.ne_nil) v : WithTop ℝ) := by simp
-          _ = (walkWeight G.w q : WithTop ℝ) + (G.w u v : WithTop ℝ) := by simp [h_getlast_u]
-          _ = δ u + (G.w u v : WithTop ℝ) := by rw [hqw]
-      have h_walk_weight : δ v ≤ (walkWeight G.w (q ++ [v]) : WithTop ℝ) :=
-        (hδ v).1 (q ++ [v]) h_walk
-      rw [h_weight] at h_walk_weight
-      exact h_walk_weight
+  exact IsShortestDist.le_add_edge G (hδ u) (hδ v) h_edge
 
-/-- If the Dijkstra invariant holds, then any unsettled vertex `u` that minimizes
-`st.d` among unsettled vertices satisfies `st.d u = δ u`. -/
+/-- If the Dijkstra invariant holds, then any unsettled vertex {lit}`u` that minimizes
+{lit}`st.d` among unsettled vertices satisfies {lit}`st.d u = δ u`. -/
 theorem extractMin_correct_of_invariant (hnn : G.Nonneg) (s : V) (δ : V → WithTop ℝ)
     (hδ : ∀ v, G.IsShortestDist s v (δ v))
     (st : DijkstraState V) (h_inv : DijkstraInvariant G hnn s δ hδ st)
@@ -317,108 +265,68 @@ theorem extractMin_correct_of_invariant (hnn : G.Nonneg) (s : V) (δ : V → Wit
     st.d u = δ u :=
   G.dijkstra_extractMin_correct hnn s δ hδ st.S h_inv.hsS st.d h_inv.htent h_inv.hvalid u hu hmin
 
+/-- Any unsettled minimum preserves the native Dijkstra invariant. -/
+theorem dijkstraSettle_invariant (hnn : G.Nonneg) (s : V) (δ : V → WithTop ℝ)
+    (hδ : ∀ v, G.IsShortestDist s v (δ v))
+    (st : DijkstraState V) (h_inv : DijkstraInvariant G hnn s δ hδ st)
+    (u : V) (hu_notin_S : u ∉ st.S) (hu_min_all : ∀ y, y ∉ st.S → st.d u ≤ st.d y) :
+    DijkstraInvariant G hnn s δ hδ (G.dijkstraSettle st u) := by
+  have h_du_eq_δu : st.d u = δ u :=
+    G.extractMin_correct_of_invariant hnn s δ hδ st h_inv u hu_notin_S hu_min_all
+  -- Every relaxation from u offers a genuine upper bound, even for self-loops.
+  have via (v : V) (h : (u, v) ∈ G.edges) :
+      δ v ≤ st.d u + (G.w u v : WithTop ℝ) := by
+    rw [h_du_eq_δu]
+    exact G.delta_le_delta_add_edge hnn s δ hδ u v h
+  refine ⟨Finset.mem_insert_of_mem h_inv.hsS, ?_, ?_, ?_⟩
+  · intro v hv
+    have exact_before : st.d v = δ v := by
+      rcases Finset.mem_insert.mp hv with rfl | h
+      · exact h_du_eq_δu
+      · exact h_inv.hsettled v h
+    simp only [dijkstraSettle]
+    split
+    · rw [exact_before]
+      exact min_eq_left (via v ‹_›)
+    · exact exact_before
+  · intro y hy x hx hxy
+    have hy' : y ∉ st.S := fun h => hy (Finset.mem_insert_of_mem h)
+    simp only [dijkstraSettle]
+    rcases Finset.mem_insert.mp hx with rfl | h
+    · rw [if_pos hxy, h_du_eq_δu]
+      exact min_le_right _ _
+    · have bound := h_inv.htent y hy' x h hxy
+      split
+      · exact (min_le_left _ _).trans bound
+      · exact bound
+  · intro y hy
+    have bound := h_inv.hvalid y (fun h => hy (Finset.mem_insert_of_mem h))
+    simp only [dijkstraSettle]
+    split
+    · exact le_min bound (via y ‹_›)
+    · exact bound
 
-/-- If the Dijkstra invariant holds for `st`, then it also holds after one more
-`dijkstraStep`. -/
+/-- If the Dijkstra invariant holds for {lit}`st`, then it also holds after one more
+{lit}`dijkstraStep`. -/
 theorem dijkstraStep_invariant (hnn : G.Nonneg) (s : V) (δ : V → WithTop ℝ)
     (hδ : ∀ v, G.IsShortestDist s v (δ v))
     (st : DijkstraState V) (h_inv : DijkstraInvariant G hnn s δ hδ st) :
     DijkstraInvariant G hnn s δ hδ (dijkstraStep G st) := by
-  unfold dijkstraStep
-  let U := Finset.univ \ st.S
-  by_cases hU : U.Nonempty
-  · have h_min : ∃ u ∈ U, ∀ v ∈ U, st.d u ≤ st.d v := U.exists_min_image st.d hU
-    let u := Classical.choose h_min
-    have hu_mem : u ∈ U := (Classical.choose_spec h_min).1
-    have hu_min : ∀ v ∈ U, st.d u ≤ st.d v := (Classical.choose_spec h_min).2
-    have hu_notin_S : u ∉ st.S := (Finset.mem_sdiff.1 hu_mem).2
-    have hu_min_all : ∀ y, y ∉ st.S → st.d u ≤ st.d y := by
-      intro y hy
-      apply hu_min y
-      exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ y, hy⟩
-    have h_du_eq_δu : st.d u = δ u :=
-      G.extractMin_correct_of_invariant hnn s δ hδ st h_inv u hu_notin_S hu_min_all
-    rw [dif_pos hU]
-    let S' := insert u st.S
-    let d' := fun v => if (u, v) ∈ G.edges then min (st.d v) (st.d u + (G.w u v : WithTop ℝ)) else st.d v
-    have h_s_S' : s ∈ S' := Finset.mem_insert_of_mem h_inv.hsS
-    have h_settled' : ∀ x ∈ S', d' x = δ x := by
-      intro x hx
-      rcases Finset.mem_insert.1 hx with (rfl | hx_S)
-      · -- x = u
-        dsimp [d']
-        by_cases h_edge_uu : (u, u) ∈ G.edges
-        · have h_nonneg_w : 0 ≤ G.w u u := hnn u u h_edge_uu
-          have h_add : st.d u ≤ st.d u + (G.w u u : WithTop ℝ) := by
-            have h_nonneg_w' : (0 : WithTop ℝ) ≤ (G.w u u : WithTop ℝ) := by exact_mod_cast h_nonneg_w
-            exact le_add_of_nonneg_right h_nonneg_w'
-          simp [h_edge_uu]
-          have h_min_eq : min (st.d u) (st.d u + (G.w u u : WithTop ℝ)) = st.d u :=
-            min_eq_left h_add
-          rw [h_min_eq, h_du_eq_δu]
-        · simp [h_edge_uu, h_du_eq_δu]
-      · -- x ∈ st.S
-        have h_dx_eq_δx : st.d x = δ x := h_inv.hsettled x hx_S
-        dsimp [d']
-        by_cases h_edge_ux : (u, x) ∈ G.edges
-        · have h_ineq : δ x ≤ δ u + (G.w u x : WithTop ℝ) :=
-            G.delta_le_delta_add_edge hnn s δ hδ u x h_edge_ux
-          have h_add : st.d x ≤ st.d u + (G.w u x : WithTop ℝ) := by
-            rw [h_dx_eq_δx, h_du_eq_δu]
-            exact h_ineq
-          simp [h_edge_ux]
-          have h_min_eq : min (st.d x) (st.d u + (G.w u x : WithTop ℝ)) = st.d x :=
-            min_eq_left h_add
-          rw [h_min_eq, h_dx_eq_δx]
-        · simp [h_edge_ux, h_dx_eq_δx]
-    have h_htent' : ∀ y ∉ S', ∀ x ∈ S', (x, y) ∈ G.edges → d' y ≤ δ x + (G.w x y : WithTop ℝ) := by
-      intro y hy_S' x hx_S' h_edge
-      have hy_notin_S : y ∉ st.S := by
-        intro hy_S; apply hy_S'; simp [S', hy_S]
-      rcases Finset.mem_insert.1 hx_S' with (rfl | hx_S)
-      · -- x = u
-        dsimp [d']
-        have h_edge_uy : (u, y) ∈ G.edges := h_edge
-        calc
-          (if (u, y) ∈ G.edges then min (st.d y) (st.d u + (G.w u y : WithTop ℝ)) else st.d y)
-              = min (st.d y) (st.d u + (G.w u y : WithTop ℝ)) := by simp [h_edge_uy]
-          _ ≤ st.d u + (G.w u y : WithTop ℝ) := min_le_right _ _
-          _ = δ u + (G.w u y : WithTop ℝ) := by rw [h_du_eq_δu]
-      · -- x ∈ st.S
-        have h_old_htent : st.d y ≤ δ x + (G.w x y : WithTop ℝ) :=
-          h_inv.htent y hy_notin_S x hx_S h_edge
-        dsimp [d']
-        by_cases h_edge_uy : (u, y) ∈ G.edges
-        · calc
-            (if (u, y) ∈ G.edges then min (st.d y) (st.d u + (G.w u y : WithTop ℝ)) else st.d y)
-                = min (st.d y) (st.d u + (G.w u y : WithTop ℝ)) := by simp [h_edge_uy]
-            _ ≤ st.d y := min_le_left _ _
-            _ ≤ δ x + (G.w x y : WithTop ℝ) := h_old_htent
-        · simp [h_edge_uy, h_old_htent]
-    have h_valid' : ∀ y ∉ S', δ y ≤ d' y := by
-      intro y hy_S'
-      have hy_notin_S : y ∉ st.S := by
-        intro hy_S; apply hy_S'; simp [S', hy_S]
-      have h_old_valid : δ y ≤ st.d y := h_inv.hvalid y hy_notin_S
-      by_cases h_edge_uy : (u, y) ∈ G.edges
-      · have h_ineq : δ y ≤ δ u + (G.w u y : WithTop ℝ) :=
-          G.delta_le_delta_add_edge hnn s δ hδ u y h_edge_uy
-        have h_hvalid_via_add : δ y ≤ st.d u + (G.w u y : WithTop ℝ) := by
-          rw [h_du_eq_δu]
-          exact h_ineq
-        simpa [d', h_edge_uy] using le_min_iff.mpr ⟨h_old_valid, h_hvalid_via_add⟩
-      · simpa [d', h_edge_uy] using h_old_valid
-    exact ⟨h_s_S', h_settled', h_htent', h_valid'⟩
-  · rw [dif_neg hU]
-    exact h_inv
+  simp only [dijkstraStep]
+  split
+  next hU =>
+    obtain ⟨hu, hmin⟩ := Classical.choose_spec (Finset.exists_min_image _ st.d hU)
+    apply G.dijkstraSettle_invariant hnn s δ hδ st h_inv _ (Finset.mem_sdiff.mp hu).2
+    exact fun y hy => hmin y (Finset.mem_sdiff.mpr ⟨Finset.mem_univ y, hy⟩)
+  · exact h_inv
 
-/-- Fuelled Dijkstra loop.  `dijkstraLoop G s n` runs `n` iterations from the initial
+/-- Fuelled Dijkstra loop.  {lit}`dijkstraLoop G s n` runs {lit}`n` iterations from the initial
 state. -/
 noncomputable def dijkstraLoop (G : WeightedGraph V) (s : V) (n : ℕ) : DijkstraState V :=
   Nat.recOn n (dijkstraInit G s) (fun _ st => dijkstraStep G st)
 
 /-- Each step adds exactly one vertex (if unsettled vertices remain) or zero (if all are settled).
-    Returns `(card unchanged ∧ already all settled)` or `(+1 advancement)`. -/
+    Returns {lit}`(card unchanged ∧ already all settled)` or {lit}`(+1 advancement)`. -/
 lemma dijkstraStep_card_S (st : DijkstraState V) :
     ((dijkstraStep G st).S.card = st.S.card ∧ st.S = Finset.univ) ∨
     (dijkstraStep G st).S.card = st.S.card + 1 := by
@@ -446,13 +354,12 @@ lemma dijkstraStep_card_S (st : DijkstraState V) :
       have hu_mem : u ∈ (Finset.univ \ st.S) :=
         (Classical.choose_spec h_min).1
       have hu_notin_S : u ∉ st.S := (Finset.mem_sdiff.1 hu_mem).2
-      dsimp
-      rw [Finset.card_insert_of_notMem hu_notin_S]
+      exact Finset.card_insert_of_notMem hu_notin_S
     right
     exact hcard'
 
-/-- After `k` steps from the initial state, the settled set has size at least
-`min k (Fintype.card V)`. -/
+/-- After {lit}`k` steps from the initial state, the settled set has size at least
+{lit}`min k (Fintype.card V)`. -/
 lemma dijkstraLoop_card_ge (G : WeightedGraph V) (s : V) (k : ℕ) :
     (dijkstraLoop G s k).S.card ≥ min k (Fintype.card V) := by
   induction k with
@@ -473,7 +380,7 @@ lemma dijkstraLoop_card_ge (G : WeightedGraph V) (s : V) (k : ℕ) :
       rw [hcard]
       omega
 
-/-- After at least `Fintype.card V` iterations, all vertices are settled. -/
+/-- After at least {lit}`Fintype.card V` iterations, all vertices are settled. -/
 theorem dijkstraLoop_finish (G : WeightedGraph V) (s : V) (n : ℕ) (hn : Fintype.card V ≤ n) :
     (dijkstraLoop G s n).S = Finset.univ := by
   have hcard_ge : (dijkstraLoop G s n).S.card ≥ Fintype.card V := by
@@ -494,10 +401,10 @@ theorem dijkstraLoop_finish (G : WeightedGraph V) (s : V) (n : ℕ) (hn : Fintyp
 /-! ## Initial invariant and final correctness -/
 
 /-- The initial Dijkstra state satisfies the invariant: the source is pre-settled
-with distance 0 (which equals `δ s` by `isShortestDist_self_zero`), every
-outgoing edge `(s, y)` is pre-relaxed to `w s y`, the frontier-edge condition
-holds because `d y = w s y = δ s + w s y`, and `δ y ≤ w s y` holds because
-`[s, y]` is a walk from `s` to `y`. -/
+with distance 0 (which equals {lit}`δ s` by {lit}`isShortestDist_self_zero`), every
+outgoing edge {lit}`(s, y)` is pre-relaxed to {lit}`w s y`, the frontier-edge condition
+holds because {lit}`d y = w s y = δ s + w s y`, and {lit}`δ y ≤ w s y` holds because
+{lit}`[s, y]` is a walk from {lit}`s` to {lit}`y`. -/
 theorem dijkstraInit_invariant (hnn : G.Nonneg) (s : V) (δ : V → WithTop ℝ)
     (hδ : ∀ v, G.IsShortestDist s v (δ v)) :
     DijkstraInvariant G hnn s δ hδ (dijkstraInit G s) := by
@@ -525,7 +432,7 @@ theorem dijkstraInit_invariant (hnn : G.Nonneg) (s : V) (δ : V → WithTop ℝ)
       · -- δ y ≤ w s y because [s, y] is a walk
         have h_walk : G.IsWalkFrom s y [s, y] := by
           refine ⟨?_, by simp, by simp⟩
-          simp [WeightedGraph.Adj, hedge, List.isChain_singleton]
+          simp [WeightedGraph.Adj, hedge]
         have hδy_le : δ y ≤ (G.w s y : WithTop ℝ) := by
           simpa [walkWeight_singleton, walkWeight_cons_cons] using (hδ y).1 [s, y] h_walk
         simp [dijkstraInit, hy, hedge, hδy_le]
@@ -544,9 +451,9 @@ theorem dijkstraLoop_invariant (hnn : G.Nonneg) (s : V) (δ : V → WithTop ℝ)
       rw [dijkstraLoop]
       exact dijkstraStep_invariant G hnn s δ hδ (dijkstraLoop G s k) ih
 
-/-- **Dijkstra correctness.**  After `Fintype.card V` iterations, every vertex
-has its exact shortest-path distance: `(dijkstraLoop G s n).d v = δ v` for all
-`v`, provided `n ≥ Fintype.card V`.  In particular, `n = Fintype.card V`
+/-- **Dijkstra correctness.**  After {lit}`Fintype.card V` iterations, every vertex
+has its exact shortest-path distance: {lit}`(dijkstraLoop G s n).d v = δ v` for all
+{lit}`v`, provided {lit}`n ≥ Fintype.card V`.  In particular, {lit}`n = Fintype.card V`
 suffices. -/
 theorem dijkstraLoop_correct (hnn : G.Nonneg) (s : V) (δ : V → WithTop ℝ)
     (hδ : ∀ v, G.IsShortestDist s v (δ v)) (n : ℕ) (hn : Fintype.card V ≤ n) (v : V) :

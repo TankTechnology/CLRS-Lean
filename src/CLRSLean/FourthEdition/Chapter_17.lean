@@ -1,5 +1,6 @@
 import CLRSLean.FourthEdition.Chapter_17.Section_17_3_Interval_Trees.CachedInsertion
 import CLRSLean.FourthEdition.Chapter_17.Section_17_2_Augmenting_Data_Structures.Execution
+import CLRSLean.FourthEdition.Chapter_17.Section_17_2_Augmenting_Data_Structures.CachedDeletion
 import CLRSLean.FourthEdition.Chapter_17.Section_17_1_Dynamic_Order_Statistics.RankCardinality
 import CLRSLean.Chapter_14
 import CLRSLean.FourthEdition.Chapter_17.Section_17_1_Dynamic_Order_Statistics
@@ -28,8 +29,9 @@ content, with the following fourth-edition semantic and execution interfaces:
 - §17.2 ({lit}`Section_17_2_Augmenting_Data_Structures`): actual cached-field
   insertion and rotation execution refines the legacy update on well-augmented
   inputs. It counts at most {lit}`5h+1` combine calls and {lit}`2h` rotations.
-  The old {lit}`augmentation_update_bound` is only an abstract height budget;
-  no counted cached deletion or allocator-runtime theorem is supplied.
+  Cached deletion handles joins and minimum extraction with at most
+  {lit}`9h` combine calls and {lit}`3h` rotations, including temporary nodes.
+  Both bounds exclude allocation and the internals of a combine call.
 - §17.3 ({lit}`Section_17_3_Interval_Trees`): the dynamic/static interval-tree
   bridge {lit}`toIntervalTree`/{lit}`wellAugmented_toIntervalTree`,
   full-interval lexicographic insertion preserving membership and BST order,

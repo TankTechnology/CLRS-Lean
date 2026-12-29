@@ -875,3 +875,9 @@ lemma invDist_self_zero (L : List α) : invDist L L = 0 := by
 end SearchList
 
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Scan costs and minimum adjacent exchanges](CLRSLean/FourthEdition/Chapter_27/Section_27_2_Maintaining_A_Search_List/Swaps/)
+-/

@@ -9,10 +9,10 @@ open scoped BigOperators
 The continuous master theorem (CLRS §4.6) treats the divide-and-conquer
 recurrence {lit}`T(n) = a T(n/b) + f(n)` with *exact* division {lit}`n/b`.
 Unrolling the recurrence to the bottom of the recursion tree expresses the work
-as the geometric sum
+as a leaf term plus the internal-level sum
 
 ```
-  T(b^k) = Θ(1) + Σ_{j = 0}^{k - 1} a^j · f(b^(k - j))
+  T(b^k) = a^k T(1) + Σ_{j = 0}^{k - 1} a^j · f(b^(k - j))
 ```
 
 whose three textbook cases are governed by the ratio {lit}`r = a / b^p` when the
@@ -30,7 +30,7 @@ Main results:
   {lit}`k` terms.
 - Theorem {lit}`geomSum_bigTheta_of_gt_one`: a ratio {lit}`r > 1` yields a
   geometric tail {lit}`Θ(r^k)`.
-- Definition {lit}`continuousWork`: the recursion-tree work
+- Definition {lit}`continuousWork`: the internal-level work
   {lit}`Σ_{j<k} a^j (b^(k-j))^p` with polynomial forcing.
 - Theorem {lit}`continuousWork_eq_geomSum`: the work equals
   {lit}`b^(p·k) · geomSum (a / b^p) k`.
@@ -153,7 +153,7 @@ theorem geomSum_bigTheta_of_gt_one {r : ℝ} (hr1 : 1 < r) :
 /-! ## The continuous recursion-tree work -/
 
 /--
-The recursion-tree work of a divide-and-conquer recurrence with polynomial
+The internal-level work of a divide-and-conquer recurrence with polynomial
 forcing {lit}`f(n) = n^p`: level {lit}`j` has {lit}`a^j` subproblems, each of
 size {lit}`b^(k-j)` and cost {lit}`(b^(k-j))^p` (here {lit}`n = b^k` is an exact
 power, so division {lit}`n/b` is exact).
@@ -165,7 +165,7 @@ noncomputable def continuousWork (a b p k : ℕ) : ℝ :=
 noncomputable def continuousRatio (a b p : ℕ) : ℝ :=
   (a : ℝ) / (b : ℝ) ^ p
 
-/-- The recursion-tree work is nonnegative. -/
+/-- The internal-level work is nonnegative. -/
 theorem continuousWork_nonneg (a b p k : ℕ) : 0 ≤ continuousWork a b p k := by
   rw [continuousWork]
   exact Finset.sum_nonneg (by
@@ -174,7 +174,7 @@ theorem continuousWork_nonneg (a b p k : ℕ) : 0 ≤ continuousWork a b p k := 
       (pow_nonneg (pow_nonneg (Nat.cast_nonneg b) (k - j)) p))
 
 /--
-The recursion-tree work factors as {lit}`b^(p·k)` times the geometric series with
+The internal-level work factors as {lit}`b^(p·k)` times the geometric series with
 ratio {lit}`a / b^p`: each level's work {lit}`a^j (b^(k-j))^p` equals
 {lit}`b^(p·k) (a / b^p)^j`.
 -/
@@ -204,7 +204,7 @@ theorem continuousWork_eq_geomSum (a b p : ℕ) (hb : (b : ℝ) ≠ 0) (k : ℕ)
 /--
 **Continuous master theorem, case 1.**  When the ratio {lit}`a / b^p > 1` (so
 {lit}`p < log_b a`, i.e. the forcing {lit}`n^p` is polynomially smaller than the
-critical {lit}`n^(log_b a)`), the recursion-tree work is {lit}`Θ(a^k)`, matching
+critical {lit}`n^(log_b a)`), the internal-level work is {lit}`Θ(a^k)`, matching
 {lit}`Θ(n^(log_b a))` on the exact power {lit}`n = b^k`.
 -/
 theorem continuous_master_case1 (a b p : ℕ) (hb : (b : ℝ) ≠ 0)
@@ -264,7 +264,7 @@ theorem continuous_master_case1 (a b p : ℕ) (hb : (b : ℝ) ≠ 0)
 /--
 **Continuous master theorem, case 2.**  When the ratio {lit}`a / b^p = 1` (so
 {lit}`a = b^p`, i.e. the forcing {lit}`n^p` matches the critical
-{lit}`n^(log_b a)`), the recursion-tree work is {lit}`Θ(k · a^k)`, the
+{lit}`n^(log_b a)`), the internal-level work is {lit}`Θ(k · a^k)`, the
 logarithmic case.
 -/
 theorem continuous_master_case2 (a b p : ℕ) (hb : (b : ℝ) ≠ 0)
@@ -302,7 +302,7 @@ theorem continuous_master_case2 (a b p : ℕ) (hb : (b : ℝ) ≠ 0)
 /--
 **Continuous master theorem, case 3.**  When the ratio {lit}`a / b^p < 1` (so
 {lit}`p > log_b a`, i.e. the forcing {lit}`n^p` dominates the critical
-{lit}`n^(log_b a)`), the recursion-tree work is {lit}`Θ(b^(p·k))`, matching
+{lit}`n^(log_b a)`), the internal-level work is {lit}`Θ(b^(p·k))`, matching
 {lit}`Θ(f(n)) = Θ(n^p)` on the exact power {lit}`n = b^k`.
 -/
 theorem continuous_master_case3 (a b p : ℕ) (hb : (b : ℝ) ≠ 0)
@@ -363,6 +363,33 @@ theorem continuous_case2_criticalPowerLogScale_eq (a b : ℕ) (hb : 1 < b) (k : 
   unfold criticalPowerLogScale
   rw [continuous_case1_scale_eq_criticalPowerScale a b hb k]
   rw [Nat.log_pow hb]
+
+/-- Expand the recurrence indexed by depth. The base cost is T 0, at input size one. -/
+theorem exactPower_expansion (a : ℝ) (T f : ℕ → ℝ)
+    (h : ∀ k, T (k+1) = a * T k + f (k+1)) (k : ℕ) :
+    T k = a ^ k * T 0 + ∑ j ∈ range k, a ^ j * f (k-j) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [h k, ih, sum_range_succ', pow_succ]
+    simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, pow_zero, one_mul, pow_succ]
+    rw [mul_add, mul_sum]
+    have hlevels :
+        (∑ j ∈ range k, a * (a ^ j * f (k - j))) =
+        ∑ j ∈ range k, a ^ j * a * f (k - j) := by
+      apply sum_congr rfl
+      intro j _
+      ring
+    rw [hlevels]
+    ring
+
+/-- Removing internal-level work leaves exactly the aggregate base-case cost. -/
+theorem continuousWork_leaf_term (a b p : ℕ) (T : ℕ → ℝ)
+    (h : ∀ k, T (k+1) = (a : ℝ) * T k + ((b : ℝ) ^ (k+1)) ^ p) (k : ℕ) :
+    T k - continuousWork a b p k = (a : ℝ) ^ k * T 0 := by
+  have hx := exactPower_expansion a T (fun i => ((b : ℝ) ^ i) ^ p) h k
+  unfold continuousWork
+  simpa using sub_eq_iff_eq_add.mpr hx
 
 end Chapter04
 end CLRS

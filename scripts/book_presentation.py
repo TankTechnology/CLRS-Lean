@@ -55,7 +55,7 @@ def cover(heading: str) -> str:
         'and machine-checked proofs, chapter by chapter.</p>'
         '<div class="clrs-book-actions">'
         f'<a class="clrs-book-primary" href="{CONTENTS}">Open the book <span aria-hidden="true">↗</span></a>'
-        '<a href="CLRSLean/Status/">Explore proof coverage</a></div>'
+        '<a href="CLRSLean/Status/#proof-index">Browse the proof index</a></div>'
         '<p class="clrs-cover-edition">35 chapter guides <span aria-hidden="true">/</span> Lean 4</p>'
         '</div>' + cover_art() + '</header>'
     )

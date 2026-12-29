@@ -100,21 +100,34 @@ structure SearchResult (φ : Flow V G) where
   path : Option (ShortestAugmentingPath φ)
   work : Nat
 
-def search (input : CapacityInput G) (A : SupportAdjacency V)
-    (hA : A = (prepare input.arcs).adjacency) (φ : Flow V G) : SearchResult φ :=
+/-- Retain the reachable side computed by this very BFS. Returning the existing
+visited field requires no extra traversal of the vertex set. -/
+def searchWithCut (input : CapacityInput G) (A : SupportAdjacency V)
+    (hA : A = (prepare input.arcs).adjacency) (φ : Flow V G) : SearchResult φ × Finset V :=
   let b := costedResidualBFS A φ
   have hb : b.state = residualBFS φ := costedResidualBFS_state A φ (hA ▸ input.covers φ)
-  match hd : b.state.distance G.t with
-  | none => ⟨none,b.work+1⟩
-  | some d =>
-    let p := recoveredShortest φ b hb d hd
-    ⟨some p.1,b.work+1+p.2⟩
+  let found : SearchResult φ :=
+    match hd : b.state.distance G.t with
+    | none => ⟨none,b.work+1⟩
+    | some d =>
+      let p := recoveredShortest φ b hb d hd
+      ⟨some p.1,b.work+1+p.2⟩
+  (found, b.state.visited)
+
+theorem searchWithCut_visited (input : CapacityInput G) (A : SupportAdjacency V)
+    (hA : A = (prepare input.arcs).adjacency) (φ : Flow V G) :
+    (searchWithCut input A hA φ).2 = (residualBFS φ).visited :=
+  congrArg BFSState.visited (costedResidualBFS_state A φ (hA ▸ input.covers φ))
+
+def search (input : CapacityInput G) (A : SupportAdjacency V)
+    (hA : A = (prepare input.arcs).adjacency) (φ : Flow V G) : SearchResult φ :=
+  (searchWithCut input A hA φ).1
 
 theorem search_none_iff (input : CapacityInput G) (A : SupportAdjacency V)
     (hA : A = (prepare input.arcs).adjacency) (φ : Flow V G) :
     (search input A hA φ).path = none ↔ ¬ φ.hasAugmentingPath := by
   have hb := costedResidualBFS_state A φ (hA ▸ input.covers φ)
-  simp only [search]
+  simp only [search, searchWithCut]
   split
   · rename_i hd
     have hd' : (residualBFS φ).distance G.t = none := by simpa [hb] using hd
@@ -131,7 +144,7 @@ theorem search_work_of_none (input : CapacityInput G) (A : SupportAdjacency V)
     (hA : A = (prepare input.arcs).adjacency) (φ : Flow V G)
     (hn : (search input A hA φ).path = none) :
     (search input A hA φ).work = (costedResidualBFS A φ).work+1 := by
-  simp only [search] at *
+  simp only [search, searchWithCut] at *
   split at hn <;> simp_all
 
 theorem search_work_le (input : CapacityInput G) (A : SupportAdjacency V)
@@ -139,7 +152,7 @@ theorem search_work_le (input : CapacityInput G) (A : SupportAdjacency V)
     (search input A hA φ).work ≤ 4 + 8 * (support G).card := by
   have hb : (costedResidualBFS A φ).work ≤ 1 + 5 * (support G).card := by
     simpa [hA] using bfs_work_le input φ
-  simp only [search]
+  simp only [search, searchWithCut]
   split
   · dsimp only
     omega

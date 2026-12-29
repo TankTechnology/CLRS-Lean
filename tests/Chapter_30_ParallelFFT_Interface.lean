@@ -59,13 +59,13 @@ example : zeroTwiddleStoredNetwork.evalLayers
 example (omega : ℚ) : (fftNetwork (k := 3) omega).butterflyCount = 12 := by
   simpa using fftNetwork_butterflyCount (k := 3) omega
 
-example (omega : ℚ) : (fftNetwork (k := 3) omega).butterflyDepth = 3 := by
-  simpa using fftNetwork_butterflyDepth (k := 3) omega
+example (omega : ℚ) : (fftNetwork (k := 3) omega).butterflyDepth = 3 :=
+  fftNetwork_butterflyDepth (k := 3) omega
 
 example (omega : ℚ) : (fftNetwork (k := 3) omega).primitiveGateCount = 36 := by
   simpa using fftNetwork_primitiveGateCount (k := 3) omega
 
-example (omega : ℚ) : (fftNetwork (k := 3) omega).primitiveDepth = 6 := by
-  simpa using fftNetwork_primitiveDepth (k := 3) omega
+example (omega : ℚ) : (fftNetwork (k := 3) omega).primitiveDepth = 6 :=
+  fftNetwork_primitiveDepth (k := 3) omega
 
 end CLRS.Chapter30

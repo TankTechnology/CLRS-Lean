@@ -42,3 +42,7 @@ example (R : Type*) [Ring R] (X Y : ∀ k, SqMat R k) :
 example (R : Type*) [Ring R] (X Y : ∀ k, SqMat R k) :
     CLRS.Chapter03.isBigTheta (fun k => ((strassenWithCost R k (X k) (Y k)).work : ℝ))
       (fun k => ((2 ^ k : Nat) : ℝ) ^ Real.logb 2 7) := strassenWithCost_theta R X Y
+
+-- The different operation counts above accompany the same matrix product.
+example : (mulWithCost Int 1 A B).value = (strassenWithCost Int 1 A B).value :=
+  (mulWithCost_correct Int 1 A B).1.trans (strassenWithCost_correct Int 1 A B).1.symm

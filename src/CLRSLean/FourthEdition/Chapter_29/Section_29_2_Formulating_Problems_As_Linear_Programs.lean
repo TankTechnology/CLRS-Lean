@@ -23,3 +23,9 @@ namespace CLRS
 namespace Chapter29
 end Chapter29
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Directed arcs and net flows](CLRSLean/FourthEdition/Chapter_29/Section_29_2_Formulating_Problems_As_Linear_Programs/NetFlow/)
+-/

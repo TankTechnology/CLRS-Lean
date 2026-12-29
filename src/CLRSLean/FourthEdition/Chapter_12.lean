@@ -1,6 +1,7 @@
 import CLRSLean.FourthEdition.Chapter_12.Section_12_1_Binary_Search_Trees
 import CLRSLean.FourthEdition.Chapter_12.Section_12_2_Querying_A_Binary_Search_Tree
 import CLRSLean.FourthEdition.Chapter_12.Section_12_3_Insertion_And_Deletion
+import CLRSLean.FourthEdition.Chapter_12.Section_12_3_Insertion_And_Deletion.ParentDeletion
 import CLRSLean.FourthEdition.Chapter_12.Section_12_1_Binary_Search_Trees.ExpectedHeight
 
 /-!
@@ -23,9 +24,10 @@ third-edition-numbered imports {lit}`CLRSLean.Chapter_12` and
 
 The functional binary-search-tree development is shared by the three
 fourth-edition reader sections. Strict ordering and duplicate-key
-suppression give set semantics for natural-number keys. The pointer-heap
-representation preserves child structure and disjoint footprints; it does not
-require stored parent fields to agree with all incoming child edges.
+suppression give set semantics for natural-number keys. The stronger
+{lit}`ParentDeletion.Represents` checks parent fields throughout the tree.
+Pointer deletion moves the successor into the vacated position, preserves
+a parentless root and leaves all records outside the input footprint unchanged.
 
 A supplementary random-construction analysis, inherited from the older edition
 and outside the fourth-edition §12.1–12.3 section inventory, proves the expected height of a uniformly randomly built BST is at most

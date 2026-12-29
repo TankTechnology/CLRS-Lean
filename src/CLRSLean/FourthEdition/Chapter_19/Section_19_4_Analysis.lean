@@ -250,3 +250,9 @@ theorem total_cost_le_of_inverseAckermann_certificate
 end Analysis
 end Chapter21
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Find responses and forest costs](CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/ForestOutputs/)
+-/

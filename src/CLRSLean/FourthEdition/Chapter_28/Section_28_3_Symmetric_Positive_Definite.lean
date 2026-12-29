@@ -589,6 +589,41 @@ lemma choleskyFactor_mul_succ_succ_eq {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (
   rw [hs_sq]
   ring
 
+/-- Assemble a specified lower factor of the Schur complement into a factor of
+the input. The caller can retain the factor computed by its own recursion. -/
+theorem choleskyFactor_spec {n : ℕ} (A : Matrix (Fin (n+1)) (Fin (n+1)) ℝ)
+    (hA : IsSymPosDef A) (L2 : Matrix (Fin n) (Fin n) ℝ)
+    (hL2 : IsLowerTriangularPosDiag L2) (hL2eq : choleskySchur A = L2 * L2ᵀ) :
+    IsLowerTriangularPosDiag (choleskyFactor A L2) ∧
+      A = choleskyFactor A L2 * (choleskyFactor A L2)ᵀ := by
+  let a : ℝ := A 0 0
+  have ha : 0 < a := by simpa [a] using hA.diag_pos 0
+  obtain ⟨hL2lt, hL2pd⟩ := hL2
+  let L : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := choleskyFactor A L2
+  refine ⟨?tri', ?eq'⟩
+  · constructor
+    · intro i j hij
+      rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i', rfl⟩
+      · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
+        · simp at hij
+        · simp [L]
+      · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
+        · simp at hij
+        · have hij' : i' < j' := by simpa using hij
+          simpa [L] using (hL2lt hij')
+    · intro i
+      rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i', rfl⟩
+      · simpa [L, a] using (Real.sqrt_pos.2 ha)
+      · simpa [L] using (hL2pd i')
+  · ext i j
+    rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i', rfl⟩
+    · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
+      · simpa [L, a] using (choleskyFactor_mul_00 A L2 ha).symm
+      · simpa [L] using (choleskyFactor_mul_0_succ A L2 hA.isSymm ha j').symm
+    · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
+      · simpa [L] using (choleskyFactor_mul_succ_0 A L2 ha i').symm
+      · simpa [L] using (choleskyFactor_mul_succ_succ_eq A L2 hA.isSymm ha i' j' hL2eq).symm
+
 /--
 **Cholesky decomposition (CLRS Theorem 28.3).**  Every symmetric
 positive-definite matrix `A` factors as `A = L·Lᵀ` with `L` lower-triangular
@@ -614,35 +649,8 @@ theorem cholesky_decomposition {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (hA : 
       · ext i j
         exact Fin.elim0 i
   | succ n ih =>
-      let a : ℝ := A 0 0
-      let S : Matrix (Fin n) (Fin n) ℝ := choleskySchur A
-      have ha : 0 < a := by simpa [a] using hA.diag_pos 0
-      have hS : IsSymPosDef S := by simpa [S] using cholesky_schur_complement hA
-      rcases ih S hS with ⟨L2, ⟨hL2lt, hL2pd⟩, hL2eq⟩
-      let L : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := choleskyFactor A L2
-      refine ⟨L, ?tri', ?eq'⟩
-      · constructor
-        · intro i j hij
-          rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i', rfl⟩
-          · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
-            · simp at hij
-            · simp [L]
-          · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
-            · simp at hij
-            · have hij' : i' < j' := by simpa using hij
-              simpa [L] using (hL2lt hij')
-        · intro i
-          rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i', rfl⟩
-          · simpa [L, a] using (Real.sqrt_pos.2 ha)
-          · simpa [L] using (hL2pd i')
-      · ext i j
-        rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i', rfl⟩
-        · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
-          · simpa [L, a] using (choleskyFactor_mul_00 A L2 ha).symm
-          · simpa [L] using (choleskyFactor_mul_0_succ A L2 hA.isSymm ha j').symm
-        · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j', rfl⟩
-          · simpa [L] using (choleskyFactor_mul_succ_0 A L2 ha i').symm
-          · simpa [L] using (choleskyFactor_mul_succ_succ_eq A L2 hA.isSymm ha i' j' hL2eq).symm
+      obtain ⟨L2, hL2, heq⟩ := ih _ (cholesky_schur_complement hA)
+      exact ⟨_, choleskyFactor_spec A hA L2 hL2 heq⟩
 
 /-- The **trailing block** `L₂ i j = L (Fin.succ i) (Fin.succ j)` of a matrix
 `L` (its restriction to rows and columns `1..n`). -/
@@ -755,3 +763,9 @@ end Cholesky
 end Chapter28
 
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Counting Cholesky elimination](CLRSLean/FourthEdition/Chapter_28/Section_28_3_Symmetric_Positive_Definite/Counted/)
+-/

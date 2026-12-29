@@ -2,6 +2,7 @@ import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model
 import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.Search
 import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.HeightBound
 import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.RunningTime
+import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.BinarySearch
 import CLRSLean.FourthEdition.Chapter_18.Section_18_2_B_Tree_Insertion
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.Invariant
@@ -22,6 +23,8 @@ import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.Sorted
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.ChildBounded
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.Occupancy
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.WellFormed
+import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.PageIO
+import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.FusedBounds
 
 /-!
 # Chapter 18 — B-Trees
@@ -47,12 +50,29 @@ forward to these sources.
 
 ## Coverage boundary
 
-The existing B-tree search, insertion/deletion structure, and exact key-bag
-semantics are preserved. The running-time companion bounds recursive-descent
-charges by height and a logarithmic key-count envelope. Its historical
-{lit}`diskAccessBound` name does not mean a complete page-I/O count: split,
-borrow, merge, predecessor/successor helper traversals, and storage internals
-are not individually counted or connected by a constant-factor theorem.
+{lit}`BinarySearch.execute_correct` connects the separator-guided lookup to
+a binary search in each visited page. The run returns the same membership bit
+and records the exact descent count. It charges at most
+{lit}`Nat.log 2 (2*t - 1) + 2` key comparisons per page at minimum degree
+{lit}`t`, excluding list indexing and physical I/O. For insertion and deletion the
+[page-I/O companion](CLRSLean/FourthEdition/Chapter_18/Section_18_1_B_Tree_Model/PageIO/)
+returns trees and per-execution counts. {lit}`PageIO.insertRootIO_correct` and
+{lit}`PageIO.deleteRootIO_correct` connect these results to the verified
+operations and their logarithmic bounds. Counts include splits, inspected
+siblings, rotations, merges, root contraction and predecessor/successor walks.
+
+For minimum degree at least two and height {lit}`h`, insertion costs at most
+`5(h + 3) + 1` page operations. Deletion on a well-formed tree with unique keys
+costs at most `8h + 9`. With duplicates an extreme key can also be an internal
+separator, causing repeated replacement walks. {lit}`PageIO.deleteRootIO_counts`
+bounds ordinary reads and writes by `7(h + 1) + 2` and helper reads by
+`(h + 1)²` in this more general model.
+
+The single-descent variant {lit}`PageIO.deleteFused` removes the replacement
+as it finds it. {lit}`PageIO.deleteFused_correct` proves that any well-formed
+input, including repeated keys, yields a well-formed tree with one occurrence
+erased and costs at most `6h + 4` page operations. Each node occupies one page.
+These bounds exclude allocation, reclamation, in-page scans and Lean list copying.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

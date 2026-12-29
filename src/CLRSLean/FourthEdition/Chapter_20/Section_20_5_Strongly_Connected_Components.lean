@@ -21,7 +21,9 @@ The main declarations are:
 - {lit}`CLRS.Chapter22.Graph.IsSCCPartition`,
 - {lit}`CLRS.Chapter22.Graph.dfsFromListCollect`,
 - {lit}`CLRS.Chapter22.Graph.kosarajuComponents`,
-- {lit}`CLRS.Chapter22.Graph.kosarajuComponents_isSCCPartition`.
+- {lit}`CLRS.Chapter22.Graph.kosarajuComponents_isSCCPartition`,
+- {lit}`CLRS.Chapter22.Graph.kosarajuComponentsWithFilterCost_cost_eq`,
+- {lit}`CLRS.Chapter22.Graph.kosarajuComponentsWithFilterCost_cost_eq_sq_of_no_edges`.
 
 This file covers the algorithm, structural properties, and the core
 finish-time-ordering lemmas ({lit}`scc_finish_time_order`
@@ -30,8 +32,14 @@ theorems.
 
 ## Implementation details
 
-The supporting merge-sort congruence proof remains available outside the main sidebar:
+The finish-stack variant in the supporting modules proves a linear controller
+bound for the entire SCC computation. The reference implementation below
+uses merge sort and repeated filters.
 
+* [DFS Finish Stacks](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearDFS/)
+* [Collecting Components in Two Passes](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearSCC/)
+* [Building the Transpose](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearTranspose/)
+* [Linear Work for Kosaraju's Algorithm](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearKosaraju/)
 * [Merge-Sort Congruence](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/MergeSortCongr/)
 
 Current status:
@@ -44,15 +52,16 @@ Current status:
 
 ## Cost boundary
 
-The finish order is obtained with {lit}`List.mergeSort`, not accumulated online
-at DFS exit. The proved BFS/DFS controller count does not include this sorting
-phase, its comparison evaluations, or the representation cost of obtaining
-finish timestamps. No end-to-end {lit}`O(V + E)` execution bound for this
-finish-sorted algorithm follows from the standalone DFS counter.
+Each white root in the second pass triggers a filter over the entire vertex
+set. The counted scan examines exactly {lit}`n * k` candidates for {lit}`n`
+vertices and {lit}`k` returned components. An edgeless graph attains
+{lit}`n²` candidates even though both DFS traversals have no edges to scan.
 
-The results here establish the returned order/partition semantics. A counted
-sort or an online reverse-finish list, together with its execution refinement,
-is required for a stronger total-runtime claim.
+This count covers only the component filters. It excludes the DFS traversals,
+the finish-time {lit}`List.mergeSort`, transpose adjacency construction by
+filtering the vertices, and the costs of state access and set operations.
+The standalone DFS controller bound does not imply an end-to-end
+{lit}`O(V + E)` bound for this implementation.
 
 -/
 
@@ -1508,7 +1517,130 @@ theorem kosarajuComponents_isSCCPartition (G : Graph V) :
     kosarajuComponents_stronglyConnected G, kosarajuComponents_not_stronglyConnected_outside G,
     kosarajuComponents_exists_unique G⟩
 
+/-! ## Candidates examined by the component filters -/
+
+/-- Collect the newly black vertices and charge one unit per candidate,
+including every vertex rejected by the filter. -/
+private def componentScan (s t : DFSState V) : List V → Finset V × Nat
+  | [] => (∅, 0)
+  | v :: vs =>
+      let rest := componentScan s t vs
+      (if s.color v = Color.white ∧ t.color v = Color.black then insert v rest.1 else rest.1,
+       rest.2 + 1)
+
+/-- The counted scan realizes the same color filter as the collecting DFS. -/
+private theorem componentScan_eq (s t : DFSState V) (vs : List V) :
+    componentScan s t vs =
+      (vs.toFinset.filter (fun v => s.color v = Color.white ∧ t.color v = Color.black),
+       vs.length) := by
+  induction vs with
+  | nil => simp [componentScan]
+  | cons v vs ih => simp [componentScan, ih, Finset.filter_insert]
+
+/-- Collecting DFS with a counter for the component filter candidates.
+Each white root causes one scan. Skipped roots cause none. -/
+noncomputable def dfsFromListCollectWithFilterCost (G : Graph V) (fuel : Nat) :
+    List V → DFSState V → List (Finset V) → (List (Finset V) × DFSState V) × Nat
+  | [], s, acc => ((acc, s), 0)
+  | u :: us, s, acc =>
+      if s.color u = Color.white then
+        let t := dfsVisit G fuel u s
+        let scan := componentScan s t G.vertices.toList
+        let rest := dfsFromListCollectWithFilterCost G fuel us t (scan.1 :: acc)
+        (rest.1, scan.2 + rest.2)
+      else
+        dfsFromListCollectWithFilterCost G fuel us s acc
+
+/-- Erasing the counter recovers both the component list and the DFS state. -/
+theorem dfsFromListCollectWithFilterCost_result (fuel : Nat) (vs : List V)
+    (s : DFSState V) (acc : List (Finset V)) :
+    (G.dfsFromListCollectWithFilterCost fuel vs s acc).1 =
+      G.dfsFromListCollect fuel vs s acc := by
+  induction vs generalizing s acc with
+  | nil => rfl
+  | cons u us ih =>
+    by_cases hw : s.color u = Color.white <;>
+      simp [dfsFromListCollectWithFilterCost, dfsFromListCollect, hw, componentScan_eq, ih]
+
+/-- Every component added to the accumulator costs one full scan, with at
+most one scan per start vertex. This holds for every fuel and initial state. -/
+theorem dfsFromListCollectWithFilterCost_balance (fuel : Nat) (vs : List V)
+    (s : DFSState V) (acc : List (Finset V)) :
+    let run := G.dfsFromListCollectWithFilterCost fuel vs s acc
+    run.2 + G.vertices.card * acc.length = G.vertices.card * run.1.1.length ∧
+      run.2 ≤ G.vertices.card * vs.length := by
+  induction vs generalizing s acc with
+  | nil => simp [dfsFromListCollectWithFilterCost]
+  | cons u us ih =>
+    by_cases hw : s.color u = Color.white
+    · let t := dfsVisit G fuel u s
+      let comp := G.vertices.filter (fun v => s.color v = Color.white ∧ t.color v = Color.black)
+      have h := ih t (comp :: acc)
+      simp only [dfsFromListCollectWithFilterCost, if_pos hw, componentScan_eq,
+        Finset.toList_toFinset, Finset.length_toList, List.length_cons, Nat.mul_succ,
+        comp, t] at h ⊢
+      omega
+    · have h := ih s acc
+      simp only [dfsFromListCollectWithFilterCost, if_neg hw, List.length_cons, Nat.mul_succ]
+      omega
+
+/-- Kosaraju's two passes with the second-pass component filter counter. -/
+noncomputable def kosarajuComponentsWithFilterCost (G : Graph V) : List (Finset V) × Nat :=
+  let order := G.vertices.toList.mergeSort (finishLe G.dfs)
+  let run := G.transpose.dfsFromListCollectWithFilterCost (G.vertices.card + 1) order dfsInit []
+  (run.1.1, run.2)
+
+/-- The counted algorithm returns exactly the original list of components. -/
+theorem kosarajuComponentsWithFilterCost_result :
+    G.kosarajuComponentsWithFilterCost.1 = G.kosarajuComponents := by
+  simp only [kosarajuComponentsWithFilterCost, kosarajuComponents,
+    dfsFromListCollectWithFilterCost_result]
+
+/-- Each returned component accounts for one candidate examination per vertex. -/
+theorem kosarajuComponentsWithFilterCost_cost_eq :
+    G.kosarajuComponentsWithFilterCost.2 = G.vertices.card * G.kosarajuComponents.length := by
+  have h := G.transpose.dfsFromListCollectWithFilterCost_balance (G.vertices.card + 1)
+    (G.vertices.toList.mergeSort (finishLe G.dfs)) dfsInit []
+  simpa [kosarajuComponentsWithFilterCost, kosarajuComponents,
+    dfsFromListCollectWithFilterCost_result] using h.1
+
+/-- At most one full component scan occurs for each vertex in the finish order. -/
+theorem kosarajuComponentsWithFilterCost_cost_le_sq :
+    G.kosarajuComponentsWithFilterCost.2 ≤ G.vertices.card ^ 2 := by
+  have h := G.transpose.dfsFromListCollectWithFilterCost_balance (G.vertices.card + 1)
+    (G.vertices.toList.mergeSort (finishLe G.dfs)) dfsInit []
+  simpa [kosarajuComponentsWithFilterCost, sq] using h.2
+
+/-- Isolated vertices attain the quadratic bound. Each vertex belongs to
+its own singleton SCC, so the collecting DFS scans the vertex set once per vertex. -/
+theorem kosarajuComponentsWithFilterCost_cost_eq_sq_of_no_edges
+    (hempty : ∀ u v, ¬ G.Adj u v) :
+    G.kosarajuComponentsWithFilterCost.2 = G.vertices.card ^ 2 := by
+  refine Nat.le_antisymm G.kosarajuComponentsWithFilterCost_cost_le_sq ?_
+  rw [G.kosarajuComponentsWithFilterCost_cost_eq, sq]
+  apply Nat.mul_le_mul_left
+  refine le_trans ?_ G.kosarajuComponents.toFinset_card_le
+  refine Finset.card_le_card_of_injOn (fun v => ({v} : Finset V)) ?_
+    Finset.singleton_injective.injOn
+  intro v hv
+  obtain ⟨C, hC, hvC⟩ := G.kosarajuComponents_cover v hv
+  have heq : C = {v} := by
+    refine Finset.eq_singleton_iff_unique_mem.mpr ⟨hvC, ?_⟩
+    intro w hw
+    have h := (G.kosarajuComponents_stronglyConnected C hC v hvC w hw).1
+    rcases Relation.ReflTransGen.cases_tail h with heq | ⟨x, _, hstep⟩
+    · exact heq
+    · exact (hempty x w hstep).elim
+  rw [heq] at hC
+  exact List.mem_toFinset.mpr hC
+
 end Graph
 
 end Chapter22
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Component identifiers and condensation order](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/Condensation/)
+-/

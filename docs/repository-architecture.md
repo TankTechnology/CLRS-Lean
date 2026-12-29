@@ -57,10 +57,10 @@ It should not restate every helper theorem.
 
 ### Section Modules
 
-`src/CLRSLean/Chapter_XX/Section_XX_Y_Name.lean` owns definitions, executable
-models, theorem interfaces, and proofs.  Section modules are the authority for
-what is formally true.  Helper files with the same section number are allowed
-when a proof stack has a real dependency boundary, as in Chapter 22 DFS.
+`src/CLRSLean/FourthEdition/Chapter_XX/Section_XX_Y_Name.lean` is the canonical
+entry for a section. Follow its imports for definitions, executable models,
+theorem interfaces and proofs. Legacy module names retain third-edition
+numbering. For example, DFS is in fourth-edition Section 20.3.
 
 ### Reusable Proof Patterns
 
@@ -116,10 +116,15 @@ Generated HTML and `_site/` are artifacts, not source files.
   the public dashboard.
 - `scripts/check_book_coverage.py` reconciles the formalization with the book
   structure: every edition-map section source must exist, every FourthEdition
-  `Section_*` module must have a map row, tracked/proved theorem counts must be
-  backed by real `theorem`/`lemma` heads in the source closure, gap records must
+  `Section_*` module must have a map row, chapter totals must fit within the
+  count of `theorem`/`lemma` heads in the import closure, gap records must
   name real absences, and `repo_status` must agree with both ledgers.  It is the
-  drift catcher for the ledgers that the prose-consistency checks do not cover.
+  upper-bound check for the ledger. It cannot identify a proof for each entry.
+- `scripts/proof_index.py` links the fully qualified public names in chapter
+  `#assert_axioms` commands to rendered declarations. The annotated subset in
+  `docs/literate/proof-contracts.csv` also requires typed examples in the
+  corresponding chapter trust files. Lean elaborates those examples in the
+  trust gate. Index entries and selected ledger entries use different units.
 - `scripts/check_site_consistency.py` checks Lean modules, navigation, chapter
   guides, and the source catalog.
 - `scripts/test_literate_config.py` verifies navigation order against imports.

@@ -2264,3 +2264,9 @@ theorem recursiveMedianOfMediansPartitionPathCost_linear_bound
 
 end Chapter09
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Counting recursive selection comparisons](CLRSLean/FourthEdition/Chapter_09/Section_09_3_Selection_In_Worst_Case_Linear_Time/MeasuredSelect/)
+-/

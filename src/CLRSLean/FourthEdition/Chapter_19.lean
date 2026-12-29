@@ -6,6 +6,7 @@ import CLRSLean.FourthEdition.Chapter_19.Section_19_3_Disjoint_Set_Forests
 import CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis
 import CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.CostedExecution
 import CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.InverseAckermann
+import CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.ForestOutputs
 
 /-!
 # Chapter 19 — Data Structures for Disjoint Sets
@@ -50,6 +51,12 @@ The final partition refines the operation specification and FIND outputs identif
 the representative reached after the preceding commands. Adding one abstract
 command event gives {lit}`m + n log₂ n`; this is a pointer-change charge, not the
 runtime of enumerating the audit ledger or a concrete linked-list allocator.
+
+The forest inverse-Ackermann bound starts from a singleton forest. The operation
+counter excludes its construction. Initial potential enters the proof separately.
+{lit}`Costed.Observed.find_output` identifies each FIND reply with the prefix root.
+Dropping the output list recovers the same machine and traversal cost.
+The traversal bound excludes the allocation of replies.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

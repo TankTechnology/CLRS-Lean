@@ -27,8 +27,8 @@ Main results:
   underflow are reported as {lit}`none`.
 
 Status: {lit}`proved` for functional-list LIFO/FIFO, valid array-pointer
-transitions, and the stated local array round trips. A general circular-array
-FIFO abstraction theorem is not claimed here.
+transitions, and all finite circular queue traces. {lit}`ArrayQueue.trace_correct`
+relates every reply and the final contents to a bounded FIFO with one reserved slot.
 
 Deferred refinements: RAM execution, pointer mutation, and memory costs.
 -/
@@ -348,5 +348,162 @@ theorem arrayDequeue_valid_input {q q' : ArrayQueue α} {x : α}
   by_contra hq
   simp [arrayDequeue, hq] at h
 
+/-! ## Circular queue traces -/
+
+namespace ArrayQueue
+
+variable {α : Type*}
+
+/-- The occupied arc ends just before the tail. One slot stays free. -/
+def count (q : ArrayQueue α) : Nat :=
+  if q.head ≤ q.tail then q.tail - q.head else q.capacity - q.head + q.tail
+
+/-- Logical order ignores stale cells outside the occupied arc. -/
+def contents (q : ArrayQueue α) : List α :=
+  (List.range q.count).map fun i => q.store ((q.head + i) % q.capacity)
+
+@[simp] theorem contents_length (q : ArrayQueue α) : q.contents.length = q.count := by
+  simp [contents]
+
+@[simp] theorem contents_empty (n : Nat) (f : ArrayStore α) :
+    (empty n f).contents = [] := by simp [contents, count, empty]
+
+private theorem wrap {i n : Nat} (h : i < n + n) :
+    i % n = if i < n then i else i - n := by
+  split
+  · exact Nat.mod_eq_of_lt (by omega)
+  · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+
+variable {q : ArrayQueue α}
+
+theorem count_lt (h : q.Valid) : q.count < q.capacity := by
+  unfold Valid at h
+  unfold count
+  split <;> omega
+
+theorem full_iff (h : q.Valid) :
+    q.head = (q.tail + 1) % q.capacity ↔ ¬ q.contents.length + 1 < q.capacity := by
+  simp only [contents_length, count]
+  unfold Valid at h
+  rw [wrap (by omega)]
+  split_ifs <;> omega
+
+private theorem append_cell (h : q.Valid) (x : α)
+    (ok : q.head ≠ (q.tail + 1) % q.capacity) :
+    (ArrayQueue.mk (arrayWrite q.tail x q.store) q.head
+      ((q.tail + 1) % q.capacity) q.capacity).contents = q.contents ++ [x] := by
+  have lt := count_lt h
+  unfold Valid at h
+  have tail : (q.head + q.count) % q.capacity = q.tail := by
+    rw [wrap (by omega)]
+    unfold count
+    split_ifs <;> omega
+  have len : (ArrayQueue.mk (arrayWrite q.tail x q.store) q.head
+      ((q.tail + 1) % q.capacity) q.capacity).count = q.count + 1 := by
+    simp only [count]
+    rw [wrap (by omega)] at ok ⊢
+    split_ifs at * <;> omega
+  unfold contents
+  rw [len, List.range_succ, List.map_append]
+  simp only [List.map_cons, List.map_nil, tail, arrayWrite, Function.update_self]
+  refine congrArg (· ++ [x]) (List.map_congr_left fun i hi => ?_)
+  have ilt := List.mem_range.mp hi
+  apply Function.update_of_ne
+  rw [wrap (by omega)]
+  unfold count at ilt
+  split_ifs at * <;> omega
+
+private theorem drop_cell (h : q.Valid) (ok : q.head ≠ q.tail) :
+    q.contents = q.store q.head ::
+      (ArrayQueue.mk q.store ((q.head + 1) % q.capacity) q.tail q.capacity).contents := by
+  unfold Valid at h
+  have len : q.count =
+      (ArrayQueue.mk q.store ((q.head + 1) % q.capacity) q.tail q.capacity).count + 1 := by
+    simp only [count]
+    rw [wrap (by omega)]
+    split_ifs <;> omega
+  unfold contents
+  rw [len, List.range_succ_eq_map, List.map_cons, List.map_map]
+  simp only [Nat.add_zero, Nat.mod_eq_of_lt h.2.1, Function.comp_def, Nat.mod_add_mod,
+    Nat.succ_eq_add_one, Nat.add_assoc, Nat.add_comm 1]
+
+/-- Queue requests and observable replies. Rejection leaves the queue intact. -/
+inductive Request (α : Type*) where
+  | put (x : α)
+  | get
+  deriving DecidableEq
+
+inductive Reply (α : Type*) where
+  | accepted
+  | value (x : α)
+  | rejected
+  deriving DecidableEq
+
+def step (q : ArrayQueue α) : Request α → Reply α × ArrayQueue α
+  | .put x => match arrayEnqueue x q with
+    | none => (.rejected, q)
+    | some q' => (.accepted, q')
+  | .get => match arrayDequeue q with
+    | none => (.rejected, q)
+    | some (x, q') => (.value x, q')
+
+def listStep (capacity : Nat) (xs : List α) : Request α → Reply α × List α
+  | .put x => if xs.length + 1 < capacity then (.accepted, xs ++ [x]) else (.rejected, xs)
+  | .get => match xs with
+    | [] => (.rejected, [])
+    | x :: rest => (.value x, rest)
+
+theorem step_correct (h : q.Valid) (a : Request α) :
+    (q.step a).2.Valid ∧ (q.step a).2.capacity = q.capacity ∧
+    ((q.step a).1, (q.step a).2.contents) = listStep q.capacity q.contents a := by
+  cases a with
+  | put x =>
+    simp only [step, arrayEnqueue, h, ↓reduceIte, listStep]
+    by_cases full : q.head = (q.tail + 1) % q.capacity
+    · simp only [full, (full_iff h).mp full, ↓reduceIte]
+      exact ⟨h, trivial, trivial⟩
+    · have free := not_not.mp (mt (full_iff h).mpr full)
+      simp only [if_neg full, if_pos free]
+      exact ⟨⟨h.1, h.2.1, Nat.mod_lt _ h.1⟩, trivial,
+        congrArg (fun xs => (Reply.accepted, xs)) (append_cell h x full)⟩
+  | get =>
+    simp only [step, arrayDequeue, h, ↓reduceIte, listStep]
+    by_cases emptyQ : q.head = q.tail
+    · have he : q.contents = [] := by simp [contents, count, emptyQ]
+      simp only [if_pos emptyQ, he]
+      exact ⟨h, trivial, trivial⟩
+    · simp only [if_neg emptyQ, drop_cell h emptyQ]
+      exact ⟨⟨h.1, Nat.mod_lt _ h.1, h.2.2⟩, trivial, rfl⟩
+
+/-- Run every request, including requests following an overflow or underflow. -/
+def trace {σ : Type*} (next : σ → Request α → Reply α × σ) (s : σ) :
+    List (Request α) → List (Reply α) × σ
+  | [] => ([], s)
+  | a :: as =>
+    let (r, s') := next s a
+    let (rs, last) := trace next s' as
+    (r :: rs, last)
+
+/-- Any valid circular queue refines the bounded FIFO over a whole request trace. -/
+theorem trace_correct (h : q.Valid) (ops : List (Request α)) :
+    let out := trace step q ops
+    out.2.Valid ∧ out.2.capacity = q.capacity ∧
+      (out.1, out.2.contents) = trace (listStep q.capacity) q.contents ops := by
+  induction ops generalizing q with
+  | nil => exact ⟨h, rfl, rfl⟩
+  | cons a as ih =>
+    obtain ⟨hv, hc, hs⟩ := step_correct h a
+    obtain ⟨hv', hc', hs'⟩ := ih hv
+    refine ⟨hv', hc'.trans hc, ?_⟩
+    rw [hc] at hs'
+    simp only [trace, ← hs, ← hs']
+end ArrayQueue
+
 end Chapter10
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Bounded stack responses](CLRSLean/FourthEdition/Chapter_10/Section_10_1_Simple_Array_Based_Data_Structures/StackTrace/)
+-/

@@ -357,3 +357,9 @@ theorem comparisonSort_worstCase_lowerBound (n : ℕ) (hn : 2 ≤ n)
 
 end Chapter08
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Reachable comparison paths](CLRSLean/FourthEdition/Chapter_08/Section_08_1_Lower_Bound_For_Sorting/RunBounds/)
+-/

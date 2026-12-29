@@ -1,6 +1,7 @@
 import CLRSLean.Audit.Axioms
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S5_CountedFrontier
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S6_ArrayPrim
+import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.ArrayPrim.Indexed
 open CLRS.MST CLRS.MST.ExecutablePrim Finset
 
 #check CountedFrontier.execute_refines
@@ -40,6 +41,20 @@ example : ArrayPrim.cellWork triangleRun = 37 := by decide
 example : ArrayPrim.cellWork triangleRun ≤ 2 * 3 * 3 + 5 * 3 + 6 * 3 :=
   ArrayPrim.execute_cost_bound triangleAdj ![10,1,2] 0
 example : (ArrayPrim.execute triangleAdj (fun _ => 0) 0).edges.length = 2 := by decide
+
+-- Reversing a complete scan can change which tied vertex wins. Both
+-- witnesses must satisfy exactly the same queue-independent premise.
+open ArrayPrim in
+private def tied : Cells 3 (Fin 3) :=
+  (advance triangleAdj (fun _ => 0) (initialCells 3).1 0).cells
+
+open ArrayPrim in
+example : IsMinimum tied 1 ∧ IsMinimum tied 2 := by
+  constructor
+  · exact (scan_minimum (indices := [0,1,2]) (by decide)
+      (c := read tied 1) (q := tied) (u := 1) (by decide)).2
+  · exact (scan_minimum (indices := [2,1,0]) (by decide)
+      (c := read tied 2) (q := tied) (u := 2) (by decide)).2
 
 -- Parallel edges and a self-loop: the best parallel edge survives; loop incidences are scanned.
 private def parallel : FiniteGraph (Fin 2) (Fin 3) where
@@ -120,3 +135,27 @@ example : (CountedFrontier.execute two twoOracle (fun _ => 7) 0 0 ∅).edges = [
 example : (CountedFrontier.execute two twoOracle (fun _ => 7) 0 10 ∅).edges = [0] := by native_decide
 example : ((CountedFrontier.execute two twoOracle (fun _ => 7) 0 10 ∅).rounds.map
     CountedFrontier.Round.edgeVisits).sum = 2 := by native_decide
+
+-- The same input rows now feed a different queue. A cheaper second edge
+-- displaces the first parent, including in a multigraph with a loop.
+example : ArrayPrim.Indexed.execute triangleAdj ![10,1,2] 0 = ([1,2],39) := by decide
+example : (ArrayPrim.Indexed.execute parallelAdj ![9,2,0] 0).1 = [1] := by decide
+example : ArrayPrim.Indexed.execute oneAdj Fin.elim0 0 = ([],3) := by decide
+example : two.IsMinimumSpanningTree (fun _ => 7)
+    (prim (ArrayPrim.Indexed.execute twoAdj (fun _ => 7) 0).1 ∅) :=
+  ArrayPrim.Indexed.execute_minimum_spanning_tree twoAdj twoOracle _ _ twoExact twoHall
+    (by simp [two]) twoConnected
+example : (ArrayPrim.Indexed.execute triangleAdj ![10,1,2] 0).2 ≤ (2*3+2*3)*(Nat.clog 2 3+2) :=
+  ArrayPrim.Indexed.execute_cost_le triangleAdj _ _
+
+-- Either parallel edge can safely be added under a tie.
+private def parallelCut : CLRS.MST.Graph Bool Bool := ⟨fun _ => false, fun _ => true⟩
+private def singletonTrees : Problem Bool := ⟨fun T => ∃ b, T = {b}⟩
+
+example (e : Bool) : SafeEdge singletonTrees (fun _ => 7) ∅ e := by
+  apply safe_edge_of_lightest_crossing (G := parallelCut) (S := {false})
+  refine ⟨by simp [Graph.Crosses, parallelCut], by simp [Graph.Respects],
+    fun _ _ => le_rfl, ?_⟩
+  intro T hT _
+  obtain ⟨b, rfl⟩ := hT.tree
+  exact ⟨b, by simp, by simp [Graph.Crosses, parallelCut], ⟨e, by simp⟩, by simp⟩

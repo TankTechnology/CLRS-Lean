@@ -24,3 +24,9 @@ Insertion costs at most {lit}`height + 1` modeled steps, and deletion costs at
 most {lit}`2 * height + 3`.  Status: `proved` for the functional and stated
 pointer-refinement layers.
 -/
+
+/-!
+## Related proofs and executions
+
+* [Deletion with parent pointers](CLRSLean/FourthEdition/Chapter_12/Section_12_3_Insertion_And_Deletion/ParentDeletion/)
+-/

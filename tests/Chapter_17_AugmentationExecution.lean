@@ -63,3 +63,27 @@ example (aug : Augmentation Nat Nat) (t : AugmentedRBTree Nat Nat)
     (h : AugmentedRBTree.WellAugmented aug t) (x : Nat) :
     AugmentedRBTree.toRB (insert aug AugmentedRBTree.natLt x t).tree =
       RBTree.insert x (AugmentedRBTree.toRB t) := insert_toRB aug x t h
+
+example : AugmentedRBTree.WellAugmented (sizeAug Nat) (run 2 leftSeed).tree := by
+  apply AugmentationExecution.insert_wellAugmented
+  simp [leftSeed, leaf, AugmentedRBTree.WellAugmented, AugmentedRBTree.realAug, sizeAug]
+
+-- A hit need not fix a preexisting invalid field.
+private def bad : AugmentedRBTree Nat Nat := .node .black .empty 1 99 .empty
+example : ¬ AugmentedRBTree.WellAugmented (sizeAug Nat) bad ∧ (run 1 bad).tree = bad := by
+  exact ⟨by simp [bad, AugmentedRBTree.WellAugmented, AugmentedRBTree.realAug, sizeAug],
+    by decide⟩
+
+-- The same insertion costs nine units with both charges and seven with free rotations.
+private theorem seed_shape : RBTree.RedBlackShape (AugmentedRBTree.toRB leftSeed) := by
+  simp [leftSeed, leaf, AugmentedRBTree.toRB, RBTree.RedBlackShape, RBTree.RootBlack,
+    RBTree.NoRedRed, RBTree.BalancedBlackHeight, RBTree.blackHeight]
+
+example : maintenanceCost 1 1 (run 2 leftSeed) = 9 ∧
+    maintenanceCost 1 1 (run 2 leftSeed) ≤ 15 :=
+  ⟨by decide, insert_maintenanceCost_log_bound (sizeAug Nat) AugmentedRBTree.natLt
+    2 leftSeed seed_shape 1 1⟩
+example : maintenanceCost 1 0 (run 2 leftSeed) = 7 ∧
+    maintenanceCost 1 0 (run 2 leftSeed) ≤ 11 :=
+  ⟨by decide, insert_maintenanceCost_log_bound (sizeAug Nat) AugmentedRBTree.natLt
+    2 leftSeed seed_shape 1 0⟩

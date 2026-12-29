@@ -29,9 +29,11 @@ src/CLRSLean/ProofPatterns.lean            reusable proof-pattern guide
 src/CLRSLean/Progress.lean                 generated progress dashboard
 src/CLRSLean/Status.lean                   web-facing proof status ledger
 src/CLRSLean/Workflow.lean                 contributor workflow
-src/CLRSLean/Chapter_xx/Section_xx_y.lean  section-level literate proof
+src/CLRSLean/FourthEdition/Chapter_XX/     canonical section modules
+docs/literate/proof-contracts.csv          annotated public declarations
 docs/scope.md                         stable advertised-boundary statement
 docs/clrs-proof-progress.csv          chapter-level status source
+docs/clrs-theorems.csv                named results and defining locations
 docs/clrs-online-material.csv         disjoint supplementary-count source
 docs/workflows/chapter-workflow.md    maintainer workflow notes
 ```
@@ -246,6 +248,24 @@ Readers should be able to move in three ways:
 2. Audit path: homepage -> Progress Dashboard / Proof Status -> source proof.
 3. Contributor path: homepage -> Contributor Guide -> chapter guide -> section file.
 
+### Proof index
+
+The cover links directly to `CLRSLean/Status/#proof-index`. The index is
+ordinary HTML with optional filtering. During assembly, `scripts/proof_index.py`
+joins `docs/clrs-theorems.csv` with the public `CLRS.*` names from the 34
+theorem-bearing chapter trust files. Each selected theorem must have a unique
+definition anchor in its primary section. Shared sources can yield additional
+links. The index labels extra chapter checks separately. Test-local bundles,
+the expository guide and online material are outside this index.
+
+For an annotated claim, add a stable ID, section, qualified declaration,
+assumptions, model and cost boundary to `docs/literate/proof-contracts.csv`.
+Include a typed example using the qualified declaration as its proof in
+`tests/Trust/Chapter_XX.lean`. Site assembly fails on a missing destination.
+The downloadable `proof-index.json` includes test paths and reader links.
+Selected rows also carry an `inventory` object with the section, defining
+module, source line and type hash.
+
 ## Update Rule
 
 When a new CLRS section is added, update these files together:
@@ -292,8 +312,8 @@ visible declarations; ordinary dependencies inside proofs retain source links.
 The existing rendered definitions and complete proofs are copied without
 generating or changing any Lean code.
 
-`docs/literate/reader-implementations.json` selects focused public blocks for
-the shared potential-method framework and the two large NP-completeness
+`docs/literate/reader-implementations.json` selects public proof blocks for
+shared material in Chapters 4, 16 and 31 and for the two large NP-completeness
 facades. The latter expose their public definitions and theorem proofs while
 linking to the source modules for the remaining supporting implementation;
 they do not concatenate hundreds of implementation files. Selection errors
@@ -308,6 +328,12 @@ the main text, linked from a visible scope notice. Embedded headings are nested 
 the chapter heading and retain their original anchor identifiers. Canonical
 section headings and their TOC labels use the same configured titles as the
 sidebar; changing a display title preserves existing fragment URLs.
+
+The old Chapter 26 index at `Section_26_2_4_Algorithms/` links to Sections 26.2
+and 26.3 in its opening paragraph. Verso derives the fragment from the source
+heading, so assembly applies the title from `literate.toml` to the heading and
+page contents while keeping the original fragment. The index stays out of the
+chapter list and the combined chapter body.
 
 `docs/literate/clrs-literate.css` owns the theme and responsive layout.
 `docs/literate/clrs-reader.js` provides optional keyboard/menu behavior; it does
@@ -338,6 +364,10 @@ touch-keyboard input as well as key events. `clrs-search.js` loads the full-text
 index on first search focus; ordinary chapter reading does not fetch it. The
 standalone search page retains its full index. Failed lazy loading leaves a
 retry message and semantic declaration search available.
+The header reserves one space for either the search field or the fallback link
+to the chapter list. At narrower widths it shortens the breadcrumb trail.
+The browser check measures the inner search field and the fallback against the
+visible breadcrumbs at viewport widths from 320 to 1920 pixels.
 
 Pages also runs `scripts/smoke_reader_site.py` with Chromium before uploading.
 For local use, serve `_site` and run:

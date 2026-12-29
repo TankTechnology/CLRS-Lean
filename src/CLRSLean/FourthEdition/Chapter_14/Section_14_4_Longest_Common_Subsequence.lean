@@ -1,4 +1,4 @@
-import CLRSLean.FourthEdition.Chapter_14.Section_14_4_Longest_Common_Subsequence.Tabulation
+import CLRSLean.FourthEdition.Chapter_14.Section_14_4_Longest_Common_Subsequence.Traceback
 
 /-!
 # Section 14.4 — Longest common subsequence
@@ -8,9 +8,14 @@ stored predecessors. Its row invariant proves equality with the legacy recursive
 specification {name}`CLRS.Chapter15.lcsLength`. The executed cell counter is exactly
 `(m + 1)(n + 1)`; for positive lengths it lies between `mn` and `4mn`.
 
+For a witness, {name}`CLRS.Chapter15.LCSTraceback.execute` stores a chosen
+predecessor in each cell and follows links from the first cell. It visits
+the same number of cells. The number of traceback moves plus the number of
+output symbols is at most {lit}`m + n`, even with ties or repeated symbols.
+
 Each cell uses constant many list/head, arithmetic, and equality operations.
 This is a cell-operation bound, excluding equality internals, allocation, and
-call-stack costs. The returned row has `n + 1` entries; no peak-memory theorem
+call-stack costs. The length-only row has {lit}`n + 1` entries. No peak-memory theorem
 is claimed. The legacy reconstruction is functionally correct but still uses
 the recursive length oracle, so its runtime is not bounded by this counter.
 
@@ -21,6 +26,9 @@ Main results:
 - {name}`CLRS.Chapter15.LCSTabulation.execute_cells`: actual executed cell count.
 - {lit}`lcsExecution_cells_eq_tableCells`, {lit}`lcsExecution_cells_bounds`:
   the table-size formula and quadratic bounds apply to the executed algorithm.
+- {name}`CLRS.Chapter15.LCSTraceback.execute_correct`: the witness belongs to
+  both inputs as a subsequence, attains the optimal tabulated length, and
+  has the stated construction and traceback counts.
 
 Notation conventions used in this section:
 

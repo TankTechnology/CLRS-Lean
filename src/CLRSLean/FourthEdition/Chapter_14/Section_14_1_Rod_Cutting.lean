@@ -566,3 +566,9 @@ theorem rodExecution_candidates_le_quadratic (price : Nat → Nat) (n : Nat) :
 
 end Chapter15
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Memoized rod cutting and cache hits](CLRSLean/FourthEdition/Chapter_14/Section_14_1_Rod_Cutting/MemoTrace/)
+-/

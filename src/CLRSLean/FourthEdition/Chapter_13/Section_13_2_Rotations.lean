@@ -31,3 +31,9 @@ exact instrumented count or a runtime bound for immutable node-table evaluation.
 Rotations alone preserve BST ordering, not red-black color balance. The
 insertion/deletion analysis in the following sections is a separate boundary.
 -/
+
+/-!
+## Related proofs and executions
+
+* [Replaying rotation writes](CLRSLean/FourthEdition/Chapter_13/Section_13_2_Rotations/RotationWrites/)
+-/

@@ -24,7 +24,7 @@ def noCliqueInstance : CliqueInstance where
   edges := []
 
 theorem noCliqueInstance_wellFormed : noCliqueInstance.WellFormed := by
-  native_decide
+  simp [noCliqueInstance, CliqueInstance.WellFormed]
 
 theorem noCliqueInstance_not_hasClique : ¬ noCliqueInstance.HasClique := by
   rintro ⟨vertices, hcard, hbound, hadj⟩

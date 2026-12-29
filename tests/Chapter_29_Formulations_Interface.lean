@@ -55,3 +55,30 @@ example {V : Type*} [Fintype V] (N : FlowNetwork V) (f : V → V → ℝ) :
 
 end Chapter29
 end CLRS
+
+namespace ShortestPotentialTest
+
+open CLRS.Chapter24 CLRS.Chapter29.ShortestPathLP
+
+-- The two-edge route saves three units over the direct arc.
+private def network : WeightedGraph (Fin 3) where
+  edges := {(0,1), (1,2), (0,2)}
+  w u v := if u = 1 then -1 else if v = 1 then 2 else 4
+
+private def d : Fin 3 → ℝ := fun i => if i = 0 then 0 else if i = 1 then 2 else 1
+
+example : IsOptimal network 0 2 d ∧
+    (toStandardLP network 0 2).IsFeasible (fullLift network 0 2 d) ∧
+    (toStandardLP network 0 2).objective (fullLift network 0 2 d) = 1 := by
+  have hf : IsFeasible network 0 d := by
+    refine ⟨rfl, ?_⟩
+    intro u v h
+    simp [network] at h
+    rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> norm_num [network, d, Fin.ext_iff]
+  have hw : network.IsWalkFrom 0 2 [0, 1, 2] :=
+    ⟨by simp [WeightedGraph.Adj, network], rfl, rfl⟩
+  refine ⟨optimal_of_attained_walk hf _ hw ?_, (feasible_iff_toStandardLP ..).mp hf, ?_⟩
+  · norm_num [WeightedGraph.walkWeight, network, d, Fin.ext_iff]
+  · rw [objective_toStandardLP]; rfl
+
+end ShortestPotentialTest

@@ -15,6 +15,7 @@ into `splitChild_preserves_wellFormed` (all with 0 `sorry`).
 * [B-tree search](CLRSLean/FourthEdition/Chapter_18/Section_18_1_B_Tree_Model/Search/)
 * [Key count and height bound](CLRSLean/FourthEdition/Chapter_18/Section_18_1_B_Tree_Model/HeightBound/)
 * [B-tree running time](CLRSLean/FourthEdition/Chapter_18/Section_18_1_B_Tree_Model/RunningTime/)
+* [Page reads and writes during updates](CLRSLean/FourthEdition/Chapter_18/Section_18_1_B_Tree_Model/PageIO/)
 -/
 
 namespace CLRS
@@ -1517,3 +1518,9 @@ theorem splitChild_keys_perm (t : Nat) (ht : 2 ≤ t)
 end BTree
 end Chapter18
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Binary search within a page](CLRSLean/FourthEdition/Chapter_18/Section_18_1_B_Tree_Model/BinarySearch/)
+-/

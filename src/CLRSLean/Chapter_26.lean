@@ -76,8 +76,8 @@ Edmonds-Karp and initialized relabel-to-front executions with work bounds.
   {lit}`CLRS.Chapter26.Preflow.isOverflowing`,
   {lit}`CLRS.Chapter26.IsValidHeight`,
   {lit}`CLRS.Chapter26.admissibleEdge`,
-  {lit}`CLRS.Chapter26.Preflow.pushBy`,
-  {lit}`CLRS.Chapter26.Preflow.push`,
+  {lit}`CLRS.Chapter26.pushBy`,
+  {lit}`CLRS.Chapter26.push`,
   {lit}`CLRS.Chapter26.relabel`,
   {lit}`CLRS.Chapter26.height_le_of_overflowing` (Lemma 26.15), and
   {lit}`CLRS.Chapter26.maximal_of_no_overflow`.
@@ -132,7 +132,7 @@ source-to-sink path and to equality with the capacity of some cut.
 Section 26.4 (push-relabel) formalizes the preflow-push model: a
 {lit}`Preflow` relaxes conservation to nonnegative excess off the source, a
 valid height function ({lit}`IsValidHeight`) bounds residual-edge height drops
-by one, and the {lit}`Preflow.pushBy` and {lit}`relabel` operations preserve
+by one, and the {lit}`pushBy` and {lit}`relabel` operations preserve
 both invariants.  The overflowing-vertex source-reachability lemma and the
 `2|V| - 1` height bound ({lit}`height_le_of_overflowing`, Lemma 26.15) supply
 the termination foundation, and {lit}`maximal_of_no_overflow` combines a valid

@@ -27,6 +27,8 @@ class ReaderPageSourceTests(unittest.TestCase):
         self.assertIn(selected_theorem_total(), landing)
         self.assertIn("selected theorem", landing)
         self.assertIn("Lean-native trust gate", landing)
+        self.assertIn("Chapter 1 guide import", landing)
+        self.assertIn("34 theorem-bearing chapters", landing)
 
     def test_status_leads_with_the_book_before_chapter_34_detail(self) -> None:
         status = (ROOT / "src" / "CLRSLean" / "Status.lean").read_text(encoding="utf-8")
@@ -36,6 +38,9 @@ class ReaderPageSourceTests(unittest.TestCase):
         self.assertLess(snapshot, flagship)
         self.assertIn("34 chapters", status[snapshot:flagship])
         self.assertIn("Chapter 1", status[snapshot:flagship])
+        self.assertIn("supplied symbolic while-test counts", status)
+        self.assertIn("separate recursive counter", status)
+        self.assertNotIn("trace-derived execution counts", status)
 
 
 if __name__ == "__main__":

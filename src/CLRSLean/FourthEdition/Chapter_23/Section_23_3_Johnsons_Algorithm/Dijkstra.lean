@@ -1,6 +1,5 @@
 import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.Storage
 import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.Queue
-import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.DijkstraCore
 
 /-!
 Stored Dijkstra with a list scan queue. The accumulated work counts candidate visits,

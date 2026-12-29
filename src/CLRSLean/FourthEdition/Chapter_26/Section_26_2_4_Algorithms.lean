@@ -5,17 +5,21 @@ import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.S3_AllInputBo
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMatrix.Definitions
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMatrix.Correctness
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMatrix.Costs
+import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMatrix.Padding
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMerge
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMergeSort
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelStrassen
 
+-- Keep the original heading for existing fragment URLs. Site assembly uses
+-- the reader title from literate.toml for the heading and table of contents.
 /-!
 # Chapter 26 Internal Parallel-Algorithm Index
 
-This internal import index keeps the original source layout stable. Readers
-should use the canonical Section 26.2 and Section 26.3 pages, which present
-parallel matrix multiplication and parallel merge sort separately. Parallel
-Strassen remains an explicitly labeled extension.
+For the algorithms and their proofs, read
+[26.2. Parallel Matrix Multiplication](CLRSLean/FourthEdition/Chapter_26/Section_26_2_Parallel_Matrix_Multiplication/)
+and [26.3. Parallel Merge Sort](CLRSLean/FourthEdition/Chapter_26/Section_26_3_Parallel_Merge_Sort/).
+This page collects the supporting results for both sections. Parallel Strassen
+is a separate extension.
 
 ## Main results
 
@@ -24,9 +28,9 @@ costs directly to algorithm results, executable and proved-correct P-ADD and
 P-MATMUL algorithms, exact equalities between their recorded costs and their
 execution recurrences, monotonicity and adjacent-power sandwiches for all four
 matrix costs, power-of-two solutions, and all-input {lit}`Theta` results for
-the numerical P-ADD and P-MATMUL cost extensions. Actual matrix executions
-have dimension {lit}`2^k`; no arbitrary-dimension padding/unpadding interface
-is constructed by the all-input bounds. The earlier idealized P-MATMUL recurrence
+the numerical P-ADD and P-MATMUL cost extensions. The padded execution
+theorems cover arbitrary square dimensions, including the work and span of
+the full padded kernel. The earlier idealized P-MATMUL recurrence
 retains its all-input upper bounds.  The imports also provide monotonicity,
 adjacent-power sandwiches, and all-input {lit}`Theta` results for P-MERGE and
 P-MERGE-SORT.  The compatibility extension retains the corresponding Strassen

@@ -802,3 +802,9 @@ theorem expectedBucketSortByRankCost_isBigO :
 
 end Chapter08
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Expected work under pairwise collision bounds](CLRSLean/FourthEdition/Chapter_08/Section_08_4_Bucket_Sort/CollisionFamily/)
+-/

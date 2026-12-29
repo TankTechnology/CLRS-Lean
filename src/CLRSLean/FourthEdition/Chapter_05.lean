@@ -6,6 +6,7 @@ import CLRSLean.FourthEdition.Chapter_05.Section_05_3_Randomized_Hiring
 import CLRSLean.FourthEdition.Chapter_05.Section_05_3_Randomized_Hiring.ExpectationBridge
 import CLRSLean.FourthEdition.Chapter_05.Section_05_4_Probabilistic_Analysis
 import CLRSLean.FourthEdition.Chapter_05.Section_05_4_Probabilistic_Analysis.OnlineHiring
+import CLRSLean.FourthEdition.Chapter_05.Section_05_4_Probabilistic_Analysis.FiniteHiring
 
 /-!
 # Chapter 5 — Probabilistic Analysis and Randomized Algorithms
@@ -67,6 +68,8 @@ an executable threshold strategy over finite permutations, the finite success
 probability {lit}`CLRS.Chapter05.OnlineHiring.probHireBest`, its harmonic
 closed form {lit}`(k/n)(H_{n-1} - H_{k-1})`, and the asymptotic {lit}`1/e`
 success probability for the threshold {lit}`⌊n/e⌋`.
+For a fixed population, {lit}`OnlineHiring.optimalThreshold_iff` identifies
+all positive optimal thresholds by two neighboring harmonic-tail inequalities.
 
 * Section 5.1: {lit}`proved` for the finite rank-symmetry model, including
   {lit}`CLRS.Chapter05.expectedHires_isBigTheta_log`.
