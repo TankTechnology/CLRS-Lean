@@ -19,8 +19,11 @@ verification, and remaining model boundaries. This is a proof-library milestone,
 not a claim that every textbook statement or implementation has been formalized.
 See the [scope](docs/scope.md).
 
-The [174 proof contracts](docs/literate/proof-contracts.csv) cover all
-[135 theorem-bearing sections](docs/plans/section-proof-contracts/results.md).
+The [368 proof contracts](docs/literate/proof-contracts.csv) cover all
+[135 theorem-bearing sections](docs/plans/theorem-contract-depth/results.md).
+They protect 248 selected theorems and 120 supplemental declarations.
+The [review ledger](docs/audits/theorem-roles.csv) records the role and
+evidence for each of the 1,909 declarations reviewed.
 Each connects a claim and its assumptions to a Lean declaration, a cost model,
 a typed test and a regression. The book's Proof Status page links every
 selected theorem to its proof and marks additional chapter checks separately.

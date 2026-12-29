@@ -8,6 +8,9 @@ They are evidence records rather than the live completion ledger.
 
 ## Whole-book audits
 
+- [Theorem contracts and execution proofs](../plans/theorem-contract-depth/results.md)
+  summarizes the ten phases and links the chapter results, the
+  [declaration ledger](theorem-roles.csv) and its [review scopes](review-families.csv).
 - [September 15 whole-book publication audit](2026-09-15-whole-book-publication-audit.md)
   checks all 35 chapters, all 136 canonical reader sections, compiled command
   preservation, links, and desktop/mobile reading. This concerns publication
