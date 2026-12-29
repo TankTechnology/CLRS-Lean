@@ -60,3 +60,43 @@ open CLRS.Caching CLRS.Caching.Belady CLRS.OnlineCaching in
 example {k cost : Nat} {xs : List Page} {F : Finset Page}
     (hk : 0 < k) (h : Schedule k ∅ xs F cost) : (execute k xs).misses ≤ cost :=
   CLRS.Caching.Belady.execute_optimal hk h
+
+-- §15.1 An activity-selection problem
+#assert_axioms CLRS.ActivitySelection.greedySelectIterative_maxCardinality
+open CLRS.ActivitySelection in
+example {xs : List Activity} :
+    FinishSorted xs →
+      TextbookInput xs →
+        MaxCardinality xs
+          (greedySelectIterative xs) :=
+  CLRS.ActivitySelection.greedySelectIterative_maxCardinality
+
+-- §15.2 Elements of the greedy strategy
+#assert_axioms CLRS.GreedyMeta.gsolve_optimal
+open CLRS.GreedyMeta in
+example {Elem Sol P : Type} (gp : GreedyProblem Elem Sol P) (p : P) :
+    gp.optimal p (gsolve gp p) :=
+  CLRS.GreedyMeta.gsolve_optimal gp p
+
+-- §15.3 Huffman codes
+open CLRS.HuffmanV2 in
+example (xs : List (ℕ × ℕ)) :
+    (List.map Prod.fst xs).Nodup →
+      (∀ p ∈ xs, p.2 > 0) →
+        xs ≠ [] →
+          (heapHuffmanOfFreqsWithCost xs).value =
+              huffmanOfFreqs xs ∧
+            (∀ (symbol : ℕ),
+                freqOf symbol
+                    (heapHuffmanOfFreqsWithCost xs).value =
+                  tableFreq xs symbol) ∧
+              optimum (heapHuffmanOfFreqsWithCost xs).value ∧
+                (heapHuffmanOfFreqsWithCost xs).work ≤
+                  xs.length * (4 * (Nat.log 2 (xs.length + 1) + 1)) :=
+  CLRS.HuffmanV2.heapHuffmanOfFreqs_correct xs
+
+open CLRS.HuffmanV2 in
+example (xs : List (ℕ × ℕ)) :
+    (heapHuffmanOfFreqsWithCost xs).work ≤
+      xs.length * (4 * (Nat.log 2 (xs.length + 1) + 1)) :=
+  CLRS.HuffmanV2.heapHuffmanOfFreqs_work_le_nlogn xs

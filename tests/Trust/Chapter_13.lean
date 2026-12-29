@@ -65,3 +65,18 @@ example (x : Nat) {t : RBTree} (h : WellFormed t) :
     (∀ q, InTree q (deleteCounted x t).result ↔ InTree q t ∧ q ≠ x) ∧
     (deleteCounted x t).cost ≤ 4 * Nat.log 2 (size t + 1) + 2 :=
   CLRS.Chapter13.RBTree.deleteCounted_correct x h
+
+-- §13.1 Properties of red-black trees
+example (t : RBTree) :
+    t.RedBlackShape → t.height ≤ 2 * Nat.log 2 (t.size + 1) :=
+  CLRS.Chapter13.RBTree.height_log_bound t
+
+-- §13.3 Insertion
+example (x : ℕ) {t : RBTree} :
+    t.WellFormed →
+      (RBTree.insertCounted x t).result.WellFormed ∧
+        (∀ (q : ℕ),
+            RBTree.InTree q (RBTree.insertCounted x t).result ↔
+              q = x ∨ RBTree.InTree q t) ∧
+          (RBTree.insertCounted x t).cost ≤ 4 * Nat.log 2 (t.size + 1) + 2 :=
+  CLRS.Chapter13.RBTree.insertCounted_correct x

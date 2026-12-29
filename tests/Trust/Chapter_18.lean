@@ -48,3 +48,15 @@ example (t x : Nat) (ht : 2 ≤ t) {tr : CLRS.Chapter18.BTree} (hw : WellFormed 
     keyBag z.tree = (keyBag tr).erase x ∧ WellFormed t z.tree ∧
     z.counts.total ≤ 6 * heightOf tr + 4 :=
   CLRS.Chapter18.BTree.PageIO.deleteFused_correct t x ht hw
+
+-- §18.2 Basic operations on B-trees
+open CLRS.Chapter18 in
+example (t x : ℕ) :
+    2 ≤ t →
+      ∀ {tr : BTree},
+        BTree.WellFormed t tr →
+          let r := BTree.PageIO.insertRootIO t x tr
+          r.tree.keysOf.Perm (tr.keysOf ++ [x]) ∧
+            BTree.WellFormed t r.tree ∧
+              r.counts.total ≤ 5 * BTree.diskAccessBound t tr.totalKeys + 1 :=
+  CLRS.Chapter18.BTree.PageIO.insertRootIO_correct t x
