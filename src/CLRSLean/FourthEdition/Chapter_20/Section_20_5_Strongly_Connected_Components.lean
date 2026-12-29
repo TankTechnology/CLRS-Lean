@@ -1638,3 +1638,9 @@ end Graph
 
 end Chapter22
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Component identifiers and condensation order](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/Condensation/)
+-/

@@ -43,3 +43,9 @@ The section is split into the following sub-modules:
 * [Gale–Shapley Algorithm](CLRSLean/FourthEdition/Chapter_25/Section_25_2_Stable_Marriage/S2_Gale_Shapley/)
 * [Optimality](CLRSLean/FourthEdition/Chapter_25/Section_25_2_Stable_Marriage/S3_Optimality/)
 -/
+
+/-!
+## Related proofs and executions
+
+* [Deferred acceptance with a FIFO queue](CLRSLean/FourthEdition/Chapter_25/Section_25_2_Stable_Marriage/Queued/)
+-/

@@ -2,7 +2,6 @@ import CLRSLean.FourthEdition.Chapter_34.Section_34_1_Polynomial_Time
 import CLRSLean.FourthEdition.Chapter_34.Section_34_2_Polynomial_Time_Verification
 import CLRSLean.FourthEdition.Chapter_34.Section_34_3_NP_Completeness_And_Reducibility
 import CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs
-import CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs.CompilerBudget
 import CLRSLean.FourthEdition.Chapter_34.Section_34_5_NP_Complete_Problems
 
 /-!

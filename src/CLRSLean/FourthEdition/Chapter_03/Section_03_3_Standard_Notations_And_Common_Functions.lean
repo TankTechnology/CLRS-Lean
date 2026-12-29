@@ -17,3 +17,9 @@ effective Robbins refinement of Stirling's formula.
 
 Status: `proved` for the represented identities and growth comparisons.
 -/
+
+/-!
+## Related proofs and executions
+
+* [Finite factorial estimates](CLRSLean/FourthEdition/Chapter_03/Section_03_3_Standard_Notations_And_Common_Functions/FactorialBounds/)
+-/

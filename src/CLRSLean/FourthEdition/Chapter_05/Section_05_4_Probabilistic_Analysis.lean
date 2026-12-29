@@ -1478,3 +1478,9 @@ alias longestStreak_le := CLRS.Chapter05.longestStreak_le
 alias natCast_eq_sum_ite_Icc := CLRS.Chapter05.natCast_eq_sum_ite_Icc
 alias expectedLongestStreak_eq_tailSum := CLRS.Chapter05.expectedLongestStreak_eq_tailSum
 alias expectedLongestStreak_le := CLRS.Chapter05.expectedLongestStreak_le
+
+/-!
+## Related proofs and executions
+
+* [Exact finite hiring thresholds](CLRSLean/FourthEdition/Chapter_05/Section_05_4_Probabilistic_Analysis/FiniteHiring/)
+-/

@@ -67,3 +67,9 @@ The section is split into the following sub-modules:
 * [One-step FIF exchange](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Optimality/Trace/A5_Exchange/)
 * [Finite exchange iteration](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Optimality/Trace/A6_Iteration/)
 -/
+
+/-!
+## Related proofs and executions
+
+* [Indexed farthest-in-future eviction](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/IndexedEviction/)
+-/

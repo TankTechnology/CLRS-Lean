@@ -885,3 +885,9 @@ theorem arrayHeapDelete?_state_correct {a rest : List Nat}
 
 end Chapter06
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Max-priority queue traces](CLRSLean/FourthEdition/Chapter_06/Section_06_5_Priority_Queues/QueueTrace/)
+-/

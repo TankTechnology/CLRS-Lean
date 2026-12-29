@@ -46,3 +46,9 @@ theorem augmentation_update_bound (c : Nat) {β : Type} (t : AugmentedRBTree Nat
 
 end Chapter14
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Deletion with cached summaries](CLRSLean/FourthEdition/Chapter_17/Section_17_2_Augmenting_Data_Structures/CachedDeletion/)
+-/

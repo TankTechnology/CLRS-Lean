@@ -596,3 +596,9 @@ theorem expansionCopyBound (n : Nat) : n + (Nat.log 2 n).succ ≤ 2 * n + 1 := b
 
 end Chapter17
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Array contents and amortized cost](CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/ArrayTrace/)
+-/

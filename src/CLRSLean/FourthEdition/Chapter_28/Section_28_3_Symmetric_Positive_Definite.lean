@@ -763,3 +763,9 @@ end Cholesky
 end Chapter28
 
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Counting Cholesky elimination](CLRSLean/FourthEdition/Chapter_28/Section_28_3_Symmetric_Positive_Definite/Counted/)
+-/

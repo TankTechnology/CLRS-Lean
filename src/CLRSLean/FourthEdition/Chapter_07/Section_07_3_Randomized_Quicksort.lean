@@ -650,3 +650,9 @@ theorem sum_compared_prob_eq_expectedComparisons (n : ℕ) :
 
 end Chapter07
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Random pivots with repeated keys](CLRSLean/FourthEdition/Chapter_07/Section_07_3_Randomized_Quicksort/Multiplicity/)
+-/

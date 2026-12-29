@@ -248,7 +248,15 @@ class PrepareLiterateSiteTests(unittest.TestCase):
                 source,
                 child,
                 "<html><head><title>33.1</title></head><body><main>"
-                '<section class="code-content"><h1>33.1</h1><p>Clustering body</p></section>'
+                '<section class="code-content"><h1>33.1</h1><p>Clustering body</p>'
+                f'<a href="{child_href}Rational/">Rational arithmetic</a></section>'
+                "</main></body></html>",
+            )
+            write_module(
+                source,
+                f"{child}.Rational",
+                "<html><head><title>Rational</title></head><body><main>"
+                '<section class="code-content"><p>Rational arithmetic</p></section>'
                 "</main></body></html>",
             )
 
