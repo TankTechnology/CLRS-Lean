@@ -116,6 +116,7 @@ def run_audits(
             audit.write_text(project_audit_source(root), encoding="utf-8")
             run(["lake", "lean", str(audit.relative_to(root))])
         run(["lake", "env", "lean", "tests/Trust/TheoremInventory.lean"])
+        run(["lake", "env", "lean", "tests/Trust/RoleInventory.lean"])
         run([sys.executable, "scripts/check_semantics.py"])
     for path in chapter_files:
         run(["lake", "env", "lean", str(path.relative_to(root))])

@@ -72,9 +72,14 @@ class SectionReviewTests(unittest.TestCase):
         audit.validate_contract_coverage(self.edition, self.targets, contracts)
 
     def test_an_extra_contract_cannot_mask_a_missing_section(self):
-        name = "CLRS.Chapter02.insertionSortRunningTime_best_case"
-        extra = dict(id="additional-bound", section="2.2", declaration=name)
-        contracts = {**self.contracts, name: extra}
+        # Keep the registry size constant even as the section gains contracts.
+        count = sum(r["section"] == "3.2" for r in self.contracts.values())
+        spares = [name for name, t in self.targets.items() if name not in self.contracts
+                  and t.get("inventory", {}).get("section") == "3.3"]
+        self.assertGreaterEqual(len(spares), count)
+        contracts = dict(self.contracts)
+        for i, name in enumerate(spares[:count]):
+            contracts[name] = dict(id=f"additional-{i}", section="3.3", declaration=name)
         self.check_coverage(contracts)
         contracts = {k: v for k, v in contracts.items() if v["section"] != "3.2"}
         self.assertEqual(len(contracts), len(self.contracts))

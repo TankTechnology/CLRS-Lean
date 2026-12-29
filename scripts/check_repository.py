@@ -36,6 +36,8 @@ CHECK_COMMANDS = [
     ("scripts/test_check_lean_tests.py",),
     ("scripts/check_semantics.py", "--metadata-only"),
     ("scripts/test_check_semantics.py",),
+    ("scripts/check_theorem_roles.py",),
+    ("scripts/test_check_theorem_roles.py",),
     ("scripts/test_check_repository.py",),
     ("scripts/test_literate_config.py",),
     ("scripts/test_literate_navigation.py",),

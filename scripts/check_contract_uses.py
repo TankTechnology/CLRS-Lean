@@ -33,7 +33,23 @@ run_cmd do
   for (name, info) in locals do
     let some body := info.value? true | continue
     let mut row := #[name.toString, if info.isTheorem then "thm" else "def"]
-    for dep in body.getUsedConstants do
+    -- Binder domains and let annotations appear even in the compiled value.
+    -- Inspect the computation/proof and omit these repeated type expressions.
+    let mut todo := [body]
+    let mut seen : Std.HashSet Expr := {}
+    let mut deps : NameSet := {}
+    repeat
+      let e :: rest := todo | break
+      todo := rest
+      if seen.contains e then continue
+      seen := seen.insert e
+      match e with
+      | .lam _ _ b _ | .mdata _ b | .proj _ _ b => todo := b :: todo
+      | .letE _ _ v b _ => todo := v :: b :: todo
+      | .app f a => todo := f :: a :: todo
+      | .const n _ => deps := deps.insert n
+      | _ => pure ()
+    for dep in deps do
       let localBody := (locals.find? dep).bind fun c => c.value? true
       if localBody.isSome || targets.contains dep.toString then
         row := row.push dep.toString
@@ -42,7 +58,7 @@ run_cmd do
 """
 
 
-def instrument(source):
+def instrument(source, only_lines=None):
     code = strip_lean_comments_and_strings(source)
     if MARKER in code:
         raise ValueError(f"reserved proof name prefix {MARKER}")
@@ -50,10 +66,12 @@ def instrument(source):
     examples = set()
     for i, line in enumerate(code.split("\n")):
         match = re.match(r"[ \t]*(example)(?=\s|$)", line)
-        if match:
+        if match and (only_lines is None or i + 1 in only_lines):
             examples.add(i + 1)
             a, b = match.span(1)
             lines[i] = lines[i][:a] + f"private theorem {MARKER}{i + 1}" + lines[i][b:]
+    if only_lines is not None and only_lines != examples:
+        raise ValueError("missing recorded example line")
     if not examples:
         raise ValueError("no regression examples")
     return "\n".join(lines), examples
@@ -100,9 +118,9 @@ def proof_paths(rows, examples, targets):
     return found
 
 
-def check_file(path, targets):
+def check_file(path, targets, only_lines=None):
     try:
-        source, examples = instrument(path.read_text(encoding="utf-8"))
+        source, examples = instrument(path.read_text(encoding="utf-8"), only_lines)
         with TemporaryDirectory() as directory:
             copy = Path(directory) / path.name
             output = copy.with_suffix(".json")
@@ -121,12 +139,78 @@ def check_file(path, targets):
         raise ValueError(f"{path.name}: {exc}") from exc
 
 
+def select_contracts(contracts, files):
+    if not files:
+        return contracts
+    requested = {s.removeprefix("tests/") for s in files}
+    unknown = requested - {r["regression"] for r in contracts.values()}
+    if unknown:
+        raise ValueError("Unregistered regression: " + ", ".join(sorted(unknown)))
+    return {n: r for n, r in contracts.items() if r["regression"] in requested}
+
+
+def check_probe():
+    """Verify both directions against real elaborated bodies, including a binder-only use."""
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "ContractFixture.lean"
+        path.write_text("import Lean\n"
+                        "example : 1 + 1 = 2 := Nat.add_comm 1 1\n"
+                        "example (_ : Nat.mul_comm 1 1 = Nat.mul_comm 1 1) : True := trivial\n",
+                        encoding="utf-8")
+        check_file(path, {"Nat.add_comm"})
+        try:
+            check_file(path, {"Nat.mul_comm"})
+        except ValueError as exc:
+            if "no proof path to Nat.mul_comm" in str(exc):
+                return
+            raise
+        raise ValueError("A binder annotation passed the proof-body check")
+
+
+def check_reviewed_examples(jobs, report):
+    """Retain only named evidence lines. Other examples can return data instead of proofs."""
+    cases = defaultdict(dict)
+    with (ROOT / "docs/audits/theorem-roles.csv").open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row["role"] == "example":
+                path, line = row["evidence"].split(":")
+                cases[path][row["declaration"]] = int(line)
+    if not cases:
+        raise ValueError("No recorded examples")
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        tasks = {path: pool.submit(check_file, ROOT / path, set(lines), set(lines.values()))
+                 for path, lines in cases.items()}
+        results = []
+        for path, task in tasks.items():
+            for name, (line, proof) in task.result().items():
+                if cases[path][name] != line:
+                    raise ValueError(f"{name}: review the proof at {path}:{line}")
+                results.append([name, path, line, proof])
+    if report:
+        with report.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            writer.writerow(["declaration", "file", "line", "path"])
+            writer.writerows(sorted(results))
+    print(f"Verified {len(results)} reviewed examples in {len(cases)} files.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, choices=range(1, 5), default=2)
     parser.add_argument("--report", type=Path, help="Write a CSV of verified proof paths")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reviewed-examples", action="store_true", help="verify the example roles")
+    mode.add_argument("--file", action="append", help="restrict to a linked file (repeatable)")
+    mode.add_argument("--self-test", action="store_true", help="run the compiled probe fixture only")
     args = parser.parse_args()
+    if args.reviewed_examples:
+        return check_reviewed_examples(args.jobs, args.report)
+    if args.self_test:
+        check_probe()
+        print("Compiled proof-body fixture passed.")
+        return
     _, contracts = load_contracts()
+    contracts = select_contracts(contracts, args.file)
     cases = defaultdict(set)
     for name, row in contracts.items():
         cases[row["regression"]].add(name)

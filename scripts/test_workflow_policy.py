@@ -32,6 +32,12 @@ class WorkflowPolicyTests(unittest.TestCase):
                 for trigger in AUTOMATIC_TRIGGERS:
                     self.assertNotIn(trigger, block)
 
+    def test_lean_ci_checks_the_compiled_probe_and_all_proof_bodies(self) -> None:
+        workflow = WORKFLOWS[0].read_text(encoding="utf-8")
+        self.assertIn("lake env python3 scripts/check_contract_uses.py --self-test", workflow)
+        self.assertIn("lake env python3 scripts/check_contract_uses.py --jobs 2\n", workflow)
+        self.assertIn("scripts/check_lean_tests.py --all --shard", workflow)
+
     def test_pages_uses_four_stage_parallel_pipeline(self) -> None:
         pages = PAGES.read_text(encoding="utf-8")
         for job in ("plan:", "prepare:", "render:", "merge:", "refresh:", "deploy:"):

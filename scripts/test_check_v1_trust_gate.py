@@ -149,7 +149,8 @@ class LeanInvocationTest(unittest.TestCase):
 
         with self.assertRaisesRegex(TrustGateError, "check_semantics.py"):
             run_audits(gate.ROOT, [], command_runner=fail_review)
-        self.assertEqual(seen[-2:], ["tests/Trust/TheoremInventory.lean",
+        self.assertEqual(seen[-3:], ["tests/Trust/TheoremInventory.lean",
+                                    "tests/Trust/RoleInventory.lean",
                                     "scripts/check_semantics.py"])
 
 

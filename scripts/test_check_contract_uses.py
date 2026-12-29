@@ -25,6 +25,22 @@ class ContractUseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reserved"):
             audit.instrument("theorem contractProofAt2 : True := trivial")
 
+    def test_only_targeted_proofs_are_instrumented_in_mixed_files(self):
+        source = "example : Nat := 1\nexample : True := trivial\n"
+        copy, lines = audit.instrument(source, {2})
+        self.assertEqual(lines, {2})
+        self.assertIn("example : Nat := 1", copy)
+        with self.assertRaisesRegex(ValueError, "missing recorded"):
+            audit.instrument(source, {2, 3})
+
+    def test_filter_checks_all_targets_in_a_changed_file(self):
+        records = {"A": {"regression": "One.lean"}, "B": {"regression": "One.lean"},
+                   "C": {"regression": "Two.lean"}}
+        self.assertEqual(set(audit.select_contracts(records, ["tests/One.lean"])), {"A", "B"})
+        self.assertEqual(audit.select_contracts(records, None), records)
+        with self.assertRaisesRegex(ValueError, "Unregistered"):
+            audit.select_contracts(records, ["One.lean", "Missing.lean"])
+
     def test_exact_direct_and_transitive_paths(self):
         graph = [["_private.C.0.contractProofAt7", "thm", "A.correct", "helper"],
                  ["helper", "thm", "B.correct"]]
