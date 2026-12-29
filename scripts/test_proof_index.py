@@ -65,6 +65,20 @@ class ProofIndexTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing typed contract'):
             index.load_contracts(self.root)
 
+    def test_contract_needs_linked_regression(self):
+        path = self.copy_inputs()
+        path.write_text(path.read_text().replace('Chapter_13_PointerRotations.lean', ''))
+        with self.assertRaisesRegex(ValueError, 'Missing regression'):
+            index.load_contracts(self.root)
+
+    def test_check_only_and_similar_names_do_not_exercise_the_declaration(self):
+        self.copy_inputs()
+        case = self.root / 'tests' / 'Chapter_02_LineCost_Interface.lean'
+        name = 'CLRS.Chapter02.insertionSortRunningTime_eq_textbook_sum'
+        case.write_text(f'#check {name}\n-- {name}\nexample := {name}_other\n')
+        with self.assertRaisesRegex(ValueError, 'missing use of'):
+            index.load_contracts(self.root)
+
     def test_regression_must_belong_to_its_chapter(self):
         path = self.copy_inputs()
         original = path.read_text()

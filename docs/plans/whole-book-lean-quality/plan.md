@@ -2,7 +2,7 @@
 
 **Baseline** `f3471557a7ffc83f7b95b81e60b64b40a8fb5e76` on `codex/whole-book-reader-audit`.
 
-**Deliverable** One locally verified revision with a section-by-section account of what the Lean results establish, six strengthened proof families and regression coverage for the public claims. [The worklist](sections.csv) gives each mapped section its own review question. All implementation and review items start as planned.
+**Deliverable** One locally verified revision with a section-by-section account of what the Lean results establish, six strengthened proof families and regression coverage for the public claims. [The worklist](sections.csv) gives each mapped section its own review question. The [completion report](results.md) summarizes the checked results and model limits. Baseline counts remain in the ledger for comparison.
 
 ## How to run the plan
 

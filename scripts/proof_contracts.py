@@ -44,6 +44,8 @@ def contract_rows(root: Path = ROOT, *, regressions_only: bool = False) -> list[
             if None in row or None in row.values():
                 raise ValueError(f"Malformed proof contract row on line {reader.line_num}")
             case = row["regression"]
+            if not case and not regressions_only:
+                raise ValueError(f"Missing regression on line {reader.line_num}")
             if case:
                 match = REGRESSION.fullmatch(case)
                 if not match:
@@ -90,14 +92,15 @@ def load_contracts(root=ROOT):
             if not re.search(r":=\s*" + re.escape(name) + r"(?=\s|$)", text):
                 raise ValueError(f"{test}: missing typed contract for {name}")
             regression = row["regression"]
-            if regression:
-                if regression not in cases:
-                    path = root / "tests" / regression
-                    if not path.is_file():
-                        raise ValueError(f"Unknown regression: {regression}")
-                    cases[regression] = strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
-                if name.rsplit(".", 1)[1] not in cases[regression]:
-                    raise ValueError(f"{regression}: missing {name}")
+            if regression not in cases:
+                path = root / "tests" / regression
+                if not path.is_file():
+                    raise ValueError(f"Unknown regression: {regression}")
+                code = strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
+                cases[regression] = re.sub(r"(?m)^[ \t]*#.*$", "", code)
+            short = re.escape(name.rsplit(".", 1)[1])
+            if not re.search(rf"(?<![\w'?!]){short}(?![\w'?!])", cases[regression]):
+                raise ValueError(f"{regression}: missing use of {name}")
             ids.add(key)
             contracts[name] = row
     if len(rows) != len(ids):
