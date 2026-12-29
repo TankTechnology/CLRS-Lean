@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import re
 import subprocess
 import sys
@@ -12,6 +11,10 @@ from collections.abc import Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+from scripts.proof_contracts import regression_cases
+
 CASES = (
     "Chapter_13_PointerRotations.lean",
     "Chapter_14_LCSTabulation.lean",
@@ -28,12 +31,7 @@ BOUNDARY_CASES = (
 
 def review_cases() -> list[str]:
     """Exercise each linked contract and the counterexamples outside the index."""
-    with (ROOT / "docs/literate/proof-contracts.csv").open(encoding="utf-8") as stream:
-        cases = {r["regression"] for r in csv.DictReader(stream) if r["regression"]}
-    for name in cases:
-        if not re.fullmatch(r"Chapter_\d{2}_[A-Za-z0-9_]+\.lean", name):
-            raise ValueError(f"Invalid regression file name: {name}")
-    return sorted(cases.union(BOUNDARY_CASES))
+    return sorted(regression_cases(ROOT).union(BOUNDARY_CASES))
 
 
 def select_tests(args: argparse.Namespace) -> list[Path]:

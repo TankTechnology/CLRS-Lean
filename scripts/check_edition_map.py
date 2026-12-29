@@ -10,6 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from csv_contract import load_strict_dict_rows
+from lean_source import module_source
 from online_material import ONLINE_HEADER, load_online_rows, split_source_modules
 
 
@@ -25,17 +26,6 @@ MAP_HEADER = [
     "coverage_note",
 ]
 VALID_STATES = {"native", "facade", "partial", "not-started", "online-material"}
-
-
-def module_source(root: Path, module: str) -> Path:
-    """Translate a Lean module name to its source file under ``root``.
-
-    The ``CLRSLean`` library lives under ``src/`` (``srcDir := "src"``).
-    """
-    parts = module.split(".")
-    if parts == ["CLRSLean"]:
-        return root / "src" / "CLRSLean.lean"
-    return root.joinpath("src", *parts[:-1], f"{parts[-1]}.lean")
 
 
 def validate_repository(root: Path) -> list[str]:

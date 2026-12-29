@@ -2,13 +2,16 @@
 """Exercise CI and optional Lean test selections without invoking Lean."""
 
 import io
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-import check_lean_tests as runner
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import check_lean_tests as runner
 
 
 class LeanRegressionTests(unittest.TestCase):
@@ -86,6 +89,28 @@ class LeanRegressionTests(unittest.TestCase):
         contracts.write_text("regression\n../Other.lean\n")
         with self.assertRaises(ValueError):
             self.listed("--review")
+
+    def test_review_validates_ownership_before_deduplicating(self) -> None:
+        name = "Chapter_04_Powers.lean"
+        self.touch_tests(name, *runner.BOUNDARY_CASES)
+        contracts = self.root / "docs/literate/proof-contracts.csv"
+        contracts.parent.mkdir(parents=True)
+        contracts.write_text(f"section,regression\n4.1,{name}\n4.2,{name}\n4.3,\n")
+        self.assertEqual(self.listed("--review").count("tests/" + name), 1)
+        contracts.write_text(f"section,regression\n4.1,{name}\n5.1,{name}\n")
+        with self.assertRaisesRegex(ValueError, "Unknown regression"):
+            self.listed("--review")
+
+    def test_review_rejects_malformed_paths_and_columns(self) -> None:
+        contracts = self.root / "docs/literate/proof-contracts.csv"
+        contracts.parent.mkdir(parents=True)
+        for body in ("regression\n", "id\nmissing-regression\n", "section,regression\n4.2\n",
+                     "regression,regression\n,Chapter_04_Powers.lean\n",
+                     "regression\nChapter_04_../Other.lean\n",
+                     "regression\nChapter_04_Powers.lean,extra\n"):
+            contracts.write_text(body)
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                runner.review_cases()
 
     def test_full_workflow_shards_are_disjoint_and_include_non_interfaces(self) -> None:
         self.touch_tests(*(f"Chapter_34_Test{i}.lean" for i in range(13)),

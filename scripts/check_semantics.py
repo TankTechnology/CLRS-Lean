@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 import os
 from pathlib import Path
@@ -14,8 +14,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from scripts.proof_index import add_inventory, load_contracts
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+from scripts.proof_contracts import add_inventory, inventory_rows, load_contracts
 
 REVIEWS = ROOT / "docs/audits/semantic-signals.csv"
 FIELDS = ["declaration", "signal", "detail", "category", "review"]
@@ -33,10 +34,11 @@ class Entry:
     kind: str
 
 
-def public_names(targets):
+def public_names(targets, rows=None):
     """Compare the inventory first. Supplemental names cannot redirect an alias."""
-    with (ROOT / "docs/clrs-theorems.csv").open(encoding="utf-8") as stream:
-        primary = [r["declaration"] for r in csv.DictReader(stream)]
+    if rows is None:
+        rows = inventory_rows(ROOT)
+    primary = [row["declaration"] for row in rows]
     return primary + sorted(set(targets).difference(primary))
 
 
@@ -59,9 +61,14 @@ def parse_scan(names, stream):
         if len(row) != 7:
             raise ValueError(f"Invalid semantic scan row {row}")
         name, module, head, status, hyps, first, kind = row
-        if name in entries or (first and first not in entries):
+        original = entries.get(first)
+        if name in entries or (first and (
+            original is None or original.kind != "theorem" or original.first
+        )):
             raise ValueError(f"Invalid name or alias for {name}")
-        if status not in {"other", "defeq", "distinct"} or kind not in {"theorem", "definition"}:
+        if (not name or not module or not hyps.isdecimal()
+                or status not in {"other", "defeq", "distinct"}
+                or kind not in {"theorem", "definition"}):
             raise ValueError(f"Incomplete scan for {name}")
         entries[name] = Entry(name, module, head, status, int(hyps), first, kind)
     if list(entries) != names or not names:
@@ -108,6 +115,9 @@ def differences(observed, reviews):
 
 
 def write_report(path, targets, contracts, entries, reviews):
+    reasons = defaultdict(list)
+    for (name, _, _), (_, text) in reviews.items():
+        reasons[name].append(text)
     with path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["chapter", "section", "declaration", "module", "kind", "outer_head",
@@ -117,10 +127,9 @@ def write_report(path, targets, contracts, entries, reviews):
             target = targets[name]
             note = contracts.get(name, {})
             section = target.get("inventory", {}).get("section", note.get("section", ""))
-            reasons = [text for (n, _, _), (_, text) in reviews.items() if n == name]
             writer.writerow([target["chapter"], section, name, e.module, e.kind, e.head,
                              e.comparison, e.hypotheses, e.first, note.get("id", ""),
-                             note.get("regression", ""), " ".join(reasons)])
+                             note.get("regression", ""), " ".join(reasons.get(name, ()))])
 
 
 def main():
@@ -130,14 +139,15 @@ def main():
     args = parser.parse_args()
     if args.metadata_only and args.report:
         parser.error("--report requires the Lean scan")
-    targets, contracts = load_contracts()
-    add_inventory(targets)
+    targets, contracts = load_contracts(ROOT)
+    rows = inventory_rows(ROOT)
+    add_inventory(targets, rows=rows)
     reviews = read_reviews(REVIEWS, targets)
     sections = {r["section"] for r in contracts.values()}
     print(f"{len(contracts)} typed contracts in {len(sections)} sections, {len(reviews)} reviews")
     if args.metadata_only:
         return 0
-    entries = inspect(public_names(targets))
+    entries = inspect(public_names(targets, rows))
     if args.report:
         write_report(args.report, targets, contracts, entries, reviews)
     observed = signals(entries)

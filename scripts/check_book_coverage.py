@@ -42,16 +42,18 @@ Run from the repository root:
 from __future__ import annotations
 
 import argparse
-import csv
 import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+from scripts.csv_contract import INVENTORY_HEADER, load_strict_dict_rows
+from scripts.lean_source import module_source, strip_lean_comments_and_strings
 
-# Mirrors check_edition_map.MAP_HEADER and check_progress_csv.HEADER so this
-# module stays self-contained while following the same parsing conventions.
+# These headers match check_edition_map.MAP_HEADER and check_progress_csv.HEADER.
 MAP_HEADER = [
     "chapter_no",
     "section_no",
@@ -84,94 +86,10 @@ COMPLETE_STATUSES = {"main-proof-complete", "main-proof-complete-for-correctness
 ZERO_THEOREM_STATUSES = {"expository", "not-started"}
 
 THEOREM_RE = re.compile(r"\b(?:theorem|lemma)\b")
-INVENTORY_HEADER = ["section_no", "declaration", "module", "line", "type_hash"]
 NAMED_HEAD = re.compile(r"\b(?:theorem|lemma)\s+([^\s(:{\[]+)")
 IMPORT_RE = re.compile(r"^import\s+([A-Za-z0-9_.]+)", re.MULTILINE)
 TOP_LEVEL_SECTION_RE = re.compile(r"^CLRSLean\.FourthEdition\.Chapter_\d+\.Section_[^.]+$")
 SECTION_REF_RE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\b")
-
-
-def module_source(root: Path, module: str) -> Path:
-    """Translate a Lean module name to its source file under ``root``.
-
-    The ``CLRSLean`` library lives under ``src/`` (``srcDir := "src"``).
-    """
-    parts = module.split(".")
-    if parts == ["CLRSLean"]:
-        return root / "src" / "CLRSLean.lean"
-    return root.joinpath("src", *parts[:-1], f"{parts[-1]}.lean")
-
-
-def strip_lean_comments_and_strings(text: str) -> str:
-    """Replace Lean comments and string contents while preserving newlines.
-
-    Mirrors ``check_repository.strip_lean_comments_and_strings`` so the theorem
-    head count never sees prose inside ``/- ... -/`` blocks or strings.
-    """
-    output: list[str] = []
-    i = 0
-    block_depth = 0
-    in_line_comment = False
-    in_string = False
-
-    while i < len(text):
-        pair = text[i : i + 2]
-
-        if in_line_comment:
-            if text[i] == "\n":
-                in_line_comment = False
-                output.append("\n")
-            else:
-                output.append(" ")
-            i += 1
-            continue
-
-        if block_depth:
-            if pair == "/-":
-                block_depth += 1
-                output.extend("  ")
-                i += 2
-            elif pair == "-/":
-                block_depth -= 1
-                output.extend("  ")
-                i += 2
-            else:
-                output.append("\n" if text[i] == "\n" else " ")
-                i += 1
-            continue
-
-        if in_string:
-            if text[i] == "\\" and i + 1 < len(text):
-                output.extend("  ")
-                i += 2
-            elif text[i] == '"':
-                in_string = False
-                output.append(" ")
-                i += 1
-            else:
-                output.append("\n" if text[i] == "\n" else " ")
-                i += 1
-            continue
-
-        if pair == "--":
-            in_line_comment = True
-            output.extend("  ")
-            i += 2
-        elif pair == "/-":
-            block_depth = 1
-            output.extend("  ")
-            i += 2
-        elif text[i] == '"':
-            in_string = True
-            output.append(" ")
-            i += 1
-        else:
-            output.append(text[i])
-            i += 1
-
-    if block_depth:
-        raise SystemExit("Unclosed Lean block comment encountered during coverage scan")
-    return "".join(output)
 
 
 def split_source_modules(raw: str) -> list[str]:
@@ -191,16 +109,10 @@ def _int(row: dict[str, str], field: str) -> int:
 
 
 def load_csv(path: Path, expected_header: list[str]) -> list[dict[str, str]]:
-    if not path.is_file():
-        raise SystemExit(f"missing file: {path.name}")
-    with path.open(newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle)
-        if reader.fieldnames != expected_header:
-            raise SystemExit(
-                f"unexpected header in {path.name}: {reader.fieldnames}; "
-                f"expected {expected_header}"
-            )
-        return list(reader)
+    try:
+        return load_strict_dict_rows(path, expected_header)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
 
 
 def load_map(root: Path) -> list[dict[str, str]]:

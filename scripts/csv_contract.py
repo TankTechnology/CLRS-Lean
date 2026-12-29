@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
+INVENTORY_HEADER = ["section_no", "declaration", "module", "line", "type_hash"]
+
 
 def load_strict_dict_rows(
     path: Path, expected_header: list[str]

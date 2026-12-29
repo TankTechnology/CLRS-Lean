@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import proof_index as index
+from scripts import proof_contracts, proof_index as index
 from scripts.check_lean_tests import CASES
 
 
@@ -17,6 +17,13 @@ class ProofIndexTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
+
+    def test_contract_helpers_are_shared_with_the_audit(self):
+        for name in ("ROOT", "SECTION", "TRUST", "load_contracts", "add_inventory", "section_id"):
+            with self.subTest(name=name):
+                self.assertIs(getattr(index, name), getattr(proof_contracts, name))
+        self.assertEqual(index.section_id("CLRSLean.FourthEdition.Chapter_02.Section_02_3_Test"),
+                         "2.3")
 
     def test_public_contracts(self):
         targets, notes = index.load_contracts()

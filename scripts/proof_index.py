@@ -1,97 +1,24 @@
 """Link the named inventory and chapter checks to Verso definition anchors."""
 from __future__ import annotations
 
-import csv
 from collections import defaultdict
 from html import escape, unescape
 import json
-from pathlib import Path
 import re
 from urllib.parse import quote
 
 from scripts.check_literate_config import FOURTH_EDITION_CHAPTER_TITLES
-from scripts.check_repository import strip_lean_comments_and_strings
 from scripts.inline_chapter_sections import _code_content_bounds
-from scripts.literate_navigation import canonical_sections
+# Keep these names available to existing users of scripts.proof_index.
+from scripts.proof_contracts import ROOT, SECTION, TRUST, add_inventory, load_contracts, section_id
 from scripts.reader_implementation import module_route
 from scripts.reader_layout import TOC_RE
 
-ROOT = Path(__file__).resolve().parents[1]
 INDEX = 'CLRSLean/Status/#proof-index'
-TRUST = re.compile(r'^#assert_axioms[ \t]+(CLRS\.\S+)', re.M)
-SECTION = re.compile(r'\.Chapter_(\d+)\.Section_\d+_(\d+)_')
 # Verso may strip data-binding on large pages. Read the actual ID including
 # the prefix that keeps embedded implementations separate from native proofs.
 CONST = re.compile(r'<span\b(?=[^>]*\bclass="[^"]*\bconst\b[^"]*")[^>]*\sid="([^"]+)"[^>]*>')
 BINDING = re.compile(r'\bdata-binding="const-([^"]+)"')
-
-
-def section_id(module):
-    match = SECTION.search(module)
-    if not match:
-        raise ValueError(f'Not a reader section: {module}')
-    return '.'.join(str(int(part)) for part in match.groups())
-
-
-def load_contracts(root=ROOT):
-    """Validate stable IDs, chapter ownership and links to elaborated examples."""
-    with (root / 'docs/literate/proof-contracts.csv').open(encoding='utf-8', newline='') as stream:
-        rows = list(csv.DictReader(stream))
-    fields = {'id', 'section', 'declaration', 'claim', 'assumptions', 'model', 'cost', 'regression'}
-    if any(set(row) != fields or None in row.values() for row in rows):
-        raise ValueError('Malformed proof contract row')
-    sections = {section_id(module) for module in canonical_sections()}
-    ids, contracts, targets = set(), {}, {}
-    for chapter in range(1, 36):
-        test = f'tests/Trust/Chapter_{chapter:02d}.lean'
-        text = strip_lean_comments_and_strings((root / test).read_text(encoding='utf-8'))
-        names = TRUST.findall(text)
-        if chapter > 1 and not names:
-            raise ValueError(f'No public trust declarations in {test}')
-        for name in names:
-            if name in targets:
-                raise ValueError(f'Duplicate trust declaration: {name}')
-            targets[name] = dict(chapter=chapter, declaration=name, test=test)
-        for row in rows:
-            if row['section'].split('.')[0] != str(chapter):
-                continue
-            name, key = row['declaration'], row['id']
-            if (not re.fullmatch(r'[a-z][a-z0-9-]*', key) or key in ids or name in contracts
-                    or row['section'] not in sections or name not in names
-                    or any(not v.strip() for k, v in row.items() if k != 'regression')):
-                raise ValueError(f'Invalid or duplicate proof contract: {key}')
-            # Lean checks the proposition. This check guards against replacing
-            # the example with a bare #check or a name in a comment.
-            if not re.search(r':=\s*' + re.escape(name) + r'(?=\s|$)', text):
-                raise ValueError(f'{test}: missing typed contract for {name}')
-            regression = row['regression']
-            if regression:
-                if (not re.fullmatch(r"Chapter_[0-9]{2}_[A-Za-z0-9_]+\.lean", regression)
-                        or not regression.startswith(f"Chapter_{chapter:02d}_")
-                        or not (root / "tests" / regression).is_file()):
-                    raise ValueError(f'Unknown regression: {regression}')
-                case = (root / 'tests' / regression).read_text(encoding='utf-8')
-                if name.rsplit('.', 1)[1] not in strip_lean_comments_and_strings(case):
-                    raise ValueError(f'{regression}: missing {name}')
-            ids.add(key)
-            contracts[name] = row
-    if not rows or len(rows) != len(ids):
-        raise ValueError('Missing contracts or unknown chapter')
-    return targets, contracts
-
-
-def add_inventory(targets, root=ROOT):
-    """One primary fourth-edition section per theorem, even for shared sources."""
-    with (root / 'docs/clrs-theorems.csv').open(encoding='utf-8', newline='') as stream:
-        for row in csv.DictReader(stream):
-            name, section = row['declaration'], row['section_no']
-            chapter = int(section.split('.')[0])
-            target = targets.setdefault(name, dict(
-                chapter=chapter, declaration=name, test='tests/Trust/TheoremInventory.lean'))
-            if 'inventory' in target or target['chapter'] != chapter:
-                raise ValueError(f'Duplicate or misplaced inventory declaration: {name}')
-            target['inventory'] = dict(section=section, module=row['module'],
-                                       line=int(row['line']), type_hash=row['type_hash'])
 
 
 def collect_entries(site, modules, targets, contracts):
