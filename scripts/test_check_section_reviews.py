@@ -68,6 +68,57 @@ class SectionReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "chapter contracts"):
             self.check_rows(self.rows, contracts)
 
+    def check_coverage(self, contracts):
+        audit.validate_contract_coverage(self.edition, self.targets, contracts)
+
+    def test_an_extra_contract_cannot_mask_a_missing_section(self):
+        name = "CLRS.Chapter02.insertionSortRunningTime_best_case"
+        extra = dict(id="additional-bound", section="2.2", declaration=name)
+        contracts = {**self.contracts, name: extra}
+        self.check_coverage(contracts)
+        contracts = {k: v for k, v in contracts.items() if v["section"] != "3.2"}
+        self.assertEqual(len(contracts), len(self.contracts))
+        with self.assertRaisesRegex(ValueError, r"Missing contract sections: .*3\.2"):
+            self.check_coverage(contracts)
+
+    def test_rejects_extra_sections(self):
+        with self.assertRaisesRegex(ValueError, r"Unexpected contract sections: .*1\.2"):
+            self.check_coverage({**self.contracts, "CLRS.extra": dict(id="extra", section="1.2")})
+
+    def test_original_and_companion_triples_are_required_even_if_section_survives(self):
+        for key in ("insertion-maximum", "naive-completeness"):
+            contracts = {k: v for k, v in self.contracts.items() if v["id"] != key}
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "triples: .*" + key):
+                self.check_coverage(contracts)
+
+    def test_shared_matrix_declarations_cannot_switch_owners(self):
+        contracts = self.contracts.copy()
+        a = "CLRS.Chapter24.MatrixExecution.fasterOn_shortest"
+        b = "CLRS.Chapter24.MatrixExecution.cycleFloydOn_shortest"
+        contracts[a] = dict(self.contracts[b], declaration=a)
+        contracts[b] = dict(self.contracts[a], declaration=b)
+        with self.assertRaisesRegex(ValueError, "triples: .*squaring-distances"):
+            self.check_coverage(contracts)
+
+    def test_inventory_section_is_binding_even_within_a_chapter(self):
+        name = "CLRS.Chapter02.insertionSort_perm"
+        contracts = {**self.contracts, name: dict(self.contracts[name], section="2.2")}
+        with self.assertRaisesRegex(ValueError, r"belongs to 2\.1"):
+            self.check_coverage(contracts)
+
+    def test_duplicate_primary_in_plan(self):
+        read = audit.load_strict_dict_rows
+
+        def duplicate(path, fields):
+            rows = read(path, fields)
+            if path.name == "candidates.csv":
+                next(r for r in rows if r["role"] == "companion")["role"] = "primary"
+            return rows
+
+        with patch.object(audit, "load_strict_dict_rows", side_effect=duplicate):
+            with self.assertRaisesRegex(ValueError, "one primary"):
+                self.check_coverage(self.contracts)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -33,6 +33,50 @@ TRACKS = {
     "14.4": ("LCS", {"lcs-traceback"}),
 }
 
+PLAN = Path("docs/plans/section-proof-contracts")
+TRIPLE_FIELDS = ["id", "section", "declaration"]
+PLAN_FIELDS = ["batch", "section", "title", "role", "proposed_id", "declaration",
+               "claim_boundary", "regression_case", "regression", "regression_action",
+               "axiom_check", "typed_example", "trust_file", "source_record", "source"]
+
+
+def validate_contract_coverage(edition, targets, contracts, root=ROOT):
+    """Require the frozen contract triples and one primary per previously uncovered section."""
+    main = {r["section_no"] for r in edition if 2 <= int(r["chapter_no"]) <= 35}
+    selected = {t["inventory"]["section"] for t in targets.values() if "inventory" in t}
+    if main != selected:
+        raise ValueError(f"Inventory and edition disagree on sections: {sorted(main ^ selected)}")
+    baseline = load_strict_dict_rows(root / PLAN / "baseline.csv", TRIPLE_FIELDS)
+    planned = load_strict_dict_rows(root / PLAN / "candidates.csv", PLAN_FIELDS)
+    original = {r["section"] for r in baseline}
+    if len(baseline) != 57 or len(original) != 43 or not original <= main:
+        raise ValueError("Incomplete or misplaced original contract baseline")
+    primary = Counter(r["section"] for r in planned if r["role"] == "primary")
+    if (primary != Counter(main - original) or len(planned) != 117
+            or any(r["role"] not in {"primary", "companion"} or r["section"] not in primary
+                   for r in planned)):
+        raise ValueError("Expected one primary per missing section and all companion contracts")
+
+    actual = {r["section"] for r in contracts.values()}
+    if actual != main:
+        raise ValueError(f"Missing contract sections: {sorted(main - actual)}. "
+                         f"Unexpected contract sections: {sorted(actual - main)}")
+    for name, row in contracts.items():
+        owner = targets[name].get("inventory")
+        if owner and owner["section"] != row["section"]:
+            raise ValueError(f"{row['id']}: {name} belongs to {owner['section']}")
+
+    required = [(r["id"], r["section"], r["declaration"]) for r in baseline]
+    required += [(r["proposed_id"], r["section"], r["declaration"]) for r in planned]
+    keys = {key for key, _, _ in required}
+    names = {name for _, _, name in required}
+    if len(keys) != len(required) or len(names) != len(required):
+        raise ValueError("Duplicate contract ID or declaration in the coverage plan")
+    live = {(r["id"], r["section"], name) for name, r in contracts.items()}
+    missing = set(required) - live
+    if missing:
+        raise ValueError(f"Missing or changed contract triples: {sorted(missing)}")
+
 
 def validate(rows, edition, targets, contracts, root=ROOT):
     """Check evidence links. The trust gate elaborates the referenced declarations."""
@@ -49,8 +93,6 @@ def validate(rows, edition, targets, contracts, root=ROOT):
     chapters = {int(sec.partition(".")[0]) for sec in contract_sections.values()}
     if chapters != set(range(2, 36)):
         raise ValueError("Missing chapter contracts")
-    if len(contract_sections) < 48:
-        raise ValueError("Fewer than 48 distinct contracts")
     baseline = set()
     checked_tests = set()
     for row in rows:
@@ -108,6 +150,7 @@ def validate(rows, edition, targets, contracts, root=ROOT):
         raise ValueError("Incomplete selected theorem baseline")
     if len(baseline) != 34:
         raise ValueError("Incomplete baseline contract inventory")
+    validate_contract_coverage(edition, targets, contracts, root)
 
 
 def main():
@@ -116,8 +159,9 @@ def main():
     add_inventory(targets)
     validate(rows, load_map(ROOT), targets, contracts)
     counts = Counter(row["status"] for row in rows)
+    covered = {r["section"] for r in contracts.values()}
     print(f"Section reviews OK ({counts['verified']} verified, {counts['scoped']} scoped, "
-          f"{len(contracts)} linked contracts)")
+          f"{len(contracts)} linked contracts in {len(covered)} sections)")
 
 
 if __name__ == "__main__":

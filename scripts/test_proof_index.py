@@ -79,6 +79,32 @@ class ProofIndexTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing use of'):
             index.load_contracts(self.root)
 
+    def test_inferred_example_does_not_pin_a_result_type(self):
+        self.copy_inputs()
+        case = self.root / 'tests/Trust/Chapter_02.lean'
+        name = 'CLRS.Chapter02.insertionSort_perm'
+        text = case.read_text().replace('  ' + name + ' xs', '  insertionSort_perm xs')
+        case.write_text(text + f'\nexample (xs : List Nat) := {name} xs\n')
+        with self.assertRaisesRegex(ValueError, 'missing typed contract for ' + name):
+            index.load_contracts(self.root)
+
+    def test_same_named_declarations_need_the_right_namespace(self):
+        self.copy_inputs()
+        for file, old, new in [
+            ('14_IntervalExecution', 'OBST.Execution.executePlan_correct',
+             'MatrixChainExecution.executePlan_correct'),
+            ('32_CachedExecution', 'RKExecution.execute_correct', 'DFAExecution.execute_correct'),
+            ('32_CachedExecution', 'DFAExecution.execute_correct', 'execute_correct'),
+            ('35_VertexCoverLP', 'VertexCoverLP.execute_correct', 'RKExecution.execute_correct'),
+        ]:
+            case = self.root / 'tests' / f'Chapter_{file}.lean'
+            text = case.read_text()
+            with self.subTest(file=file, old=old):
+                case.write_text(text.replace(old, new))
+                with self.assertRaisesRegex(ValueError, 'missing use of .*' + old):
+                    index.load_contracts(self.root)
+            case.write_text(text)
+
     def test_regression_must_belong_to_its_chapter(self):
         path = self.copy_inputs()
         original = path.read_text()
