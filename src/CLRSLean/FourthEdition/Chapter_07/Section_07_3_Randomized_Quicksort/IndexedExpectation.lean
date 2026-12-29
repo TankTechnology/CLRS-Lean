@@ -1,3 +1,4 @@
+import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort
 import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.IndexedQuicksort
 
 /-!
@@ -88,20 +89,11 @@ private theorem average_cost (hn : 2 ≤ n) {f : Fin n → Fin n} (hf : Function
   field_simp
   ring
 
-private theorem mean_const {α : Type} (t : Choices α) (c : ℚ) :
-    t.mean (fun _ => c) = c := by
-  induction t with
-  | done => rfl
-  | pick n hn next ih =>
-    simp only [Choices.mean, ih, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      nsmul_eq_mul]
-    field_simp
-
 /-- Averaging cannot improve the all-equal case. -/
 theorem mean_equal_keys (v : Nat) (hb : lo + n ≤ a.size)
     (he : segment a lo n = List.replicate n v) :
     (program n a lo n).mean (fun o => o.comparisons) = (n * (n - 1) : Nat) / (2 : ℚ) := by
-  refine Eq.trans ?_ (mean_const (program n a lo n) _)
+  refine Eq.trans ?_ ((program n a lo n).mean_const _)
   apply (program_correct n le_rfl hb).mean_congr
   intro o ho
   have hc := ho.equalKeys v (by

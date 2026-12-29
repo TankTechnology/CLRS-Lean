@@ -1,5 +1,5 @@
 import CLRSLean.FourthEdition.Chapter_07.Section_07_1_Description_Of_Quicksort
-import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort
+import CLRSLean.Probability.Choices
 
 /-!
 # Indexed randomized quicksort
@@ -16,78 +16,14 @@ Counter values include self-swaps and the exchange that selects the pivot.
 
 namespace CLRS.Chapter07.Indexed
 
-/-! ## Finite decision trees -/
-
-/-- A node branches over precisely the legal offsets of its current subarray. -/
-inductive Choices (α : Type) where
-  | done (x : α)
-  | pick (n : Nat) (hn : 0 < n) (next : Fin n → Choices α)
-
-/-- The arguments are the number of earlier draws and the current interval length. -/
-abbrev Schedule := Nat → (n : Nat) → 0 < n → Fin n
+-- Preserve the original qualified names for users of the indexed API.
+export CLRS.Probability (Choices Schedule)
 
 namespace Choices
-
-variable {α β : Type}
-
-/-- Interpret the draws in execution order. -/
-def run (s : Schedule) (k : Nat) : Choices α → α
-  | .done x => x
-  | .pick n hn next => run s (k + 1) (next (s k n hn))
-
-/-- Continue an execution at each possible leaf, preserving earlier draws. -/
-def bind (t : Choices α) (f : α → Choices β) : Choices β :=
-  match t with
-  | .done x => f x
-  | .pick n hn next => .pick n hn fun i => (next i).bind f
-
-/-- A postcondition on every possible result. -/
-def All (t : Choices α) (p : α → Prop) : Prop :=
-  match t with
-  | .done x => p x
-  | .pick _ _ next => ∀ i, (next i).All p
-
-theorem All.run {t : Choices α} {p : α → Prop} (h : t.All p)
-    (s : Schedule) (k : Nat) : p (t.run s k) := by
-  induction t generalizing k with
-  | done => exact h
-  | pick n hn next ih => exact ih (s k n hn) (h _) (k + 1)
-
-theorem All.bind {t : Choices α} {p : α → Prop} {f : α → Choices β} {q : β → Prop}
-    (h : t.All p) (hf : ∀ x, p x → (f x).All q) : (t.bind f).All q := by
-  induction t with
-  | done x => exact hf x h
-  | pick n hn next ih => exact fun i => ih i (h i)
-
-/-- The uniform conditional law at each node gives each offset mass 1/n. -/
-def mean (t : Choices α) (f : α → ℚ) : ℚ :=
-  match t with
-  | .done x => f x
-  | .pick n _ next => (∑ i, (next i).mean f) / n
-
-theorem mean_bind (t : Choices α) (f : α → Choices β) (g : β → ℚ) :
-    (t.bind f).mean g = t.mean (fun x => (f x).mean g) := by
-  induction t with
-  | done => rfl
-  | pick n hn next ih => simp only [bind, mean, ih]
-
-theorem mean_add_const (t : Choices α) (f : α → ℚ) (c : ℚ) :
-    t.mean (fun x => c + f x) = c + t.mean f := by
-  induction t with
-  | done => rfl
-  | pick n hn next ih =>
-    simp only [mean, ih, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul]
-    field_simp
-
-theorem All.mean_congr {t : Choices α} {p : α → Prop} {f g : α → ℚ}
-    (h : t.All p) (heq : ∀ x, p x → f x = g x) : t.mean f = t.mean g := by
-  induction t with
-  | done x => exact heq x h
-  | pick n hn next ih =>
-    rw [mean, mean]
-    exact congrArg (· / (n : ℚ)) (Finset.sum_congr rfl fun i _ => ih i (h i))
-
+export CLRS.Probability.Choices (done pick run bind All mean mean_bind mean_add_const)
+namespace All
+export CLRS.Probability.Choices.All (run bind mean_congr)
+end All
 end Choices
 
 /-! ## Local reasoning on subarrays -/

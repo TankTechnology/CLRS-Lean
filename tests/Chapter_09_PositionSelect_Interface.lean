@@ -2,7 +2,7 @@ import CLRSLean.FourthEdition.Chapter_09
 
 /-! Test position-driven selection and the comparison counter with duplicates. -/
 
-open CLRS.Chapter07.Indexed (Schedule)
+open CLRS.Probability (Schedule)
 open CLRS.Chapter09 CLRS.Chapter09.PositionSelect
 
 private def firstOffset : Schedule := fun _ _ h => ⟨0, h⟩
@@ -26,3 +26,13 @@ example (s : Schedule) (xs : List Nat) (k : Nat) :
 
 example (xs : List Nat) (k : Nat) : expectedComparisons k xs ≤ 8 * xs.length :=
   expectedComparisons_linear k xs
+
+-- A draw at the second level occurs on just one branch. Uniform draws
+-- give the first leaf probability 1/2, even though there are three leaves.
+private def uneven : CLRS.Probability.Choices Nat :=
+  .pick 2 (by decide) fun i =>
+    if i.val = 0 then .done 0 else .pick 2 (by decide) fun j => .done (j.val + 1)
+
+example : uneven.run firstOffset 0 = 0 := by decide
+example : uneven.mean (fun x => x) = 3 / 4 := by
+  norm_num [uneven, CLRS.Probability.Choices.mean, Fin.sum_univ_succ]
