@@ -1,4 +1,4 @@
-import CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs
+import CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs
 
 /-!
 # Joint size and step bound for the Cook–Levin compiler

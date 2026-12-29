@@ -501,3 +501,9 @@ end ArrayQueue
 
 end Chapter10
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Bounded stack responses](CLRSLean/FourthEdition/Chapter_10/Section_10_1_Simple_Array_Based_Data_Structures/StackTrace/)
+-/

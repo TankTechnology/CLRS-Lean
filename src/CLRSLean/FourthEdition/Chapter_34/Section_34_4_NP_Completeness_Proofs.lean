@@ -1,3 +1,4 @@
+import CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs.CompilerBudget
 import CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs
 import CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.SAT.Verification
 import CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.ThreeCNF.Verification
@@ -21,4 +22,10 @@ reductions in the textbook chain.
 ## Implementation source
 
 See [the complete theorem-bearing source](CLRSLean/Chapter_34/Section_34_4_NP_Completeness_Proofs/).
+-/
+
+/-!
+## Related proofs and executions
+
+* [Polynomial budget for the encoded circuit](CLRSLean/FourthEdition/Chapter_34/Section_34_4_NP_Completeness_Proofs/CompilerBudget/)
 -/

@@ -1134,3 +1134,9 @@ theorem suffixArrayQueryWork_isBigO_logn (m : ℕ) :
 
 end Chapter32
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Queries on a reusable suffix index](CLRSLean/FourthEdition/Chapter_32/Section_32_5_Suffix_Arrays/Index/)
+-/

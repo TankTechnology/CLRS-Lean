@@ -991,3 +991,9 @@ theorem perfectHash_expected_construction_time_le_const_n {n : ℕ} (hn : 0 < n)
 
 end Chapter11
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Perfect hashing on external keys](CLRSLean/FourthEdition/Chapter_11/Section_11_5_Perfect_Hashing/ExternalKeys/)
+-/

@@ -536,3 +536,9 @@ theorem bellmanFordWork_le : G.bellmanFordWork ≤ Fintype.card V * G.edges.card
 end WeightedGraph
 end Chapter24
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Negative-cycle witnesses from path labels](CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford/CertifiedFailure/)
+-/

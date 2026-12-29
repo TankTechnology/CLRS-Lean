@@ -324,3 +324,9 @@ theorem lloyd_iteration_cost_le (P : Fin n → E) (C : Clustering n k E) (hk : 0
 end KMeans
 
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Lloyd iteration over rational points](CLRSLean/FourthEdition/Chapter_33/Section_33_1_Clustering/Rational/)
+-/

@@ -1927,3 +1927,9 @@ end FiniteGraph
 
 end MST
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Kruskal from unsorted edges](CLRSLean/FourthEdition/Chapter_21/Section_21_2_Kruskal_And_Prim/SortedKruskal/)
+-/

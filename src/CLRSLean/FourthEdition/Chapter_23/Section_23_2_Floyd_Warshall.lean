@@ -865,3 +865,9 @@ theorem floydWarshall_O_cubed (G : WeightedGraph V) :
 end WeightedGraph
 end Chapter24
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Complete shortest-path reconstruction](CLRSLean/FourthEdition/Chapter_23/Section_23_2_Floyd_Warshall/Reconstruction/)
+-/

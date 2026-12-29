@@ -419,3 +419,9 @@ theorem realLogScale_seven_two (n : ℕ) :
 
 end Chapter04
 end CLRS
+
+/-!
+## Related proofs and executions
+
+* [Zero padding and scalar work](CLRSLean/FourthEdition/Chapter_04/Section_04_2_Strassen_Algorithm/PaddedExecution/)
+-/

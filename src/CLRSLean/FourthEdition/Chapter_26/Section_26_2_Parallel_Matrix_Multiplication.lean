@@ -31,3 +31,9 @@ Status: `proved` in the scalar and fork/join model. Functional zero extension,
 reindexing, and cropping carry no charge. The model excludes physical copying,
 allocation, and runtime scheduling.
 -/
+
+/-!
+## Related proofs and executions
+
+* [Seven parallel products](CLRSLean/FourthEdition/Chapter_26/Section_26_2_Parallel_Matrix_Multiplication/SevenProducts/)
+-/
