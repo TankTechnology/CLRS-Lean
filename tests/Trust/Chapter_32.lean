@@ -28,3 +28,59 @@ example {α : Type} [BEq α] [DecidableEq α] [LawfulBEq α] [Inhabited α]
     r.positions = CLRS.Chapter32.naiveMatcher T P ∧
     r.preparation + r.matching ≤ 2 * P.length + 2 * T.length + 1 :=
   CLRS.Chapter32.KMPExecution.execute_correct P T
+
+-- §32.1 The naive string-matching algorithm
+#assert_axioms CLRS.Chapter32.naiveMatcher_sound
+open CLRS.Chapter32 in
+example {α : Type} [BEq α] [DecidableEq α] (T P : Text α) :
+    ∀ s ∈ naiveMatcher T P, matchesAt T P s = true :=
+  CLRS.Chapter32.naiveMatcher_sound T P
+
+#assert_axioms CLRS.Chapter32.naiveMatcher_complete
+open CLRS.Chapter32 in
+example {α : Type} [BEq α] [DecidableEq α] (T P : Text α) (s : ℕ) :
+    matchesAt T P s = true → s ∈ naiveMatcher T P :=
+  CLRS.Chapter32.naiveMatcher_complete T P s
+
+-- §32.2 The Rabin–Karp algorithm
+open CLRS.Chapter32 in
+example {α : Type} [BEq α] [DecidableEq α] [LawfulBEq α] [Inhabited α]
+    (T P : Text α) (d q : ℕ) (val : α → ℕ) :
+    0 < q →
+      (RKExecution.execute T P d q val).positions =
+        naiveMatcher T P :=
+  CLRS.Chapter32.RKExecution.execute_correct T P d q val
+
+open CLRS.Chapter32 in
+example {α : Type} [BEq α] [DecidableEq α] [LawfulBEq α] [Inhabited α]
+    (T P : Text α) (d q : ℕ) (val : α → ℕ) :
+    0 < List.length P →
+      List.length P ≤ List.length T →
+        RKExecution.chargedWork
+            (RKExecution.execute T P d q val) =
+          6 * List.length P + 7 * (List.length T - List.length P) +
+            (rabinKarpRolling T P d q val).2 :=
+  CLRS.Chapter32.RKExecution.execute_chargedWork T P d q val
+
+-- §32.3 String matching with finite automata
+open CLRS.Chapter32 in
+example {α : Type} [BEq α] [DecidableEq α] [LawfulBEq α] (alphabet : List α)
+    (P T : Text α) :
+    (∀ c ∈ T, c ∈ alphabet) →
+      (DFAExecution.execute alphabet P T).positions =
+        naiveMatcher T P :=
+  CLRS.Chapter32.DFAExecution.execute_correct alphabet P T
+
+open CLRS.Chapter32 in
+example {α : Type} [BEq α] [DecidableEq α] [LawfulBEq α] (alphabet : List α)
+    (P T : Text α) :
+    (DFAExecution.execute alphabet P T).transitions = List.length T :=
+  CLRS.Chapter32.DFAExecution.execute_transitions alphabet P T
+
+-- §32.5 Suffix arrays
+#assert_axioms CLRS.Chapter32.suffixArrayRange_mem_iff
+open CLRS.Chapter32 in
+example {α : Type} [LinearOrder α] (t p : Text α) (i : ℕ) :
+    i ∈ suffixArrayRange t p ↔
+      i < List.length t ∧ isPrefix p (suffixAt t i) :=
+  CLRS.Chapter32.suffixArrayRange_mem_iff t p i

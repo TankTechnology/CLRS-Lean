@@ -33,4 +33,7 @@ namespace CLRS.Chapter34
 #check generalCLIQUE_npComplete
 #check CLIQUE_npComplete
 
+example : PolyTimeVerifiable CLIQUE := CLIQUE_npComplete.1
+example : NPHard CLIQUE := CLIQUE_npComplete.2
+
 end CLRS.Chapter34
