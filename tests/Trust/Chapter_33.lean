@@ -10,3 +10,6 @@ import CLRSLean.FourthEdition.Chapter_33
 #assert_axioms CLRS.KMeans.lloyd_iteration_cost_le
 #assert_axioms CLRS.MultiplicativeWeights.totalExpectedLoss_le
 #assert_axioms CLRS.GradientDescent.avgIterate_suboptimality_le
+
+#assert_axioms CLRS.GradientDescent.avgIterate_horizon_rate
+#assert_axioms CLRS.GradientDescent.objectiveGap_tendsto_zero

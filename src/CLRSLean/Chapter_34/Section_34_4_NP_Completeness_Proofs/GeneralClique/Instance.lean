@@ -4,7 +4,7 @@ import Mathlib
 # General graph-plus-k CLIQUE instances
 
 This module gives the mathematical model for the textbook CLIQUE decision
-problem.  An undirected edge is stored once, with its smaller endpoint first.
+problem.  Repeated records are allowed. Each lists the smaller endpoint first.
 
 Main definitions:
 

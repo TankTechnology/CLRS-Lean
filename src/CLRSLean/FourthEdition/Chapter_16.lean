@@ -29,7 +29,7 @@ The supporting implementation pages remain available outside the main sidebar:
 
 * [Stack and Counter Examples](CLRSLean/FourthEdition/Chapter_16/Section_16_1_Amortized_Framework/Section_16_2_Stack_And_Counter/)
 * [Stack Execution and Linear Work](CLRSLean/FourthEdition/Chapter_16/Section_16_1_Amortized_Framework/Section_16_2_Stack_And_Counter/StackExecution/)
-* [Mutable-Array Tables and Sharper Potential](CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables/)
+* [Array Tables and Sharper Potential](CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables/)
 
 ## Coverage boundary
 
@@ -45,7 +45,8 @@ work. This excludes allocation and element-representation internals.
 §16.4 includes the sharper load-factor
 potential with constant `≤ 3` insert/delete amortized bounds and the
 interleaved insert/delete trace amortized analysis (`≤ 3n` total cost from the
-empty table).  The namespace migration `CLRS.Chapter17` → `CLRS.Chapter16` is
+empty table). The trace charges logical copies. Array insertion appends to
+the live prefix and records a separate capacity. The namespace migration `CLRS.Chapter17` → `CLRS.Chapter16` is
 tracked chapter by chapter.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
