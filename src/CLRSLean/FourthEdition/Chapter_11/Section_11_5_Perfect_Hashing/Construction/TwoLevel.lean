@@ -10,8 +10,8 @@ The measured indexed-operation work has conditional expectation at most nine
 times {lit}`constructionCost` and unconditional expectation below {lit}`45 * n`.
 
 Secondary tables hash and store local bucket indices. Original payload buckets
-remain in the result; converting an original query key to its local index is a
-separate representation boundary. This does not claim constant-time hashing on
+remain in the result. The {lit}`Lookup` companion adds a dense index to resolve
+an original key to its local index. This does not claim constant-time hashing on
 an arbitrary original key universe or machine runtime for persistent arrays.
 -/
 

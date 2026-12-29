@@ -73,5 +73,24 @@ private theorem priorityQueue_state_bundle :
 
 #assert_axioms priorityQueue_state_bundle
 
+#assert_axioms CLRS.Chapter06.arrayHeapIncreaseKey?_active_correct
+#assert_axioms CLRS.Chapter06.arrayHeapExtractMax?_active_correct
+#assert_axioms CLRS.Chapter06.arrayHeapDelete?_active_correct
+
+example {a : List Nat} {n i : Nat} (ha : CLRS.Chapter06.ArrayMaxHeap a n) (hi : i < n) :
+    ∃ rest k, CLRS.Chapter06.arrayHeapDelete? a n i =
+        some (CLRS.Chapter06.valAt a i, rest, k) ∧
+      k + 1 = n ∧ CLRS.Chapter06.ArrayMaxHeap rest k ∧
+      (CLRS.Chapter06.valAt a i :: rest.take k).Perm (a.take n) ∧
+      rest.drop n = a.drop n :=
+  CLRS.Chapter06.arrayHeapDelete?_active_correct ha hi
+
 example : CLRS.Chapter06.arrayHeapSortInPlace [4, 1, 3, 2] = [1, 2, 3, 4] := by
   decide
+
+#assert_axioms CLRS.IndexedQueue.Heap.Represents.minimum
+#assert_axioms CLRS.IndexedQueue.Heap.Represents.no_live
+#assert_axioms CLRS.IndexedQueue.Heap.Represents.sync
+#assert_axioms CLRS.IndexedQueue.Heap.build_rep
+#assert_axioms CLRS.IndexedQueue.Heap.change_work
+#assert_axioms CLRS.IndexedQueue.Heap.sync_work

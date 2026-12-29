@@ -25,3 +25,9 @@ import CLRSLean.FourthEdition.Chapter_28
 
 example : CLRS.Chapter28.substitutionCost 4 = 8 := by
   norm_num [CLRS.Chapter28.substitutionCost]
+
+#assert_axioms CLRS.Chapter28.inverseWithCost_correct
+#assert_axioms CLRS.Chapter28.inverseWithCost_success
+#assert_axioms CLRS.Chapter28.inverseWithCost_work_le
+#assert_axioms CLRS.Chapter28.inverseWithCost_failure
+#assert_axioms CLRS.Chapter28.inverseWithCost_eq_none_iff

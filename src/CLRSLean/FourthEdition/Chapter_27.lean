@@ -1,3 +1,4 @@
+import CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.Capacity
 import CLRSLean.FourthEdition.Chapter_27.Section_27_1_Waiting_For_Elevator
 import CLRSLean.FourthEdition.Chapter_27.Section_27_2_Maintaining_A_Search_List
 import CLRSLean.FourthEdition.Chapter_27.Section_27_3_Online_Caching
@@ -37,7 +38,10 @@ evictions. {lit}`Schedule` describes future-dependent offline traces separately.
 
 {lit}`Schedule.lru_k_competitive` proves the actual LRU miss bound against every
 legal offline schedule. {lit}`Policy.lru_k_competitive` follows for actual online
-policy runs. The actual phase-based offline execution is a valid schedule.
+policy runs. The phase-based offline execution is a valid schedule.
+In [§15.4](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Capacity/),
+{lit}`CLRS.Caching.Belady.lru_le_belady` specializes the comparison to the
+computed optimum for the same requests and positive capacity.
 {lit}`Policy.no_real_competitive` proves that for every real ratio
 {lit}`0 ≤ c < k` and every real additive constant there is a nonempty request
 sequence defeating that ratio. The witness length grows with the constant;

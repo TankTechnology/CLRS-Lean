@@ -1,5 +1,6 @@
 import CLRSLean.FourthEdition.Chapter_09.Section_09_1_Minimum_And_Maximum
 import CLRSLean.FourthEdition.Chapter_09.Section_09_2_Selection_In_Expected_Linear_Time
+import CLRSLean.FourthEdition.Chapter_09.Section_09_2_Selection_In_Expected_Linear_Time.PositionExpectation
 import CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time
 import CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.Randomized_Select
 
@@ -23,7 +24,10 @@ for the advertised functional and comparison-cost models: RANDOMIZED-SELECT
 has a schedule-driven path cost, fresh per-call uniform choices, a bridge to
 the CLRS larger-side majorizer, and expected partition-work cost at most
 {lit}`4 * c * n`; recursive median-of-medians SELECT has an end-to-end cost at
-most {lit}`100n`.
+most {lit}`100n`. The position-based selector also samples directly from
+the current unsorted list. It inspects at most {lit}`4n` keys and performs
+at most {lit}`8n` binary key comparisons in expectation, including on
+inputs with duplicates.
 
 ## Sections
 
@@ -31,6 +35,10 @@ most {lit}`100n`.
   comparison bound.
 * 9.2 proves duplicate-aware rank selection, pivot-style SELECT correctness,
   schedule-cost erasure, and the fresh-choice randomized expected-cost bridge.
+  The [position-based selector](CLRSLean/FourthEdition/Chapter_09/Section_09_2_Selection_In_Expected_Linear_Time/PositionSelect/)
+  partitions the input in one traversal and records the comparisons made
+  on each branch. Its [expectation proof](CLRSLean/FourthEdition/Chapter_09/Section_09_2_Selection_In_Expected_Linear_Time/PositionExpectation/)
+  transfers the rank recurrence by summing over the same pivot occurrences.
 * 9.3 proves recursive median-of-medians SELECT correctness and its complete
   worst-case comparison bound.
 
@@ -43,20 +51,22 @@ The chapter's main public results are
 {lit}`CLRS.Chapter09.randomizedSelectExpectedCostFuel_succ`,
 {lit}`CLRS.Chapter09.randomizedSelectExpectedCost_le_randSelectExpectedCost`,
 {lit}`CLRS.Chapter09.randomizedSelectExpectedCost_linear_bound`,
+{lit}`CLRS.Chapter09.PositionSelect.select_success`,
+{lit}`CLRS.Chapter09.PositionSelect.select_erase`,
+{lit}`CLRS.Chapter09.PositionSelect.mean_scanned`,
+{lit}`CLRS.Chapter09.PositionSelect.expectedComparisons_linear`,
 {lit}`CLRS.Chapter09.recursiveMedianOfMediansSelect?_correct`, and
 {lit}`CLRS.Chapter09.recursiveMedianOfMediansComparisonCost_linear_bound`.
 The proof map records the supporting theorem inventory.
 
 ## Completion boundary
 
-The chapter is complete for pure functional correctness and CLRS comparison
-costs.  The RANDOMIZED-SELECT metric charges only
-{lit}`c * currentLength`; it does not charge the internal
-specification implementation of {lit}`selectByRank?`, random-number generation,
-list primitives, or RAM operations, and it does not identify the nested process
-with a flat distribution on variable-length schedules.  Mutable arrays,
-in-place partitioning, a concrete RNG, and hardware-level accounting are later
-implementation refinements and do not reopen this theorem boundary.
+The rank-based recurrence charges {lit}`c * currentLength` per visited list.
+The position-based selector uses the sampled index directly and counts
+partition inspections and binary key comparisons. Both models use fresh
+conditional uniform choices. Neither accounts for random-number generation,
+list indexing, memory allocation or hardware costs. The selection routines
+use lists and do not implement mutable in-place partitioning.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

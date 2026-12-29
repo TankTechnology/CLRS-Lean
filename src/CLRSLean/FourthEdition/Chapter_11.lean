@@ -121,10 +121,17 @@ expectation at most `9 * constructionCost`, and nested uniform expectation below
 {lit}`perfectHash_expected_construction_time_le_const_n` bounds the abstract
 budget itself by `5n`; it is not the executed counter.
 
-This SUHA construction samples functions on local bucket indices. Conversion
-from arbitrary original-key queries to constant-time hash programs, hash-code
-generation, persistent allocation, and machine arithmetic are not established
-by these execution bounds.
+The [indexed constructor](CLRSLean/FourthEdition/Chapter_11/Section_11_5_Perfect_Hashing/Construction/Lookup/)
+adds a dense rank array and indexed payload rows. {lit}`buildIndexed_space`
+counts `3n` additional cells. The extra pass costs `5n` counted operations, so
+{lit}`expected_buildIndexed_work_lt` gives an expected bound below `50n` for
+positive `n`. {lit}`buildIndexed_lookup` takes an original `Fin n` key and follows
+the selected secondary slot to the stored payload in exactly five indexed reads.
+For other key types, {lit}`buildIndexed_lookupKey` checks a supplied vector of
+`n` keys in at most one more probe. Correctness requires an encoder recovering
+the position of every stored key. Nonmembers may collide. These bounds exclude
+generation and evaluation of hash programs, encoding and equality costs,
+persistent allocation and machine arithmetic.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

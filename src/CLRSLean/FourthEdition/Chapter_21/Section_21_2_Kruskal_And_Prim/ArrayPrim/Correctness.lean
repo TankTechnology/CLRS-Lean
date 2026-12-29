@@ -52,7 +52,7 @@ theorem Invariant.stop_covers {G : FiniteGraph (Fin n) E} {adj : Adjacency G}
     simp at hm
 
 omit [LinearOrder E] in
-private theorem endpoints_insert {G : Graph (Fin n) E} {S : Finset (Fin n)} {e : E}
+theorem endpoints_insert {G : Graph (Fin n) E} {S : Finset (Fin n)} {e : E}
     (hc : G.Crosses S e) :
     G.src e ∈ insert (outsideVertex G S e) S ∧
       G.dst e ∈ insert (outsideVertex G S e) S := by

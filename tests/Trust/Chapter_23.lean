@@ -1,3 +1,4 @@
+import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.Sparse
 import CLRSLean.Audit.Axioms
 import CLRSLean.FourthEdition.Chapter_23
 
@@ -26,3 +27,11 @@ example (G : CLRS.Chapter24.WeightedGraph (Fin 3)) : G.floydWarshallCost = 27 :=
 #assert_axioms CLRS.Chapter24.JohnsonExecution.johnsonStored_correct
 #assert_axioms CLRS.Chapter24.JohnsonExecution.johnsonStored_work_le_polynomial
 #assert_axioms CLRS.Chapter24.JohnsonExecution.johnsonStored_row
+
+#assert_axioms CLRS.Chapter24.WeightedGraph.johnson_bellmanFord_eq_none_iff
+#assert_axioms CLRS.Chapter24.WeightedGraph.sparseJohnson_eq_none_iff
+#assert_axioms CLRS.Chapter24.WeightedGraph.sparseJohnson_success_spec
+#assert_axioms CLRS.Chapter24.WeightedGraph.sparseJohnson_read
+#assert_axioms CLRS.Chapter24.WeightedGraph.sparseJohnson_cost_eq
+#assert_axioms CLRS.Chapter24.WeightedGraph.sparseJohnson_cost_le
+#assert_axioms CLRS.Chapter24.WeightedGraph.sparseJohnsonBudget_le

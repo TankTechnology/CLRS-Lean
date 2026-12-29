@@ -1,3 +1,4 @@
+import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.Sparse
 import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.Execution
 
 open CLRS.Chapter24
@@ -103,4 +104,55 @@ example (G : WeightedGraph (Fin n)) (hNC : G.NoNegCycle) (i j : Fin n) :
 
 #print axioms johnsonStored_correct
 #print axioms johnsonStored_work_le
+end JohnsonExecutionTests
+
+namespace JohnsonExecutionTests
+
+def negativeRows : negative.SparseRows where
+  data := #v[[1], []]
+  mem := by decide
+  nodup := by decide
+
+example : ∃ a, (negative.sparseJohnson negativeRows).1 = some a ∧
+    a[0][1] = (-7 : WithTop ℝ) ∧ a[1][0] = ⊤ := by
+  obtain ⟨a,ha,hget⟩ := negative.sparseJohnson_read negativeRows negative_noNegCycle
+  refine ⟨a,ha,?_,?_⟩
+  · have he := (hget 0 1).trans (johnsonStored_read negative negative_noNegCycle 0 1).symm
+    rw [johnsonStored_eq_relaxDist negative negative_noNegCycle] at he
+    have hp : negative.preds 1 = {0} := by decide
+    simp only [relaxDist, relaxStep, hp, Finset.inf_singleton] at he
+    norm_num [negative] at he
+    exact he
+  · have he := (hget 1 0).trans (johnsonStored_read negative negative_noNegCycle 1 0).symm
+    rw [johnsonStored_eq_relaxDist negative negative_noNegCycle] at he
+    norm_num [relaxDist, relaxStep, preds, negative, Finset.univ_fin2] at he
+    exact he
+
+/-- The super-source detects a negative self-loop even when vertex 0 cannot. -/
+def isolated : WeightedGraph (Fin 2) where
+  edges := {(1,1)}
+  w := fun _ _ => -1
+
+def isolatedRows : isolated.SparseRows where
+  data := #v[[], [1]]
+  mem := by decide
+  nodup := by decide
+
+example : isolated.sparseJohnson isolatedRows = (none, 9) := by
+  have hbad : ¬ isolated.NoNegCycle := by
+    intro h
+    have bad := h 1 [1,1] ⟨by simp [Adj, isolated], rfl, rfl⟩
+    norm_num [isolated] at bad
+  simpa [isolated] using isolated.sparseJohnson_failed isolatedRows hbad
+
+def emptyRows : empty.SparseRows where
+  data := #v[]
+  mem := by intro u; exact Fin.elim0 u
+  nodup := by intro u; exact Fin.elim0 u
+
+example : empty.sparseJohnson emptyRows = (some #v[], 0) := by
+  have hNC : empty.NoNegCycle := fun v => Fin.elim0 v
+  rw [empty.sparseJohnson_succeeded emptyRows hNC]
+  rfl
+
 end JohnsonExecutionTests

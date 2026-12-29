@@ -36,26 +36,23 @@ these sources during the compatibility period.
 
 ## Coverage boundary
 
-Section 15.4 (offline caching) is a native fourth-edition section.  Its finite
-cache model, farthest-in-future policy, legal-trace exchange construction, and
-public optimality theorems `CLRS.Caching.fifo_optimal` and
-`CLRS.Caching.fifo_optimal_from_empty` prove optimality for every finite request
-sequence from a nonempty eviction-phase cache, and from a literal empty cache
-whose core execution has capacity one after the first load.  It is imported through
-[Section 15.4](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/).
+[Section 15.4](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/)
+computes the farthest-in-future policy from an empty cache. For every positive
+capacity, `CLRS.Caching.Belady.execute_isLeast` proves that the resulting miss
+count is the minimum among all legal §27.3 schedules. For example, requests
+`[1, 2, 1]` incur three misses at capacity one and two at capacity two.
+The proof connects compulsory loads to the fixed-size exchange argument.
 The section is split into the sub-modules:
 
 * [Cache Model](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/S1_Cache_Model/)
 * [Farthest-In-Future Eviction](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/S2_Farthest_In_Future/)
 * [Optimality](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/S3_Optimality/)
-* [Empty-start bridge](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/EmptyStart/)
+* [Arbitrary capacity](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/Capacity/)
+* [Capacity-one empty start](CLRSLean/FourthEdition/Chapter_15/Section_15_4_Offline_Caching/EmptyStart/)
 
-This completion is at the mathematical cache-policy level.  Pointer/RAM
-implementations and hardware caching costs remain optional refinements outside
-the advertised theorem boundary.  An arbitrary-capacity compulsory-fill phase
-is not implemented here. The policy-independent `compulsoryFillCost` bridge
-assumes a supplied fill cost, resident set, and remaining suffix. It proves the
-arithmetic transfer of optimality, not a general-capacity empty-start execution.
+The cost counts cache misses. The original `fifo_optimal_from_empty` theorem
+still describes the capacity-one core model. Pointer operations, RAM time and
+hardware caching costs are outside the model.
 
 The third-edition Sections 16.4 (matroids) and 16.5 (task scheduling) are
 retained as supplementary online material (reachable through

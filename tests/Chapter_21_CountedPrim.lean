@@ -1,6 +1,7 @@
 import CLRSLean.Audit.Axioms
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S5_CountedFrontier
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S6_ArrayPrim
+import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.ArrayPrim.Indexed
 open CLRS.MST CLRS.MST.ExecutablePrim Finset
 
 #check CountedFrontier.execute_refines
@@ -120,3 +121,13 @@ example : (CountedFrontier.execute two twoOracle (fun _ => 7) 0 0 ∅).edges = [
 example : (CountedFrontier.execute two twoOracle (fun _ => 7) 0 10 ∅).edges = [0] := by native_decide
 example : ((CountedFrontier.execute two twoOracle (fun _ => 7) 0 10 ∅).rounds.map
     CountedFrontier.Round.edgeVisits).sum = 2 := by native_decide
+
+-- The same input rows now feed a different queue. A cheaper second edge
+-- displaces the first parent, including in a multigraph with a loop.
+example : ArrayPrim.Indexed.execute triangleAdj ![10,1,2] 0 = ([1,2],39) := by decide
+example : (ArrayPrim.Indexed.execute parallelAdj ![9,2,0] 0).1 = [1] := by decide
+example : ArrayPrim.Indexed.execute oneAdj Fin.elim0 0 = ([],3) := by decide
+example : two.IsMinimumSpanningTree (fun _ => 7)
+    (prim (ArrayPrim.Indexed.execute twoAdj (fun _ => 7) 0).1 ∅) :=
+  ArrayPrim.Indexed.execute_minimum_spanning_tree twoAdj twoOracle _ _ twoExact twoHall
+    (by simp [two]) twoConnected
