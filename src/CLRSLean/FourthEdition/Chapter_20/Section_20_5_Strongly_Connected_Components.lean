@@ -32,8 +32,14 @@ theorems.
 
 ## Implementation details
 
-The supporting merge-sort congruence proof remains available outside the main sidebar:
+The finish-stack variant in the supporting modules proves a linear controller
+bound for the entire SCC computation. The reference implementation below
+uses merge sort and repeated filters.
 
+* [DFS Finish Stacks](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearDFS/)
+* [Collecting Components in Two Passes](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearSCC/)
+* [Building the Transpose](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearTranspose/)
+* [Linear Work for Kosaraju's Algorithm](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/LinearKosaraju/)
 * [Merge-Sort Congruence](CLRSLean/FourthEdition/Chapter_20/Section_20_5_Strongly_Connected_Components/MergeSortCongr/)
 
 Current status:

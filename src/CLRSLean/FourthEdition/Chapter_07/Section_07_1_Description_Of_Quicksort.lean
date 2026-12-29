@@ -1,4 +1,5 @@
 import Mathlib
+import CLRSLean.FourthEdition.Chapter_07.Section_07_1_Description_Of_Quicksort.IndexedPartition
 
 /-!
 # CLRS Section 7.1 - Description of quicksort
@@ -20,11 +21,13 @@ proof:
 * {lit}`partitionOnArray_correct_with_pivot` proves that the returned index
   holds the original last element of every nonempty input array and separates
   the two bounded regions;
+* {lit}`lomutoPartition_correct` proves the [indexed swap loop](CLRSLean/FourthEdition/Chapter_07/Section_07_1_Description_Of_Quicksort/IndexedPartition/) on any valid
+  segment, with exact key comparison and swap counts, and
+  {lit}`lomutoPartition_whole_correct` recovers the whole-array specification;
 * functional quicksort returns an ordered permutation of the input.
 
-The remaining array-level strengthening target is to refine this proof to a
-concrete index-level mutable array-segment loop.  Randomized/expected-time
-analysis is also separate.
+The indexed loop counts comparisons and swap calls. Allocation and machine
+costs are outside this model. Randomized analysis appears in §7.3–§7.4.
 -/
 
 namespace CLRS
@@ -936,6 +939,61 @@ theorem partitionOnArray_size (a : Array Nat) :
           ((partitionOnArray a).1.toList.drop ((partitionOnArray a).2 + 1))) := by
     obtain ⟨hperm, hspec⟩ := partitionOnArray_correct_with_pivot a
     exact ⟨hperm, fun h => ⟨(hspec h).1, (hspec h).2.2⟩⟩
+
+/-! ## Refinement by the indexed loop
+
+The indexed implementation uses {lit}`Array.swap` on a running array.
+Its greater-than region may have a different order from the stable list
+partition. Both implementations satisfy {lit}`PartitionOnArraySpec`.
+-/
+
+/-- Apply the indexed scan to the whole array. An empty array needs no swaps
+or comparisons and uses index zero by convention. -/
+def lomutoPartitionWhole (a : Array Nat) : LomutoResult :=
+  if h : 0 < a.size then
+    lomutoPartition a 0 (a.size - 1) (Nat.zero_le _) (by omega)
+  else
+    ⟨a, 0, 0, 0⟩
+
+/-- The indexed loop satisfies the same last-pivot specification as
+{lit}`partitionOnArray` and compares each nonpivot key exactly once. -/
+theorem lomutoPartition_whole_correct (a : Array Nat) :
+    let out := lomutoPartitionWhole a
+    PartitionOnArraySpec a (out.array, out.pivotIndex) ∧
+      out.comparisons = a.size - 1 := by
+  unfold lomutoPartitionWhole
+  split
+  · rename_i h
+    let out := lomutoPartition a 0 (a.size - 1) (Nat.zero_le _) (by omega)
+    have spec : LomutoSpec a 0 (a.size - 1) (by omega) out :=
+      lomutoPartition_correct a 0 (a.size - 1) (Nat.zero_le _) (by omega)
+    refine ⟨⟨spec.perm.toList, ?_⟩, spec.comparisons⟩
+    intro hne
+    have hsize := spec.perm.size_eq
+    have hu := spec.upper
+    have hindex : out.pivotIndex < out.array.size := by omega
+    have hpivot : a.toList.getLast hne = a[a.size - 1] := by
+      simp [List.getLast_eq_getElem]
+    refine ⟨hindex, ?_, ?_, ?_⟩
+    · exact (Array.getElem?_eq_getElem hindex).trans
+        (congrArg some (spec.pivot.trans hpivot.symm))
+    · intro x hx
+      obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
+      rw [List.getElem_take, Array.getElem_toList, hpivot]
+      exact spec.left i (Nat.zero_le _) (Nat.lt_of_lt_of_le hi
+        (List.length_take_le _ _))
+    · intro x hx
+      obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
+      rw [List.getElem_drop, Array.getElem_toList, hpivot]
+      change i < (out.array.toList.drop (out.pivotIndex + 1)).length at hi
+      rw [List.length_drop, Array.length_toList] at hi
+      exact spec.right (out.pivotIndex + 1 + i) (by omega) (by omega)
+  · rename_i h
+    refine ⟨⟨List.Perm.refl _, ?_⟩, ?_⟩
+    · intro hne
+      exact False.elim (h (by simpa using List.length_pos_iff.mpr hne))
+    · change 0 = a.size - 1
+      omega
 
 end Chapter07
 end CLRS
