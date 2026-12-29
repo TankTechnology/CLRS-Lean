@@ -74,8 +74,8 @@ python3 scripts/check_lean_tests.py
 ```
 
 The default trust gate runs the audit command regressions, checks every project
-theorem, then elaborates the chapter files under `tests/Trust/`, including both
-Chapter 33 files. To run just the project audit and its command regressions, use
+theorem and the named inventory, then elaborates the chapter files under
+`tests/Trust/`, including both Chapter 33 files. To omit the chapter tests, use
 `python3 scripts/check_v1_trust_gate.py --all-theorems`.
 
 The runner generates a temporary Lean file importing every `.lean` source
@@ -89,6 +89,18 @@ and every project axiom declaration. The only allowed transitive axioms are
 `sorryAx` and compiler-generated axioms from `native_decide`. The reported
 theorem count includes implementation details. The chapter tests separately
 pin selected public signatures and examples.
+
+The [named inventory](../clrs-theorems.csv) uses comma-free, unquoted fields.
+Run `python3 scripts/check_book_coverage.py` to check chapter counts, imports,
+section ownership, uniqueness and source lines. After building the library,
+run `lake env lean tests/Trust/TheoremInventory.lean` to check the names,
+modules, source positions and type hashes against the compiled fourth edition.
+An entry's line is the one-based line of its theorem name. When moving a
+proof, update that position. For a type change, inspect the old and new
+statements and their assumptions before adopting the reported hash. Lean's
+expression hash depends on the pinned toolchain and serves as a change
+detector. The kernel checks the proof of the current statement. The hash
+cannot certify that a statement captures the textbook claim.
 
 The manual **Lean Action CI** workflow runs the metadata checks, library build,
 full trust gate and four case suites. The four cases cover pointer rotations, LCS tabulation,

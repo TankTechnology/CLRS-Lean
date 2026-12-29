@@ -1,5 +1,5 @@
 import Mathlib
-import CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford
+import CLRSLean.FourthEdition.Chapter_23.Section_23_1_All_Pairs_Model
 import CLRSLean.FourthEdition.Chapter_22.Section_22_3_Dijkstra
 
 /-!
@@ -670,53 +670,6 @@ theorem johnsonDist_isShortestDist (hNC : G.NoNegCycle) (u v : V) :
     (d_hat + (h v : WithTop ℝ) - (h u : WithTop ℝ))
   rw [← h_algebra] at h_sd_dhat
   exact h_equiv.mp h_sd_dhat
-
-
-/-! ## General triangle inequality -/
-
-/-- The fundamental triangle inequality for shortest-path distances: for any edge
-`(u, v)`, the shortest distance to `v` is at most the shortest distance to `u` plus
-the edge weight.  No sign assumptions needed. -/
-theorem isShortestDist_edge_ineq (s u v : V) (δ : V → WithTop ℝ)
-    (hδ : ∀ t, G.IsShortestDist s t (δ t)) (h_edge : (u, v) ∈ G.edges) :
-    δ v ≤ δ u + (G.w u v : WithTop ℝ) := by
-  rcases (hδ u).2 with hutop | ⟨q, hq, hqw⟩
-  · rw [hutop]; simp
-  · have hq_ne : q ≠ [] := hq.ne_nil
-    have h_last : q.getLast hq_ne = u := by
-      have htemp := List.getLast?_eq_getLast_of_ne_nil hq_ne
-      have h_eq_some : some u = some (q.getLast hq_ne) := by
-        rw [← hq.last, htemp]
-      exact (Option.some_inj.mp h_eq_some).symm
-    have h_walk : G.IsWalkFrom s v (q ++ [v]) := by
-      refine ⟨?_, ?_, ?_⟩
-      · refine hq.chain.append (List.isChain_singleton v) ?_
-        intro a ha b hb
-        have ha_u : a = u := by
-          rw [Option.mem_def, hq.last] at ha
-          exact (Option.some.inj ha).symm
-        subst ha_u
-        have hb_v : b = v := by
-          have hsing : [v].head? = some v := by simp
-          rw [hsing, Option.mem_def] at hb
-          simpa using hb.symm
-        subst hb_v
-        exact h_edge
-      · rw [List.head?_append_of_ne_nil _ hq_ne]
-        exact hq.head
-      · simp
-    have h_weight : (walkWeight G.w (q ++ [v]) : WithTop ℝ) = δ u + (G.w u v : WithTop ℝ) := by
-      calc
-        (walkWeight G.w (q ++ [v]) : WithTop ℝ) =
-            ((walkWeight G.w q + G.w (q.getLast hq_ne) v : ℝ) : WithTop ℝ) := by
-          exact_mod_cast walkWeight_append_singleton G.w q hq_ne v
-        _ = (walkWeight G.w q : WithTop ℝ) + (G.w (q.getLast hq_ne) v : WithTop ℝ) := by simp
-        _ = (walkWeight G.w q : WithTop ℝ) + (G.w u v : WithTop ℝ) := by rw [h_last]
-        _ = δ u + (G.w u v : WithTop ℝ) := by rw [hqw]
-    have h_bound : δ v ≤ (walkWeight G.w (q ++ [v]) : WithTop ℝ) := (hδ v).1 _ h_walk
-    rw [h_weight] at h_bound
-    exact h_bound
-
 
 /-- Every edge in the Johnson-augmented graph targets a `some _` vertex. -/
 lemma edge_target_some {u v : Option V}

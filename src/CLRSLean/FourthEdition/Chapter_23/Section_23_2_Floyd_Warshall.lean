@@ -666,53 +666,6 @@ lemma Pi_D_ge (hNC : G.NoNegCycle) (ks : List V) (i j k : V) (hPi : G.Pi ks i j 
           gcongr
         _ ≤ G.D ks' i j := ih_ij
 
-/-! ## Edge inequality for shortest-path distances
-
-For any source `s` with shortest distances `δ(t) = δ(s, t)` and any edge
-`(u, v)`, we have `δ(v) ≤ δ(u) + w(u, v)`.  This is a general property of
-shortest paths: extend a walk realizing `δ(u)` with the edge `(u, v)`.
-Reproved here to avoid a cross-section dependency. -/
-
-theorem isShortestDist_edge_ineq (s u v : V) (δ : V → WithTop ℝ)
-    (hδ : ∀ t, G.IsShortestDist s t (δ t)) (h_edge : (u, v) ∈ G.edges) :
-    δ v ≤ δ u + (G.w u v : WithTop ℝ) := by
-  rcases (hδ u).2 with hutop | ⟨q, hq, hqw⟩
-  · rw [hutop]; simp
-  · have hq_ne : q ≠ [] := hq.ne_nil
-    have h_last : q.getLast hq_ne = u := by
-      have htemp := List.getLast?_eq_getLast_of_ne_nil hq_ne
-      have h_eq_some : some u = some (q.getLast hq_ne) := by
-        rw [← hq.last, htemp]
-      exact (Option.some_inj.mp h_eq_some).symm
-    have h_walk : G.IsWalkFrom s v (q ++ [v]) := by
-      refine ⟨?_, ?_, ?_⟩
-      · refine hq.chain.append (List.isChain_singleton v) ?_
-        intro a ha b hb
-        have ha_u : a = u := by
-          rw [Option.mem_def, hq.last] at ha
-          exact (Option.some.inj ha).symm
-        subst ha_u
-        have hb_v : b = v := by
-          have hsing : [v].head? = some v := by simp
-          rw [hsing, Option.mem_def] at hb
-          simpa using hb.symm
-        subst hb_v
-        exact h_edge
-      · rw [List.head?_append_of_ne_nil _ hq_ne]
-        exact hq.head
-      · simp
-    have h_weight : (walkWeight G.w (q ++ [v]) : WithTop ℝ) = δ u + (G.w u v : WithTop ℝ) := by
-      calc
-        (walkWeight G.w (q ++ [v]) : WithTop ℝ) =
-            ((walkWeight G.w q + G.w (q.getLast hq_ne) v : ℝ) : WithTop ℝ) := by
-          exact_mod_cast walkWeight_append_singleton G.w q hq_ne v
-        _ = (walkWeight G.w q : WithTop ℝ) + (G.w (q.getLast hq_ne) v : WithTop ℝ) := by simp
-        _ = (walkWeight G.w q : WithTop ℝ) + (G.w u v : WithTop ℝ) := by rw [h_last]
-        _ = δ u + (G.w u v : WithTop ℝ) := by rw [hqw]
-    have h_bound : δ v ≤ (walkWeight G.w (q ++ [v]) : WithTop ℝ) := (hδ v).1 _ h_walk
-    rw [h_weight] at h_bound
-    exact h_bound
-
 /-- **Pi-D equality for the final Floyd-Warshall matrices.**  If the predecessor
 matrix records `k` as the immediate predecessor of `j` on a shortest path from
 `i` to `j`, then `floydWarshall i j = floydWarshall i k + w(k,j)`.

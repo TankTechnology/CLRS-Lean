@@ -15,10 +15,12 @@ and Chapter 1 is {lit}`expository`.  No chapter remains {lit}`partial` or
 {lit}`not-started`, and the generated dashboard reports all 1,689 selected
 reader-facing theorem entries proved with zero edition-coverage gap units.
 
-This is a selected, reviewed theorem inventory.  It does not claim every
-exercise, chapter-end Problem, pointer/RAM model, or floating-point
-implementation.  The generated dashboard owns the live totals; this page
-explains how to read them.
+Each entry in {lit}`docs/clrs-theorems.csv` identifies a Lean theorem, its
+fourth-edition section, its defining module and its source line. This is a
+new selection based on the earlier chapter counts and descriptions. The
+earlier ledger did not retain individual names. The selection excludes
+exercises and makes no general claim about RAM or floating-point costs.
+The dashboard reports the totals.
 
 The September 8 source audit and its chapter-by-chapter repair record are kept
 separately in {lit}`docs/audits/2026-09-08-chapter-review/` and
