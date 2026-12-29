@@ -30,3 +30,10 @@ example {n : ℕ} {E : Type} [LinearOrder E] {G : FiniteGraph (Fin n) E}
     (adj : Adjacency G) (w : E → Nat) (root : Fin n) :
     (Indexed.execute adj w root).2 ≤ (2*n + 2*G.edges.card) * (Nat.clog 2 n + 2) :=
   CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute_cost_le adj w root
+
+-- §21.1 Growing a minimum spanning tree
+open CLRS.MST in
+example {V E : Type} [DecidableEq E] {G : CLRS.MST.Graph V E} {P : Problem E}
+    {w : E → ℕ} {A : Finset E} {S : Finset V} {e : E} :
+    CutCertificate G P w A S e → SafeEdge P w A e :=
+  CLRS.MST.safe_edge_of_lightest_crossing

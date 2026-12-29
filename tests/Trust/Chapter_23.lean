@@ -52,3 +52,44 @@ example {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRow
   CLRS.Chapter24.WeightedGraph.sparseJohnson_eq_none_iff G rows
 
 #assert_axioms CLRS.Chapter24.WeightedGraph.fwReconstructPath_of_unreachable
+
+universe u
+
+-- §23.1 Shortest paths and matrix multiplication
+open CLRS.Chapter24 in
+example {V : Type u} [Fintype V] [DecidableEq V] {n : ℕ} (e : V ≃ Fin n)
+    (G : WeightedGraph V) :
+    (MatrixExecution.fasterOn e G).visits = G.fasterAPSPCost :=
+  CLRS.Chapter24.MatrixExecution.fasterOn_visits_eq_budget e G
+
+#assert_axioms CLRS.Chapter24.MatrixExecution.fasterOn_shortest
+open CLRS.Chapter24 in
+example {V : Type u} [Fintype V] [DecidableEq V] {n : ℕ} (e : V ≃ Fin n)
+    (G : WeightedGraph V) :
+    G.NoNegCycle →
+      ∀ (i j : V),
+        G.IsShortestDist i j
+          (MatrixExecution.read
+            (MatrixExecution.fasterOn e G).table (e i) (e j)) :=
+  CLRS.Chapter24.MatrixExecution.fasterOn_shortest e G
+
+-- §23.2 The Floyd–Warshall algorithm
+open CLRS.Chapter24 in
+example {V : Type u} [Fintype V] [DecidableEq V] {n : ℕ} (e : V ≃ Fin n)
+    (G : WeightedGraph V) :
+    (MatrixExecution.diagonalScan n
+            (MatrixExecution.cycleFloydOn e G).table).1 <
+        0 ↔
+      ¬G.NoNegCycle :=
+  CLRS.Chapter24.MatrixExecution.diagonalScan_negative_iff e G
+
+#assert_axioms CLRS.Chapter24.MatrixExecution.cycleFloydOn_shortest
+open CLRS.Chapter24 in
+example {V : Type u} [Fintype V] [DecidableEq V] {n : ℕ} (e : V ≃ Fin n)
+    (G : WeightedGraph V) :
+    G.NoNegCycle →
+      ∀ (i j : V),
+        G.IsShortestDist i j
+          (MatrixExecution.read
+            (MatrixExecution.cycleFloydOn e G).table (e i) (e j)) :=
+  CLRS.Chapter24.MatrixExecution.cycleFloydOn_shortest e G

@@ -58,3 +58,19 @@ example {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRow
 example {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRows)
     (s : Fin n) : (G.countedDAG rows s).work = 4 * n + 2 * G.edges.card + 1 :=
   CLRS.Chapter24.WeightedGraph.countedDAG_work G rows s
+
+universe u
+
+-- §22.4 Difference constraints and shortest paths
+#assert_axioms CLRS.Chapter24.WeightedGraph.DiffConstraintSystem.diffConstraint_feasible_iff_noNegCycle
+open CLRS.Chapter24 in
+example {I : Type u} [Fintype I] [DecidableEq I]
+    (sys : WeightedGraph.DiffConstraintSystem I) :
+    (∃ x, sys.IsFeasible x) ↔ sys.constraintGraph.NoNegCycle :=
+  CLRS.Chapter24.WeightedGraph.DiffConstraintSystem.diffConstraint_feasible_iff_noNegCycle sys
+
+-- §22.5 Proofs of shortest-paths properties
+open CLRS.Chapter24 in
+example {V : Type} [Fintype V] [DecidableEq V] (G : WeightedGraph V) :
+    G.NoNegCycle → ∀ (s : V), G.IsShortestPathPredecessorTree s (G.shortestPathTree s) :=
+  CLRS.Chapter24.WeightedGraph.shortestPathTree_correct G
