@@ -99,5 +99,5 @@ example :
         ∃ x,
           (CLRS.Chapter09.MeasuredSelect.select k xs).value = Option.some x ∧
             CLRS.Chapter09.RankCertificate xs k x ∧
-              (CLRS.Chapter09.MeasuredSelect.select k xs).comparisons ≤ 200 * xs.length :=
+              (CLRS.Chapter09.MeasuredSelect.select k xs).comparisons ≤ 60 * xs.length :=
   CLRS.Chapter09.MeasuredSelect.select_correct

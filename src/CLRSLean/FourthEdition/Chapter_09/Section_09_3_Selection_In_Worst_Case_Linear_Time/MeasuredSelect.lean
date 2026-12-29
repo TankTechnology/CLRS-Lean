@@ -10,10 +10,12 @@ It uses counted insertion sort on each complete group and on the small-input
 fallback. It runs SELECT recursively on the group medians, then partitions the
 original list with the single-pass partitioner of Section 9.2.
 
-The textbook budget charges one unit per inspected key at a partition. The
-implementation tests two strict inequalities on the greater and equal paths.
-A factor of two therefore converts the existing linear budget to an upper
-bound on binary key comparisons. List operations, length and rank tests,
+The partition tests at most two strict inequalities per visited key. A
+direct induction on the input length bounds the whole run by 60 comparisons
+per key. Below 50 keys the pivot sorts the input and halves the strict
+branches. From 50 keys onward the two recursive calls together shrink enough
+to pay for group sorting and partitioning. A separate comparison converts
+the textbook scan budget to binary tests. List operations, rank tests,
 group formation and allocation are outside the comparison count.
 -/
 
@@ -266,17 +268,102 @@ theorem select_comparisons_budget (k : Nat) (xs : List Nat) :
     (select k xs).comparisons ≤ 2 * recursiveMedianOfMediansComparisonCost k xs :=
   (loop_spec top_spec xs.length k xs).2
 
+/-- Small inputs use at most 24 comparisons per key since n - 1 ≤ 48. -/
+private theorem small_pivot_le {xs : List Nat} (h : xs.length < 50) :
+    (fallback xs).comparisons ≤ 24 * xs.length := by
+  have ht := triangular_eq_mul_two (xs.length - 1)
+  have hb := small_le (xs.length / 2) xs
+  unfold insertionSortWorstComparisons at hb
+  unfold fallback
+  cases hn : xs.length with
+  | zero => simpa [hn, triangular] using hb
+  | succ n =>
+    rw [hn] at ht hb
+    simp only [Nat.add_sub_cancel] at ht hb
+    have := Nat.mul_le_mul_right (n + 1) (show n ≤ 48 by omega)
+    omega
+
+/-- The outer loop refreshes pivot depth. Nested loops keep a fixed depth
+large enough for the entire remaining subproblem. -/
+private def Enough (pick : Pivot) (n : Nat) : Prop :=
+  ∀ ys : List Nat, ys.length ≤ n → ∃ d, ys.length ≤ d ∧ pick ys = pivot d ys
+
+private theorem Enough.mono {pick : Pivot} {n m : Nat} (h : Enough pick n)
+    (hm : m ≤ n) : Enough pick m := fun ys hy => h ys (hy.trans hm)
+
+/-- Prove the recurrence on measured runs. Small pivots halve both strict
+branches. Otherwise the medians occupy at most n / 5 positions and the
+remaining branch has size at most (7n + 12) / 10. -/
+private theorem loop_linear (xs : List Nat) (pick : Pivot) (fuel k : Nat)
+    (ready : Enough pick xs.length) :
+    (loop pick fuel k xs).comparisons ≤ 60 * xs.length := by
+  induction xs using (measure List.length).wf.induction generalizing pick fuel k with
+  | h xs ih =>
+    cases fuel with
+    | zero => simp [loop]
+    | succ fuel =>
+      obtain ⟨d, hd, hp⟩ := ready xs le_rfl
+      cases hv : recursiveMedianOfMediansPivotFuel? d xs with
+      | none =>
+        simp [loop, hp, (pivot_spec d).value xs, hv, (pivot_spec d).miss xs hv]
+      | some p =>
+        have hmem := recursiveMedianOfMediansPivotFuel?_mem d hv
+        have hn : 0 < xs.length := List.length_pos_iff_ne_nil.mpr (by
+          intro h; simp [h] at hmem)
+        have part := PositionSelect.partition_correct p xs
+        have scan := part.comparisons
+        rw [part.scanned] at scan
+        have room (b : Nat) (hb : b = ltCount p xs ∨ b = gtCount p xs) :
+            b < xs.length ∧
+              60 * b + (pivot d xs).comparisons + 2 * xs.length ≤ 60 * xs.length := by
+          cases d with
+          | zero => omega
+          | succ d =>
+            by_cases hs : xs.length < 50
+            · have hdet : deterministicPivot? xs = some p := by
+                simpa [recursiveMedianOfMediansPivotFuel?, hs] using hv
+              have hh := deterministicPivot?_half_partition_size_bound hdet
+              have hc := small_pivot_le hs
+              simp only [pivot, if_pos hs]
+              omega
+            · obtain ⟨ms, hm⟩ := fullGroupsOfFive_medianOfFiveGroups?_isSome xs
+              have hlen := (fullGroupsOfFive_medianGroupCertificates hm).1
+              have hsize := fullGroupsOfFive_length_mul_five_le xs
+              have hg := group_le (fullGroupsOfFive xs) (fun _ h => fullGroupsOfFive_lengths h)
+              have hbnd := recursiveMedianOfMediansPivotFuel?_partition_size_bound (d+1) hv
+              cases ms with
+              | nil =>
+                have hnear := fullGroupsOfFive_length_near xs
+                rw [List.length_nil] at hlen
+                omega
+              | cons y ys =>
+                have hr := ih (y :: ys) (show (y :: ys).length < xs.length by omega)
+                  (pivot d) (y :: ys).length ((y :: ys).length / 2)
+                  (fun zs hz => ⟨d, by omega, rfl⟩)
+                simp only [pivot, if_neg hs, group_value, hm, Run.after]
+                omega
+        have lo := room _ (.inl (show _ = ltCount p xs from congrArg List.length part.low))
+        have hi := room _ (.inr (show _ = gtCount p xs from congrArg List.length part.high))
+        simp only [loop, hp, (pivot_spec d).value xs, hv, Run.after]
+        split
+        · have hr := ih _ lo.1 pick fuel k (ready.mono lo.1.le)
+          omega
+        · split
+          · simp only
+            omega
+          · have hr := ih _ hi.1 pick fuel (k - ((PositionSelect.partition p xs).low.length +
+                (PositionSelect.partition p xs).equal)) (ready.mono hi.1.le)
+            omega
+
 /-- The comparison count is linear even when the requested rank is invalid. -/
 theorem select_comparisons_le (k : Nat) (xs : List Nat) :
-    (select k xs).comparisons ≤ 200 * xs.length := by
-  have h := select_comparisons_budget k xs
-  have h' := recursiveMedianOfMediansComparisonCost_linear_bound k xs
-  omega
+    (select k xs).comparisons ≤ 60 * xs.length :=
+  loop_linear xs _ _ _ (fun ys _ => ⟨ys.length, le_rfl, rfl⟩)
 
 /-- A single run supplies the answer, a rank certificate and a worst-case bound. -/
 theorem select_correct {k : Nat} {xs : List Nat} (hk : k < xs.length) :
     ∃ x, (select k xs).value = some x ∧ RankCertificate xs k x ∧
-      (select k xs).comparisons ≤ 200 * xs.length := by
+      (select k xs).comparisons ≤ 60 * xs.length := by
   obtain ⟨x,h⟩ := recursiveMedianOfMediansSelect?_isSome_of_lt hk
   exact ⟨x, (select_erase k xs).trans h, recursiveMedianOfMediansSelect?_correct h,
     select_comparisons_le _ _⟩

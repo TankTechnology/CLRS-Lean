@@ -12,7 +12,7 @@ open MeasuredSelect
 
 example (k : Nat) (xs : List Nat) :
     (select k xs).value = recursiveMedianOfMediansSelect? k xs ∧
-    (select k xs).comparisons ≤ 200 * xs.length :=
+    (select k xs).comparisons ≤ 60 * xs.length :=
   ⟨select_erase _ _, select_comparisons_le _ _⟩
 
 -- Cross the small-sort cutoff, then leave two keys outside the full groups.
@@ -28,5 +28,5 @@ example : select 17 (List.replicate 52 9) = ⟨some 9, 173⟩ ∧
 
 example : ∃ x, (select 17 (List.replicate 52 9)).value = some x ∧
     RankCertificate (List.replicate 52 9) 17 x ∧
-    (select 17 (List.replicate 52 9)).comparisons ≤ 10400 := by
+    (select 17 (List.replicate 52 9)).comparisons ≤ 3120 := by
   simpa using select_correct (xs := List.replicate 52 9) (k := 17) (by decide)

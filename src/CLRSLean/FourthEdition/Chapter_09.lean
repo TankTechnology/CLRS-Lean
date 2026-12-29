@@ -26,8 +26,10 @@ has a schedule-driven path cost, fresh per-call uniform choices, a bridge to
 the CLRS larger-side majorizer, and expected partition-work cost at most
 {lit}`4 * c * n`; recursive median-of-medians SELECT has a budget of
 at most {lit}`100n` when charging one unit per key at partition time. Its
-counted refinement returns the same result and makes at most {lit}`200n`
-binary key comparisons, including all nested pivot construction. The position-based selector also samples directly from
+counted refinement returns the same result and makes at most {lit}`60n`
+binary key comparisons, including all nested pivot construction. This
+bound follows by induction on the measured run. The position-based selector
+also samples directly from
 the current unsorted list. It inspects at most {lit}`4n` keys and performs
 at most {lit}`8n` binary key comparisons in expectation, including on
 inputs with duplicates.
