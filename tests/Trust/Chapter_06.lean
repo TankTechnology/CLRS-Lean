@@ -133,3 +133,55 @@ example (xs : List ℕ) :
         (arrayHeapSortInPlaceWithCost xs).2 ≤
           heapSortNLogNBound xs.length :=
   CLRS.Chapter06.arrayHeapSortInPlaceWithCost_correct_and_log_cost xs
+
+-- §6.4
+#assert_axioms CLRS.Chapter06.arrayBuildMaxHeapWithCost_cost_le_linear
+example :
+    ∀ (xs : List ℕ),
+      (CLRS.Chapter06.arrayBuildMaxHeapWithCost xs).2 ≤ CLRS.Chapter06.buildMaxHeapLinearBound xs.length :=
+  CLRS.Chapter06.arrayBuildMaxHeapWithCost_cost_le_linear
+
+-- §6.4
+#assert_axioms CLRS.Chapter06.arrayHeapSortInPlaceLoop_exact_state_correct
+example :
+    ∀ (fuel : ℕ) {a : List ℕ} {heapSize : ℕ},
+      fuel ≤ heapSize - 1 →
+        CLRS.Chapter06.HeapSortLoopInvariant a heapSize →
+          CLRS.Chapter06.HeapSortLoopInvariant (CLRS.Chapter06.arrayHeapSortInPlaceLoop fuel a heapSize)
+              (heapSize - fuel) ∧
+            (CLRS.Chapter06.arrayHeapSortInPlaceLoop fuel a heapSize).Perm a ∧
+              (CLRS.Chapter06.arrayHeapSortInPlaceLoop fuel a heapSize).length = a.length :=
+  CLRS.Chapter06.arrayHeapSortInPlaceLoop_exact_state_correct
+
+-- §6.5
+example :
+    ∀ {a : List ℕ} {n : ℕ},
+      CLRS.Chapter06.ArrayMaxHeap a n →
+        0 < n →
+          ∃ rest k,
+            CLRS.Chapter06.arrayHeapExtractMax? a n = Option.some (CLRS.Chapter06.valAt a 0, rest, k) ∧
+              k + 1 = n ∧
+                CLRS.Chapter06.ArrayMaxHeap rest k ∧
+                  (CLRS.Chapter06.valAt a 0 :: List.take k rest).Perm (List.take n a) ∧
+                    List.drop n rest = List.drop n a ∧ CLRS.Chapter06.valAt rest k = CLRS.Chapter06.valAt a 0 :=
+  CLRS.Chapter06.arrayHeapExtractMax?_active_correct
+
+-- §6.5
+#assert_axioms CLRS.Chapter06.arrayHeapInsertWithCost?_state_correct_and_log_cost
+example :
+    ∀ {a rest : List ℕ} {heapSize newHeapSize key cost : ℕ},
+      CLRS.Chapter06.ArrayMaxHeap a heapSize →
+        CLRS.Chapter06.arrayHeapInsertWithCost? a heapSize key = Option.some ((rest, newHeapSize), cost) →
+          heapSize ≤ a.length ∧
+            newHeapSize = heapSize + 1 ∧
+              rest.length = a.length + 1 ∧
+                CLRS.Chapter06.ArrayMaxHeap rest newHeapSize ∧
+                  rest.Perm (key :: a) ∧
+                    List.drop newHeapSize rest = List.drop heapSize a ∧ cost ≤ Nat.log 2 newHeapSize + 1 :=
+  CLRS.Chapter06.arrayHeapInsertWithCost?_state_correct_and_log_cost
+
+-- §6.5
+example :
+    ∀ {n : ℕ} {K : Type} [LinearOrder K] (t : CLRS.IndexedQueue.Heap n K) (i : Fin n) (k : Option K),
+      (t.change i k).2 = Nat.clog 2 n + 1 :=
+  CLRS.IndexedQueue.Heap.change_work

@@ -79,3 +79,26 @@ example (xs : List ℕ) :
 example (xs : List ℕ) :
     (insertionSort xs).Perm xs :=
   CLRS.Chapter02.insertionSort_perm xs
+
+-- §2.3
+#assert_axioms CLRS.Chapter02.mergeSortWithCost_correct
+example :
+    ∀ (xs : List ℕ),
+      (CLRS.Chapter02.mergeSortWithCost xs).value.SortedLE ∧ (CLRS.Chapter02.mergeSortWithCost xs).value.Perm xs :=
+  CLRS.Chapter02.mergeSortWithCost_correct
+
+-- §2.3
+example :
+    CLRS.Chapter03.isBigTheta (fun n => ↑(CLRS.Chapter02.mergeSortWork n)) fun n => ↑n * Real.log ↑n :=
+  CLRS.Chapter02.mergeSortWork_isBigTheta_nlogn
+
+-- §2.3
+example :
+    ∀ {left right : List ℕ},
+      left.SortedLE →
+        right.SortedLE →
+          (CLRS.Chapter02.merge left right).SortedLE ∧
+            (CLRS.Chapter02.merge left right).Perm (left ++ right) ∧
+              (CLRS.Chapter02.mergeWithCost left right).comparisons ≤ left.length + right.length ∧
+                (CLRS.Chapter02.mergeWithCost left right).outputWrites = left.length + right.length :=
+  CLRS.Chapter02.merge_correct

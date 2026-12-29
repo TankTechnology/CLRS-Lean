@@ -81,3 +81,18 @@ example {n : ℕ} (F : Finset (Finset (Literal n))) :
           CLRS.Probability.fintypeExpect fun σ =>
             ∑ c ∈ F, CLRS.Probability.indicator (ClauseSatisfied c σ) :=
   CLRS.RandomizedLP.max3cnf_approx F
+
+-- §35.3
+example :
+    ∀ {α : Type} [DecidableEq α] (X : Finset α) (F : Finset (Finset α)) (hcov : ∀ x ∈ X, ∃ S ∈ F, x ∈ S)
+      (d : ℕ),
+      (∀ S ∈ F, S.card ≤ d) →
+        ∀ C ⊆ F, CLRS.SetCover.Covers X C → ↑(CLRS.SetCover.greedySetCover F X hcov).card ≤ harmonic d * ↑C.card :=
+  CLRS.SetCover.greedySetCover_card_approx
+
+-- §35.5
+#assert_axioms CLRS.ApproxSubsetSum.approxListsWithCost_value
+example :
+    ∀ (δ : ℝ) (t : ℕ) (xs : List ℕ),
+      (CLRS.ApproxSubsetSum.approxListsWithCost δ t xs).value = CLRS.ApproxSubsetSum.approxLists δ t xs :=
+  CLRS.ApproxSubsetSum.approxListsWithCost_value

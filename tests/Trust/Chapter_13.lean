@@ -80,3 +80,61 @@ example (x : ℕ) {t : RBTree} :
               q = x ∨ RBTree.InTree q t) ∧
           (RBTree.insertCounted x t).cost ≤ 4 * Nat.log 2 (t.size + 1) + 2 :=
   CLRS.Chapter13.RBTree.insertCounted_correct x
+
+-- §13.1
+#assert_axioms CLRS.Chapter13.RBTree.del_invariant
+example :
+    ∀ {x : ℕ} {t : CLRS.Chapter13.RBTree},
+      t.RedRootedRB →
+        (CLRS.Chapter13.RBTree.del x t).NoRedRed2 ∧
+          (CLRS.Chapter13.RBTree.del x t).BalancedBlackHeight ∧
+            (t.RootBlack →
+                t ≠ CLRS.Chapter13.RBTree.empty →
+                  (CLRS.Chapter13.RBTree.del x t).blackHeight + 1 = t.blackHeight) ∧
+              (¬t.RootBlack →
+                (CLRS.Chapter13.RBTree.del x t).blackHeight = t.blackHeight ∧
+                  (CLRS.Chapter13.RBTree.del x t).NoRedRed) :=
+  CLRS.Chapter13.RBTree.del_invariant
+
+-- §13.1
+#assert_axioms CLRS.Chapter13.RBTree.insertFixupLocal_leftRight_certificate
+example :
+    ∀ (q : ℕ) {a b c d : CLRS.Chapter13.RBTree} {w x y : ℕ},
+      a.RedBlackShape →
+        b.RedBlackShape →
+          c.RedBlackShape →
+            d.RedBlackShape →
+              a.blackHeight = b.blackHeight →
+                b.blackHeight = c.blackHeight →
+                  c.blackHeight = d.blackHeight →
+                    CLRS.Chapter13.RBTree.InsertFixupLocalCertificate q
+                      (CLRS.Chapter13.RBTree.node CLRS.Chapter13.Color.black
+                        (CLRS.Chapter13.RBTree.node CLRS.Chapter13.Color.red a w
+                          (CLRS.Chapter13.RBTree.node CLRS.Chapter13.Color.red b x c))
+                        y d)
+                      (CLRS.Chapter13.RBTree.insertFixupLocal CLRS.Chapter13.RBTree.InsertFixupCase.leftRight
+                        (CLRS.Chapter13.RBTree.node CLRS.Chapter13.Color.black
+                          (CLRS.Chapter13.RBTree.node CLRS.Chapter13.Color.red a w
+                            (CLRS.Chapter13.RBTree.node CLRS.Chapter13.Color.red b x c))
+                          y d)) :=
+  CLRS.Chapter13.RBTree.insertFixupLocal_leftRight_certificate
+
+-- §13.2
+example :
+    ∀ {s : CLRS.Chapter13.RBStore} {p x : ℕ} {F : Finset ℕ} {z : ℕ} {G : Finset ℕ}
+      {plug : CLRS.Chapter13.RBTree → CLRS.Chapter13.RBTree} {c : CLRS.Chapter13.Color}
+      {A : CLRS.Chapter13.RBTree} {k : ℕ} {d : CLRS.Chapter13.Color} {B : CLRS.Chapter13.RBTree} {m : ℕ}
+      {C : CLRS.Chapter13.RBTree},
+      s.get CLRS.Chapter13.RBStore.nil = Option.none →
+        CLRS.Chapter13.StoreReprAt s p x (CLRS.Chapter13.RBTree.node c (CLRS.Chapter13.RBTree.node d A m B) k C)
+            F →
+          CLRS.Chapter13.RotationContext s p x F CLRS.Chapter13.RBStore.nil z G plug →
+            CLRS.Chapter13.Represents (CLRS.Chapter13.rotateRightP s x).1
+              (plug (CLRS.Chapter13.RBTree.node d A m (CLRS.Chapter13.RBTree.node c B k C))) :=
+  CLRS.Chapter13.rotateRightP_refines_context
+
+-- §13.4
+#assert_axioms CLRS.Chapter13.RBTree.keys_splitMin_cons
+example :
+    ∀ {t : CLRS.Chapter13.RBTree}, t ≠ CLRS.Chapter13.RBTree.empty → t.splitMin.1 :: t.splitMin.2.keys = t.keys :=
+  CLRS.Chapter13.RBTree.keys_splitMin_cons

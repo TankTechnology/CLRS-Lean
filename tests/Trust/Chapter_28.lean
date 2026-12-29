@@ -63,3 +63,38 @@ example {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (xh : F
     A.transpose.mulVec (A.mulVec xh - b) = 0 →
       ∀ (x : Fin n → ℝ), residualSq A b xh ≤ residualSq A b x :=
   CLRS.Chapter28.normal_equations_minimizes A b xh
+
+-- §28.2
+example :
+    ∀ {F : Type} [Field F] {n : ℕ} [DecidableEq F] (A : Matrix (Fin n) (Fin n) F),
+      (CLRS.Chapter28.inverseWithCost A).1 = Option.none ↔ A.det = 0 :=
+  CLRS.Chapter28.inverseWithCost_eq_none_iff
+
+-- §28.1
+#assert_axioms CLRS.Chapter28.det_eq_sign_mul_det_of_lup
+example :
+    ∀ {F : Type} [Field F] {n : ℕ} {A L U : Matrix (Fin n) (Fin n) F} {σ : Equiv.Perm (Fin n)},
+      Equiv.Perm.permMatrix F σ * A = L * U →
+        CLRS.Chapter28.IsUnitLowerTriangular L → ↑↑(Equiv.Perm.sign σ) * A.det = U.det :=
+  CLRS.Chapter28.det_eq_sign_mul_det_of_lup
+
+-- §28.1
+#assert_axioms CLRS.Chapter28.eliminateWithCost_value
+example :
+    ∀ {F : Type} [Field F] {n : ℕ} (B : Matrix (Fin (n + 1)) (Fin (n + 1)) F) (h : B 0 0 ≠ 0),
+      (CLRS.Chapter28.eliminateWithCost B h).value = CLRS.Chapter28.elimination B h * B :=
+  CLRS.Chapter28.eliminateWithCost_value
+
+-- §28.3
+example :
+    ∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ),
+      CLRS.Chapter28.IsSymPosDef A → ∃ L, CLRS.Chapter28.IsLowerTriangularPosDiag L ∧ A = L * L.transpose :=
+  CLRS.Chapter28.cholesky_decomposition
+
+-- §28.3
+#assert_axioms CLRS.Chapter28.cholesky_unique
+example :
+    ∀ {n : ℕ} (L1 L2 : Matrix (Fin n) (Fin n) ℝ),
+      CLRS.Chapter28.IsLowerTriangularPosDiag L1 →
+        CLRS.Chapter28.IsLowerTriangularPosDiag L2 → L1 * L1.transpose = L2 * L2.transpose → L1 = L2 :=
+  CLRS.Chapter28.cholesky_unique

@@ -65,3 +65,28 @@ example {k : ℕ} {xs : List ℕ} {x : ℕ} :
     recursiveMedianOfMediansSelect? k xs = some x →
       RankCertificate xs k x :=
   CLRS.Chapter09.recursiveMedianOfMediansSelect?_correct
+
+-- §9.2
+example :
+    ∀ (s : CLRS.Probability.Schedule) {k : ℕ} {xs : List ℕ},
+      k < xs.length →
+        ∃ x ∈ xs,
+          (CLRS.Chapter09.PositionSelect.select s k xs).value = Option.some x ∧
+            CLRS.Chapter09.RankCertificate xs k x :=
+  CLRS.Chapter09.PositionSelect.select_success
+
+-- §9.3
+#assert_axioms CLRS.Chapter09.recursiveMedianOfMediansPivot?_partition_size_bound
+example :
+    ∀ {xs : List ℕ} {pivot : ℕ},
+      CLRS.Chapter09.recursiveMedianOfMediansPivot? xs = Option.some pivot →
+        10 * CLRS.Chapter09.ltCount pivot xs ≤ 7 * xs.length + 12 ∧
+          10 * CLRS.Chapter09.gtCount pivot xs ≤ 7 * xs.length + 12 :=
+  CLRS.Chapter09.recursiveMedianOfMediansPivot?_partition_size_bound
+
+-- §9.3
+#assert_axioms CLRS.Chapter09.recursiveMedianOfMediansSelect?_isSome_of_lt
+example :
+    ∀ {k : ℕ} {xs : List ℕ},
+      k < xs.length → ∃ x, CLRS.Chapter09.recursiveMedianOfMediansSelect? k xs = Option.some x :=
+  CLRS.Chapter09.recursiveMedianOfMediansSelect?_isSome_of_lt

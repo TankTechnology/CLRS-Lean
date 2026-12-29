@@ -92,3 +92,43 @@ example {β : Type} [Inhabited β] (aug : Augmentation ℕ β) (lt : ℕ → ℕ
           combineCharge * (10 * Nat.log 2 (t.toRB.size + 1) + 1) +
             rotationCharge * (4 * Nat.log 2 (t.toRB.size + 1)) :=
   CLRS.Chapter14.AugmentationExecution.insert_maintenanceCost_log_bound aug lt x t
+
+-- §17.1
+#assert_axioms CLRS.Chapter14.OSRBTree.osRankCost_log_bound
+example :
+    ∀ (t : CLRS.Chapter14.OSRBTree) (x : ℕ),
+      t.toRB.RedBlackShape → t.osRankCost x ≤ 2 * Nat.log 2 (t.realSize + 1) + 1 :=
+  CLRS.Chapter14.OSRBTree.osRankCost_log_bound
+
+-- §17.1
+#assert_axioms CLRS.Chapter14.OSRBTree.osSelect?_eq_rankSelect?_of_wellSized
+example :
+    ∀ {t : CLRS.Chapter14.OSRBTree} {i : ℕ}, t.WellSized → t.osSelect? i = t.rankSelect? i :=
+  CLRS.Chapter14.OSRBTree.osSelect?_eq_rankSelect?_of_wellSized
+
+-- §17.2
+#assert_axioms CLRS.Chapter14.AugmentedRBTree.wellAugmented_del
+example :
+    ∀ {α β : Type} [Inhabited β] (aug : CLRS.Chapter14.Augmentation α β) [Inhabited α]
+      [DecidableEq α] (x : α) (lt : α → α → Bool) {t : CLRS.Chapter14.AugmentedRBTree α β},
+      CLRS.Chapter14.AugmentedRBTree.WellAugmented aug t →
+        CLRS.Chapter14.AugmentedRBTree.WellAugmented aug (CLRS.Chapter14.AugmentedRBTree.del aug x lt t) :=
+  CLRS.Chapter14.AugmentedRBTree.wellAugmented_del
+
+-- §17.3
+#assert_axioms CLRS.Chapter14.IntervalTree.intervalSearch?_spec
+example :
+    ∀ {t : CLRS.Chapter14.IntervalTree},
+      t.IsBST →
+        t.WellAugmented →
+          ∀ (q : CLRS.Chapter14.Interval),
+            (t.intervalSearch? q = Option.none ↔ ¬t.hasOverlap q) ∧
+              ∀ (i : CLRS.Chapter14.Interval),
+                t.intervalSearch? q = Option.some i → i ∈ t.keys ∧ i.overlaps q = Bool.true :=
+  CLRS.Chapter14.IntervalTree.intervalSearch?_spec
+
+-- §17.3
+example :
+    ∀ (t : CLRS.Chapter14.AugmentedRBTree CLRS.Chapter14.Interval ℕ) (q : CLRS.Chapter14.Interval),
+      t.toRB_low.RedBlackShape → t.toIntervalTree.intervalSearchCost q ≤ 2 * Nat.log 2 (t.toRB_low.size + 1) + 1 :=
+  CLRS.Chapter14.intervalSearchCost_log_bound

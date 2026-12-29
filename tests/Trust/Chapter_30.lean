@@ -42,3 +42,35 @@ example {K : Type u} [Field K] [CharZero K] {n : ℕ} :
           ∀ (a : CoeffVector K n),
             idft omega (dft omega a) = a :=
   CLRS.Chapter30.idft_dft
+
+universe depthU1
+
+-- §30.2
+#assert_axioms CLRS.Chapter30.fftMultiplyExecAt_work_exact
+example :
+    ∀ {K : Type depthU1} [Field K] {k : ℕ} (omega : K) (p q : Polynomial K),
+      (CLRS.Chapter30.fftMultiplyExecAt (k := k) omega p q).work = CLRS.Chapter30.radix2FFTMultiplyWork k :=
+  CLRS.Chapter30.fftMultiplyExecAt_work_exact
+
+-- §30.2
+#assert_axioms CLRS.Chapter30.fftMultiplyExecution_correct
+example :
+    ∀ {K : Type depthU1} [Field K] [CharZero K] {n : ℕ} {omega : K},
+      IsPrimitiveRoot omega (2 ^ CLRS.Chapter30.fftMultiplyExponent n) →
+        ∀ (p q : Polynomial K),
+          p.degree < ↑n → q.degree < ↑n → (CLRS.Chapter30.fftMultiplyExecution n omega p q).value = p * q :=
+  CLRS.Chapter30.fftMultiplyExecution_correct
+
+-- §30.3
+#assert_axioms CLRS.Chapter30.fftNetwork_eval
+example :
+    ∀ {K : Type depthU1} [Ring K] {k : ℕ} (omega : K) (a : CLRS.Chapter30.PowTwoVec K k),
+      (CLRS.Chapter30.fftNetwork omega).eval a = CLRS.Chapter30.iterativeRadix2FFT omega a :=
+  CLRS.Chapter30.fftNetwork_eval
+
+-- §30.3
+#assert_axioms CLRS.Chapter30.fftNetwork_primitiveDepth
+example :
+    ∀ {K : Type depthU1} [Monoid K] {k : ℕ} (omega : K),
+      (CLRS.Chapter30.fftNetwork (k := k) omega).primitiveDepth = 2 * k :=
+  CLRS.Chapter30.fftNetwork_primitiveDepth

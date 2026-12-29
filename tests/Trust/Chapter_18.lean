@@ -60,3 +60,53 @@ example (t x : ℕ) :
             BTree.WellFormed t r.tree ∧
               r.counts.total ≤ 5 * BTree.diskAccessBound t tr.totalKeys + 1 :=
   CLRS.Chapter18.BTree.PageIO.insertRootIO_correct t x
+
+-- §18.1
+#assert_axioms CLRS.Chapter18.BTree.searchExec_true_iff
+example :
+    ∀ {x : ℕ} {tr : CLRS.Chapter18.BTree},
+      tr.Sorted →
+        tr.ChildBounded → (CLRS.Chapter18.BTree.searchExec x tr = Bool.true ↔ CLRS.Chapter18.BTree.mem x tr) :=
+  CLRS.Chapter18.BTree.searchExec_true_iff
+
+-- §18.1
+#assert_axioms CLRS.Chapter18.BTree.wellFormed_height_log_bound
+example :
+    ∀ (t : ℕ),
+      2 ≤ t →
+        ∀ {tr : CLRS.Chapter18.BTree},
+          CLRS.Chapter18.BTree.WellFormed t tr → tr.heightOf ≤ Nat.log t ((tr.totalKeys + 1) / 2) :=
+  CLRS.Chapter18.BTree.wellFormed_height_log_bound
+
+-- §18.2
+#assert_axioms CLRS.Chapter18.BTree.insertRoot_height
+example :
+    ∀ (t x : ℕ),
+      2 ≤ t →
+        ∀ {tr : CLRS.Chapter18.BTree},
+          CLRS.Chapter18.BTree.WellFormed t tr →
+            (CLRS.Chapter18.BTree.insertRoot t x tr).heightOf =
+              if tr.rootKeyCount = 2 * t - 1 then tr.heightOf + 1 else tr.heightOf :=
+  CLRS.Chapter18.BTree.insertRoot_height
+
+-- §18.2
+#assert_axioms CLRS.Chapter18.BTree.insertRoot_searchExec_true_iff
+example :
+    ∀ (t x y : ℕ),
+      2 ≤ t →
+        ∀ {tr : CLRS.Chapter18.BTree},
+          CLRS.Chapter18.BTree.WellFormed t tr →
+            (CLRS.Chapter18.BTree.searchExec y (CLRS.Chapter18.BTree.insertRoot t x tr) = Bool.true ↔
+              y = x ∨ CLRS.Chapter18.BTree.mem y tr) :=
+  CLRS.Chapter18.BTree.insertRoot_searchExec_true_iff
+
+-- §18.3
+#assert_axioms CLRS.Chapter18.BTree.composedDeleteRoot_height
+example :
+    ∀ (t x : ℕ),
+      2 ≤ t →
+        ∀ {tr : CLRS.Chapter18.BTree},
+          CLRS.Chapter18.BTree.WellFormed t tr →
+            (CLRS.Chapter18.BTree.composedDeleteRoot t x tr).heightOf = tr.heightOf ∨
+              (CLRS.Chapter18.BTree.composedDeleteRoot t x tr).heightOf + 1 = tr.heightOf :=
+  CLRS.Chapter18.BTree.composedDeleteRoot_height

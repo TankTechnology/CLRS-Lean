@@ -119,3 +119,39 @@ example (xs : List ℕ) :
 example :
     CLRS.Chapter03.isBigTheta expectedRunningTime fun n => ↑n * Real.log ↑n :=
   CLRS.Chapter07.expectedRunningTime_isBigTheta_nlogn
+
+-- §7.3
+example :
+    ∀ {a : Array ℕ} {lo n : ℕ} (v : ℕ),
+      lo + n ≤ a.size →
+        CLRS.Chapter07.Indexed.segment a lo n = List.replicate n v →
+          ((CLRS.Chapter07.Indexed.program n a lo n).mean fun o => ↑o.comparisons) = ↑(n * (n - 1)) / 2 :=
+  CLRS.Chapter07.Indexed.mean_equal_keys
+
+-- §7.3
+example :
+    ∀ {a : Array ℕ} {lo n : ℕ} (s : CLRS.Probability.Schedule) (hb : lo + n ≤ a.size),
+      CLRS.Chapter07.Indexed.Spec a lo n (CLRS.Chapter07.Indexed.sort s a lo n hb) :=
+  CLRS.Chapter07.Indexed.sort_correct
+
+-- §7.1
+example :
+    ∀ (xs : List ℕ),
+      CLRS.Chapter07.Ordered (CLRS.Chapter07.quickSort xs) ∧ (CLRS.Chapter07.quickSort xs).Perm xs :=
+  CLRS.Chapter07.quickSort_correct
+
+-- §7.3
+#assert_axioms CLRS.Chapter07.compared_prob
+open scoped Classical in
+example :
+    ∀ (n i j : ℕ) (hij : i < j) (hjn : j < n),
+      ((Finset.filter (CLRS.Chapter07.comparedInQuicksort n i j hij hjn) Finset.univ).card : ℝ) / ↑n.factorial =
+        2 / ((j - i + 1 : ℕ) : ℝ) :=
+  CLRS.Chapter07.compared_prob
+
+-- §7.3
+example :
+    ∀ {n : ℕ} (priority : Equiv.Perm (Fin n)),
+      CLRS.Chapter07.randomizedQuicksortComparisonCount priority =
+        CLRS.Chapter07.quickSortComparisons (CLRS.Chapter07.randomizedQuicksortInput priority) :=
+  CLRS.Chapter07.randomizedQuicksortComparisonCount_eq_quickSortComparisons

@@ -151,3 +151,36 @@ example (p q : ℕ → ℕ) (N : ℕ) (other : OBST.BSTPlan 0 N) :
     OBST.expectedCost p q (OBST.Execution.executePlan p q N).1 ≤
       OBST.expectedCost p q other :=
   CLRS.Chapter15.OBST.Execution.executePlan_correct p q N other
+
+universe depthU1
+
+-- §14.1
+#assert_axioms CLRS.Chapter15.memoizedRodCut_correct
+example :
+    ∀ (price : ℕ → ℕ) (n : ℕ) (cache : ℕ → Option ℕ),
+      CLRS.Chapter15.ConsistentCache price cache →
+        (CLRS.Chapter15.memoizedRodCut price n cache).1 = CLRS.Chapter15.bottomUpRodRevenue price n ∧
+          CLRS.Chapter15.ConsistentCache price (CLRS.Chapter15.memoizedRodCut price n cache).2 :=
+  CLRS.Chapter15.memoizedRodCut_correct
+
+-- §14.2
+example :
+    ∀ (dims : ℕ → ℕ) (N : ℕ),
+      6 * (CLRS.Chapter15.MatrixChainExecution.execute dims N).candidateVisits = N * (N + 1) * (N + 2) :=
+  CLRS.Chapter15.MatrixChainExecution.execute_candidateVisits_closed
+
+-- §14.3
+#assert_axioms CLRS.Chapter15.DPExecution.buildLayers_evaluatedStates_nodup
+example :
+    ∀ {α : Type depthU1} (width : ℕ → ℕ) (step : ℕ → Array (Array α) → ℕ → α × ℕ) (n : ℕ),
+      (CLRS.Chapter15.DPExecution.buildLayers width step n).evaluatedStates.Nodup :=
+  CLRS.Chapter15.DPExecution.buildLayers_evaluatedStates_nodup
+
+-- §14.5
+example :
+    ∀ (p q : ℕ → ℕ) (N l i : ℕ),
+      l ≤ N →
+        i + l ≤ N →
+          CLRS.Chapter15.OBST.Execution.CorrectCell p q l i
+            (CLRS.Chapter15.DPExecution.get (CLRS.Chapter15.OBST.Execution.execute p q N).rows l i) :=
+  CLRS.Chapter15.OBST.Execution.execute_get_correct

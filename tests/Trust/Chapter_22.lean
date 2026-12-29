@@ -74,3 +74,49 @@ open CLRS.Chapter24 in
 example {V : Type} [Fintype V] [DecidableEq V] (G : WeightedGraph V) :
     G.NoNegCycle → ∀ (s : V), G.IsShortestPathPredecessorTree s (G.shortestPathTree s) :=
   CLRS.Chapter24.WeightedGraph.shortestPathTree_correct G
+
+universe depthU1
+
+-- §22.1
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V) {s : V}
+      {d : V → WithTop ℝ},
+      G.bellmanFord s = Option.some d →
+        ∃ paths,
+          G.bellmanFordPaths s = Option.some paths ∧
+            ∀ (v : V),
+              (paths v = Option.none ↔ d v = ⊤) ∧
+                ∀ (p : List V),
+                  paths v = Option.some p →
+                    G.IsWalkFrom s v p ∧ p.Nodup ∧ ↑(CLRS.Chapter24.WeightedGraph.walkWeight G.w p) = d v :=
+  CLRS.Chapter24.WeightedGraph.bellmanFordPaths_spec
+
+-- §22.1
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V) (s : V),
+      (G.bellmanFordWithCost s).2 = Fintype.card V * G.edges.card :=
+  CLRS.Chapter24.WeightedGraph.bellmanFordWithCost_edgeVisits
+
+-- §22.3
+example :
+    ∀ {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRows) (s : Fin n),
+      (G.sparseDijkstra rows s).2 ≤ CLRS.Chapter24.WeightedGraph.sparseDijkstraBudget n G.edges.card :=
+  CLRS.Chapter24.WeightedGraph.sparseDijkstra_cost_le
+
+-- §22.5
+#assert_axioms CLRS.Chapter24.WeightedGraph.subpath_isShortest
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V),
+      G.NoNegCycle →
+        ∀ {s u v : V} {l₁ l₂ : List V},
+          G.IsWalkFrom s u (l₁ ++ [u]) →
+            G.IsWalkFrom u v (u :: l₂) →
+              ↑(CLRS.Chapter24.WeightedGraph.walkWeight G.w (l₁ ++ u :: l₂)) = G.shortestDist s v →
+                ↑(CLRS.Chapter24.WeightedGraph.walkWeight G.w (l₁ ++ [u])) = G.shortestDist s u :=
+  CLRS.Chapter24.WeightedGraph.subpath_isShortest
+
+-- §22.5
+example :
+    ∀ {V : Type} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V),
+      G.NoNegCycle → ∀ (s v : V), (G.tightGraph s).Reachable s v ↔ ∃ p, G.IsWalkFrom s v p :=
+  CLRS.Chapter24.WeightedGraph.tightGraph_reachable_iff

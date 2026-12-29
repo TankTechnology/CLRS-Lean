@@ -80,3 +80,34 @@ example {α : Type u} [LinearOrder α] (xs : List α) :
 example {α : Type u} [LinearOrder α] (xs : List α) :
     (pMergeSort xs).span ≤ 256 * (Nat.log 2 xs.length + 1) ^ 3 :=
   CLRS.Chapter27.pMergeSort_span_upper xs
+
+universe depthU1
+
+-- §26.2
+#assert_axioms CLRS.Chapter27.pMatMul_span_eq
+example :
+    ∀ (R : Type u) [Ring R] (k : ℕ) (A B : CLRS.Chapter04.SqMat R k),
+      (CLRS.Chapter27.pMatMul R k A B).span = CLRS.Chapter27.pMatMulExecSpan (2 ^ k) :=
+  CLRS.Chapter27.pMatMul_span_eq
+
+-- §26.2
+#assert_axioms CLRS.Chapter27.pMatMul_work_eq
+example :
+    ∀ (R : Type u) [Ring R] (k : ℕ) (A B : CLRS.Chapter04.SqMat R k),
+      (CLRS.Chapter27.pMatMul R k A B).work = CLRS.Chapter27.pMatMulExecWork (2 ^ k) :=
+  CLRS.Chapter27.pMatMul_work_eq
+
+-- §26.3
+#assert_axioms CLRS.Chapter27.binaryLowerBound_partition
+example :
+    ∀ {α : Type depthU1} [LinearOrder α] (xs : List α) (pivot : α),
+      List.Pairwise (fun x1 x2 => x1 ≤ x2) xs →
+        CLRS.Chapter27.LowerBoundSpec xs pivot (CLRS.Chapter27.binaryLowerBound xs pivot).value :=
+  CLRS.Chapter27.binaryLowerBound_partition
+
+-- §26.3
+#assert_axioms CLRS.Chapter27.pMergeSort_work_lower
+example :
+    ∀ {α : Type depthU1} [LinearOrder α] (xs : List α),
+      xs.length * (Nat.log 2 xs.length + 1) ≤ 16 * ((CLRS.Chapter27.pMergeSort xs).work + xs.length + 1) :=
+  CLRS.Chapter27.pMergeSort_work_lower

@@ -70,3 +70,39 @@ example (s : Forest.State) (x y : Fin (Batteries.UnionFind.size s)) (a b : ℕ) 
     (Forest.partition (Batteries.UnionFind.union s x y)).sameSet a b ↔
       ((Forest.partition s).merge ↑x ↑y).sameSet a b :=
   CLRS.Chapter21.Forest.union_refines_merge s x y a b
+
+-- §19.2
+example :
+    ∀ {n : ℕ} (s : CLRS.Chapter21.LinkedList.State n) (before suffix : List (CLRS.Chapter21.Operation (Fin n)))
+      (x : Fin n),
+      (CLRS.Chapter21.LinkedList.WeightedExecution.execute s
+              (before ++ CLRS.Chapter21.Operation.find x :: suffix)).outputs[before.length]? =
+        Option.some (Option.some ((CLRS.Chapter21.LinkedList.WeightedExecution.execute s before).state.head x)) :=
+  CLRS.Chapter21.LinkedList.WeightedExecution.execute_find_output
+
+-- §19.2
+example :
+    ∀ {n : ℕ} (s : CLRS.Chapter21.LinkedList.State n) (ops : List (CLRS.Chapter21.Operation (Fin n))),
+      (CLRS.Chapter21.LinkedList.WeightedExecution.execute s ops).state.partition =
+        CLRS.Chapter21.runSpec s.partition ops :=
+  CLRS.Chapter21.LinkedList.WeightedExecution.execute_refines_spec
+
+-- §19.4
+#assert_axioms CLRS.Chapter21.Analysis.Ackermann.run_cost_le_inverseAckermann
+example :
+    ∀ (n : ℕ) (ops : List (CLRS.Chapter21.Analysis.Costed.Operation n)),
+      (CLRS.Chapter21.Analysis.Costed.run (CLRS.Chapter21.Analysis.Costed.Machine.initial n) ops).cost ≤
+        9 * (ops.length + n) * CLRS.Chapter21.Analysis.inverseAckermann n :=
+  CLRS.Chapter21.Analysis.Ackermann.run_cost_le_inverseAckermann
+
+-- §19.4
+example :
+    ∀ {n : ℕ} (ops : List (CLRS.Chapter21.Analysis.Costed.Operation n)) (a b : ℕ),
+      (CLRS.Chapter21.Forest.partition
+              (CLRS.Chapter21.Analysis.Costed.run (CLRS.Chapter21.Analysis.Costed.Machine.initial n)
+                    ops).state.forest).sameSet
+          a b ↔
+        (CLRS.Chapter21.runSpec CLRS.Chapter21.Partition.discrete
+              (List.map CLRS.Chapter21.Analysis.Costed.Operation.toSpec ops)).sameSet
+          a b :=
+  CLRS.Chapter21.Analysis.Costed.run_refines_spec

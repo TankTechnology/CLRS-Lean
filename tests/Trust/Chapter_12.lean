@@ -50,3 +50,49 @@ example {x s : ℕ} {t : BSTree} :
         BSTree.InTree s t ∧
           x < s ∧ ∀ (y : ℕ), BSTree.InTree y t → x < y → s ≤ y) :=
   CLRS.Chapter12.BSTree.successor?_eq_some_iff
+
+-- §12.1
+#assert_axioms CLRS.Chapter12.BSTree.RepresentsW.tree_unique
+example :
+    ∀ {s : CLRS.Chapter12.BSTree.Store} {p : Option ℕ} {t1 : CLRS.Chapter12.BSTree} {S1 : Finset ℕ}
+      {t2 : CLRS.Chapter12.BSTree} {S2 : Finset ℕ},
+      CLRS.Chapter12.BSTree.RepresentsW s p t1 S1 → CLRS.Chapter12.BSTree.RepresentsW s p t2 S2 → t1 = t2 :=
+  CLRS.Chapter12.BSTree.RepresentsW.tree_unique
+
+-- §12.1
+#assert_axioms CLRS.Chapter12.BSTree.expected_depth_le_two_harmonic
+example :
+    ∀ {n : ℕ} (j : Fin n),
+      (CLRS.Probability.fintypeExpect fun π : Equiv.Perm (Fin n) =>
+          ↑(CLRS.Chapter12.BSTree.depth (↑j) (CLRS.Chapter12.BSTree.buildFromPerm π))) ≤
+        2 * ↑(harmonic n) :=
+  CLRS.Chapter12.BSTree.expected_depth_le_two_harmonic
+
+-- §12.2
+#assert_axioms CLRS.Chapter12.BSTree.predecessorZipper_eq_predecessor?
+example :
+    ∀ (x : ℕ) (t : CLRS.Chapter12.BSTree),
+      t.Ordered →
+        CLRS.Chapter12.BSTree.InTree x t →
+          CLRS.Chapter12.BSTree.predecessorZipper x t = CLRS.Chapter12.BSTree.predecessor? x t :=
+  CLRS.Chapter12.BSTree.predecessorZipper_eq_predecessor?
+
+-- §12.2
+#assert_axioms CLRS.Chapter12.BSTree.searchCost_le_height
+example :
+    ∀ (x : ℕ) (t : CLRS.Chapter12.BSTree), CLRS.Chapter12.BSTree.searchCost x t ≤ t.height + 1 :=
+  CLRS.Chapter12.BSTree.searchCost_le_height
+
+-- §12.3
+example :
+    ∀ (n : ℕ), CLRS.Chapter12.BSTree.expectedHeight n ≤ 30 * (1 + Real.log ↑n) :=
+  CLRS.Chapter12.BSTree.expected_height_le_O_log
+
+-- §12.3
+#assert_axioms CLRS.Chapter12.BSTree.search_delete_eq_true_iff
+example :
+    ∀ {x y : ℕ} {t : CLRS.Chapter12.BSTree},
+      t.Ordered →
+        (CLRS.Chapter12.BSTree.search y (CLRS.Chapter12.BSTree.delete x t) = Bool.true ↔
+          CLRS.Chapter12.BSTree.search y t = Bool.true ∧ y ≠ x) :=
+  CLRS.Chapter12.BSTree.search_delete_eq_true_iff

@@ -96,3 +96,38 @@ example {α : Type u} [DecidableEq α] (base digitCount : ℕ) (key : α → ℕ
             (baseDigitsLow base digitCount key) xs).2 =
         radixSortNatByCost base digitCount xs.length :=
   CLRS.Chapter08.radixSortNatBy_cost_eq base digitCount key xs
+
+-- §8.3
+#assert_axioms CLRS.Chapter08.baseDigitsLow_value_eq_mod_pow
+example :
+    ∀ {α : Type u} (base digitCount : ℕ) (key : α → ℕ) (x : α),
+      Nat.ofDigits base (List.map (fun digit => digit x) (CLRS.Chapter08.baseDigitsLow base digitCount key)) =
+        key x % base ^ digitCount :=
+  CLRS.Chapter08.baseDigitsLow_value_eq_mod_pow
+
+-- §8.3
+example :
+    ∀ {α : Type u} [DecidableEq α] (maxDigit : ℕ) (digitsLow : List (α → ℕ)) (xs : List α),
+      CLRS.Chapter08.AllDigitsLe digitsLow xs maxDigit →
+        (CLRS.Chapter08.radixSortByWithIndexedWork maxDigit digitsLow xs).2 =
+          digitsLow.length * (6 * xs.length + 2 * (maxDigit + 1)) :=
+  CLRS.Chapter08.radixSortByWithIndexedWork_cost_eq
+
+-- §8.4
+example :
+    ∀ {α : Type u} [DecidableEq α] (bucketCount : ℕ) (bucketOf rank : α → ℕ) (xs : List α),
+      CLRS.Chapter08.AllKeysLt bucketOf xs bucketCount →
+        (∀ {x y : α}, bucketOf x < bucketOf y → rank x ≤ rank y) →
+          CLRS.Chapter08.OrderedBy rank (CLRS.Chapter08.bucketSortByRank bucketCount bucketOf rank xs) ∧
+            (∀ (x : α), x ∈ CLRS.Chapter08.bucketSortByRank bucketCount bucketOf rank xs ↔ x ∈ xs) ∧
+              (CLRS.Chapter08.bucketSortByRank bucketCount bucketOf rank xs).Perm xs :=
+  CLRS.Chapter08.bucketSortByRank_correct
+
+-- §8.4
+#assert_axioms CLRS.Chapter08.expectedBucketQuadraticCost_eq_secondMoment
+example :
+    ∀ {m n : ℕ},
+      0 < m →
+        (CLRS.Probability.fintypeExpect fun a : Fin n → Fin m => CLRS.Chapter08.bucketSecondMoment a) =
+          CLRS.Chapter08.expectedBucketQuadraticCost m n :=
+  CLRS.Chapter08.expectedBucketQuadraticCost_eq_secondMoment

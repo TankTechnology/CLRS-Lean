@@ -133,3 +133,37 @@ example {V : Type u} [Fintype V] [DecidableEq V]
       RelabelExecution.initializedWork G ≤
         864 * Fintype.card V * Fintype.card V * Fintype.card V :=
   CLRS.Chapter26.RelabelExecution.initialized_correct_and_cost G
+
+universe depthU1
+
+-- §24.2
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] {G : CLRS.Chapter26.FlowNetwork V}
+      (input : CLRS.Chapter26.SparseEK.CapacityInput G),
+      0 < (CLRS.Chapter26.SparseEK.positiveArcs G).card →
+        (CLRS.Chapter26.SparseEK.executeEarly input).work ≤
+          130 * Fintype.card V * (CLRS.Chapter26.SparseEK.positiveArcs G).card ^ 2 :=
+  CLRS.Chapter26.SparseEK.executeEarly_work_bound
+
+-- §24.2
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] {G : CLRS.Chapter26.FlowNetwork V}
+      (φ : CLRS.Chapter26.Flow V G), φ.isMaximal ↔ ∃ S, G.s ∈ S ∧ G.t ∉ S ∧ φ.value = ∑ u ∈ S, ∑ v ∈ Sᶜ, G.c u v :=
+  CLRS.Chapter26.Flow.maximal_iff_exists_cut_value_eq
+
+-- §24.2
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] {G : CLRS.Chapter26.FlowNetwork V}
+      (input : CLRS.Chapter26.SparseEK.CapacityInput G),
+      0 < (CLRS.Chapter26.SparseEK.positiveArcs G).card →
+        (CLRS.Chapter26.SparseEK.execute input).work ≤
+          130 * Fintype.card V * (CLRS.Chapter26.SparseEK.positiveArcs G).card ^ 2 :=
+  CLRS.Chapter26.SparseEK.execute_work_bound
+
+-- §24.4
+#assert_axioms CLRS.Chapter26.height_le_of_overflowing
+example :
+    ∀ {V : Type depthU1} [Fintype V] [DecidableEq V] {G : CLRS.Chapter26.FlowNetwork V}
+      (φ : CLRS.Chapter26.Preflow V G) (h : V → ℕ),
+      CLRS.Chapter26.IsValidHeight φ h → ∀ (u : V), u ≠ G.s → 0 < φ.excess u → h u ≤ 2 * Fintype.card V - 1 :=
+  CLRS.Chapter26.height_le_of_overflowing

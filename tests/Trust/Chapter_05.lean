@@ -55,3 +55,29 @@ example (n k : ℕ) :
         OnlineHiring.probHireBest n k =
           (k : ℝ) / n * ((_root_.harmonic (n - 1) : ℝ) - (_root_.harmonic (k - 1) : ℝ)) :=
   CLRS.Chapter05.OnlineHiring.probHireBest_eq n k
+
+-- §5.3
+example :
+    ∀ (n : ℕ) (sigma : Equiv.Perm (Fin n)),
+      (CLRS.Probability.fintypeExpect fun choices =>
+          CLRS.Probability.indicator (CLRS.Chapter05.fisherYates choices = sigma)) =
+        1 / ↑(Fintype.card (Equiv.Perm (Fin n))) :=
+  CLRS.Chapter05.fisherYates_uniform
+
+-- §5.4
+example :
+    Filter.Tendsto
+      (fun n => CLRS.Chapter05.OnlineHiring.probHireBest n (CLRS.Chapter05.OnlineHiring.optThreshold n))
+      Filter.atTop (nhds (1 / CLRS.Chapter05.OnlineHiring.e0)) :=
+  CLRS.Chapter05.OnlineHiring.probHireBest_asymptotic
+
+-- §5.4
+#assert_axioms CLRS.Chapter05.expectedCollisions_eq
+example :
+    ∀ {k n : ℕ}, 0 < n → CLRS.Chapter05.expectedCollisions k n = ↑k * (↑k - 1) / (2 * ↑n) :=
+  CLRS.Chapter05.expectedCollisions_eq
+
+-- §5.4
+example :
+    ∀ (n : ℕ), 16 ≤ n → Real.logb 2 ↑n / 8 ≤ CLRS.Chapter05.expectedLongestStreak n :=
+  CLRS.Chapter05.expectedLongestStreak_lowerBound
