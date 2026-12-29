@@ -14,11 +14,14 @@ Run these commands in the project root with the pinned Lean toolchain.
 
 ```sh
 python3 scripts/check_repository.py
+python3 scripts/check_theorem_roles.py
 lake build CLRSLean CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.DijkstraCore
 python3 scripts/check_v1_trust_gate.py
 lake env python3 scripts/check_lean_tests.py --review --prebuilt
+lake env python3 scripts/check_contract_uses.py --self-test
 lake env python3 scripts/check_contract_uses.py --jobs 4 --report /tmp/clrs-contract-uses.csv
-python3 scripts/check_lean_tests.py --all
+lake env python3 scripts/check_contract_uses.py --reviewed-examples --jobs 4 --report /tmp/clrs-example-uses.csv
+lake env python3 scripts/check_lean_tests.py --all --prebuilt
 ```
 
 The [trust gate](../../scripts/check_v1_trust_gate.py) imports every source
@@ -51,6 +54,45 @@ The [section check](../../scripts/check_section_reviews.py) compares the main-te
 The fast repository check looks for an explicit result type in the chapter trust file and a theorem use in the regression. It strips comments, strings and inspection commands, and requires a distinguishing namespace for shared names such as `RKExecution.execute_correct` and `DFAExecution.execute_correct`. This is a lexical check.
 
 For a release, run the [proof dependency check](../../scripts/check_contract_uses.py) above in the built Lake environment. It names each anonymous example as a private theorem in a temporary copy of its regression file. Lean elaborates the copy and reports constants from the local proof bodies. The CSV gives the original example line and a path to the fully qualified theorem, possibly via a local helper. A theorem mentioned only by an unused helper or an inspection command fails this check. The original regression files still run independently.
+
+## Maintain the declaration reviews
+
+Start with the [decisions](theorem-roles.csv) and the
+[scope of each family](review-families.csv). Each name has a single primary
+role. A contract points to its own registry ID. A dependency points to a
+parent contract. An example cites a proof line and a trust entry cites a
+chapter file. A signal cites the reviewed finding. A family groups statements
+with the same review rationale. See the [chapter results](../plans/theorem-contract-depth/results.md)
+for the difference between a classification and a tested guarantee.
+
+The repository checker joins these rows with the selected inventory, chapter
+trust targets and registry. The trust gate also runs
+`lake env lean tests/Trust/RoleInventory.lean` to compare each module and type
+hash with the compiled environment. Keep the fields in this ledger free of
+commas so Lean can read them directly.
+
+When a review reopens, compare the old and new statements, callers, relevant
+examples and assumptions. Check the input distribution, the operations
+charged, the unit and the omitted costs. For a dependency, inspect how its
+parent uses it. If its independent conclusion merits a contract, register it
+and add a regression. Rerun the affected tests before updating the ledger.
+
+The review key covers the assignment, qualified name, module, type hash,
+section scope and any signal note. It also includes the relevant family scope,
+example or chapter file contents, or the parent contract with its assumptions,
+cost, signature, scope and regression contents. A file edit can therefore
+reopen several decisions. After inspecting each change, obtain the new key
+with `python3 scripts/check_theorem_roles.py --show-key QUALIFIED.NAME`,
+update that row's `review_hash` and rerun the checker. The key detects
+changed inputs. Deciding whether the revised claim is adequate requires review.
+
+Use `--file tests/Chapter_09_CountedSelection.lean` on the proof dependency
+check for a focused run. Repeat `--file` to check multiple linked files.
+`--self-test` accepts a proof using `Nat.add_comm` and rejects a reference
+to `Nat.mul_comm` confined to a binder type. The separate
+`--reviewed-examples` run checks the exact lines recorded under the example
+role. Library paths through generated helpers are diagnostic and can change
+even when a public proposition remains the same.
 
 Reviewers should compare the hypotheses, conclusion and modeled costs with the intended claim. A path in a proof term establishes an actual reference. It cannot establish that the reference is logically necessary or that the chosen inputs test every important case.
 

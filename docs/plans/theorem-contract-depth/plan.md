@@ -8,8 +8,10 @@ certify. A new test alone cannot establish any of those goals.
 
 This is a planning snapshot of commit
 `77c5f7bb4239977f8ad90f1bb09dea13340be5a3`, after the
-[section audit](../section-proof-contracts/results.md). No candidate in these
-tables has been added to the [live registry](../../literate/proof-contracts.csv).
+[section audit](../section-proof-contracts/results.md). At that point the
+[live registry](../../literate/proof-contracts.csv) contained 174 contracts.
+The [implementation results](results.md) reconcile this snapshot with the
+later registrations and chapter proofs. The planning tables below remain frozen.
 Chapter 1 is expository. The numerical scope is the 135 theorem-bearing
 fourth-edition sections in Chapters 2–35, excluding the ten supplementary
 edition mappings. Supplemental declarations below are additional names in

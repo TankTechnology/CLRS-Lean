@@ -72,10 +72,14 @@ lake --log-level=error build CLRSLean
 python3 scripts/check_v1_trust_gate.py
 python3 scripts/check_lean_tests.py
 lake env python3 scripts/check_lean_tests.py --review --prebuilt
+lake env python3 scripts/check_contract_uses.py --self-test
+lake env python3 scripts/check_contract_uses.py --jobs 4
+lake env python3 scripts/check_contract_uses.py --reviewed-examples --jobs 4
 ```
 
 The default trust gate runs the audit command regressions, checks every project
-theorem and the named inventory, checks the
+theorem, the named inventory and the compiled signatures in the
+[review ledger](../audits/theorem-roles.csv), checks the
 [semantic review ledger](../audits/semantic-review.md), then elaborates the chapter files under
 `tests/Trust/`, including both Chapter 33 files. To omit the chapter tests, use
 `python3 scripts/check_v1_trust_gate.py --all-theorems`.
@@ -105,10 +109,14 @@ detector. The kernel checks the proof of the current statement. The hash
 cannot certify that a statement captures the textbook claim.
 
 The manual **Lean Action CI** workflow runs the metadata checks, library build,
-full trust gate, four smoke cases and the semantic regression suite. The four
+full trust gate, four smoke cases, the semantic regression suite and all
+registered proof paths, including a negative fixture. The four
 cases cover pointer rotations, LCS tabulation, interval insertion and cache
 validity. Select **Also run every Lean interface test** for `*_Interface.lean`
-or **Run every standalone Lean test across four shards** for complete coverage.
+or **Run every standalone Lean test across four shards** for the full suite
+and the separate check of the recorded example lines. Locally, use
+`lake env python3 scripts/check_contract_uses.py --file tests/Chapter_09_CountedSelection.lean`
+to check a single changed regression.
 The `--prebuilt` mode invokes Lean directly in the environment set up by
 `lake env`. Use it only after the project audit has built all source modules,
 including compatibility imports. Finish that build before running shards.
