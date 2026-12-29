@@ -31,7 +31,7 @@ Main results:
   abstract budget {lit}`constructionCost` is less than `5n`. This formula is not
   itself a counter attached to a table constructor.
 
-The {lit}`Construction` companion supplies an executed finite-trial constructor
+The [two-level constructor](CLRSLean/FourthEdition/Chapter_11/Section_11_5_Perfect_Hashing/Construction/) supplies an executed finite-trial constructor
 with a guaranteed collision-free terminal fallback, array initialization and
 placement, and a separate expected-work refinement to this abstract budget.
 Secondary injectivity is required only for stored keys in the relevant bucket.

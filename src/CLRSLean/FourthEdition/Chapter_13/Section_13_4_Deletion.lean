@@ -10,8 +10,8 @@ tree and uses functional {lit}`join`, {lit}`splitMin`, and rebalancers.
 
 The historical {lit}`RBTree.deleteCost` is a separate analysis budget: it adds
 charges along a search path and inserts subtree heights at a matching key.
-It does not execute or count the join, fixup, recoloring, or pointer updates.
-No domination theorem connects it to the complete deletion execution.
+The [counted execution](CLRSLean/FourthEdition/Chapter_13/Section_13_4_Deletion/UpdateExecution/)
+uses at most {lit}`2 * deleteCost + 1` work items including join and repair.
 
 Main results:
 
@@ -20,9 +20,9 @@ Main results:
 - {lit}`RBTree.bst_delete`: functional deletion preserves BST ordering, via
   inorder sublists through {lit}`del`, {lit}`join`, {lit}`splitMin`, and balancing.
 
-The functional set-tree correctness results remain applicable. Imperative
-{lit}`RB-DELETE-FIXUP` refinement and complete executed update costs are outside
-these results.
+The executed cost bound applies to functional deletion with one item per
+bounded-depth balancer call. Imperative {lit}`RB-DELETE-FIXUP` and individual
+pointer updates remain outside the model.
 -/
 
 namespace CLRS
@@ -32,9 +32,9 @@ namespace RBTree
 /-! ## Abstract deletion analysis budget -/
 
 /-- Historical deletion analysis budget: two per strict descent, then two
-plus subtree heights at a matching key. The subtree terms are supplied budgets,
-not measured join or rebalance operations. No complete execution bound follows
-without an additional refinement and domination proof. -/
+plus subtree heights at a matching key. The counted join visits a left spine
+in the right subtree. {lit}`deleteCounted_cost_le_budget` uses that fact to
+bound the cost of the complete functional update. -/
 def deleteCost (x : Nat) : RBTree → Nat
   | .empty => 1
   | .node _ l y r =>

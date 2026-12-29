@@ -13,7 +13,10 @@ Top-level insertion adds one budget unit when the root splits.
 These counters do not enumerate literal page reads/writes. In particular,
 split/borrow/merge accesses, separator scans, max/min predecessor/successor
 traversals, persistent list copying, and root-normalization work are not charged
-individually. No constant-factor refinement to complete page I/O is proved here.
+individually. The separate
+[page-I/O companion](CLRSLean/FourthEdition/Chapter_18/Section_18_1_B_Tree_Model/PageIO/)
+implements measured insertion and deletion, including replacement walks,
+and proves bounds on the resulting page operations.
 
 Main results:
 

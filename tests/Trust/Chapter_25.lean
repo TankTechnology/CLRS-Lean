@@ -25,3 +25,18 @@ example :
         hE_subset := by decide }
     (CLRS.Chapter26.Matching.empty G).size = 0 := by
   rfl
+
+#assert_axioms CLRS.AssignmentProblem.Problem.Hungarian.augment_tight
+#assert_axioms CLRS.AssignmentProblem.Problem.Hungarian.Valid.grow
+#assert_axioms CLRS.AssignmentProblem.Problem.Hungarian.Valid.pivot
+#assert_axioms CLRS.AssignmentProblem.Problem.hungarian_optimal
+#assert_axioms CLRS.AssignmentProblem.Problem.hungarian_certificate
+#assert_axioms CLRS.AssignmentProblem.Problem.hungarian_work
+
+example {V : Type} [Fintype V] [DecidableEq V] [LinearOrder V]
+    (P : CLRS.AssignmentProblem.Problem V) :
+    let out := P.hungarian.state
+    out.matching.Perfect ∧ P.Feasible out.potential ∧
+      P.IsTightMatching out.potential out.matching ∧
+      P.cost out.matching = P.G.L.sum out.potential + P.G.R.sum out.potential :=
+  CLRS.AssignmentProblem.Problem.hungarian_certificate P

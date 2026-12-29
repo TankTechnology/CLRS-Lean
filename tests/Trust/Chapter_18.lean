@@ -14,3 +14,28 @@ import CLRSLean.FourthEdition.Chapter_18
 example : CLRS.Chapter18.BTree.searchExec 10 (.node [10] []) = true := by
   rw [CLRS.Chapter18.BTree.searchExec.eq_def]
   norm_num
+
+#check CLRS.Chapter18.BTree.PageIO.insertRootIO_spec
+#assert_axioms CLRS.Chapter18.BTree.PageIO.insertRootIO_spec
+#check CLRS.Chapter18.BTree.PageIO.insertRootIO_correct
+#assert_axioms CLRS.Chapter18.BTree.PageIO.insertRootIO_correct
+#check CLRS.Chapter18.BTree.PageIO.insertRootIO_le_height
+#assert_axioms CLRS.Chapter18.BTree.PageIO.insertRootIO_le_height
+#check CLRS.Chapter18.BTree.PageIO.deleteRootIO_eq
+#assert_axioms CLRS.Chapter18.BTree.PageIO.deleteRootIO_eq
+#check CLRS.Chapter18.BTree.PageIO.deleteRootIO_counts
+#assert_axioms CLRS.Chapter18.BTree.PageIO.deleteRootIO_counts
+#check CLRS.Chapter18.BTree.PageIO.deleteRootIO_le_height
+#assert_axioms CLRS.Chapter18.BTree.PageIO.deleteRootIO_le_height
+#check CLRS.Chapter18.BTree.PageIO.deleteRootIO_le_height_multiset
+#assert_axioms CLRS.Chapter18.BTree.PageIO.deleteRootIO_le_height_multiset
+#check CLRS.Chapter18.BTree.PageIO.deleteRootIO_correct
+#assert_axioms CLRS.Chapter18.BTree.PageIO.deleteRootIO_correct
+
+open CLRS.Chapter18.BTree in
+example (t x : Nat) (ht : 2 ≤ t) {tr : CLRS.Chapter18.BTree}
+    (hwf : WellFormedUnique t tr) :
+    let r := PageIO.deleteRootIO t x tr
+    keyBag r.tree = (keyBag tr).erase x ∧ WellFormedUnique t r.tree ∧
+    r.counts.total ≤ 8 * diskAccessBound t (totalKeys tr) :=
+  CLRS.Chapter18.BTree.PageIO.deleteRootIO_correct t x ht hwf

@@ -22,6 +22,8 @@ support page below.  It remains directly available without adding another row
 to the reader sidebar:
 
 * [Randomized SELECT Expected Time](CLRSLean/FourthEdition/Chapter_09/Section_09_3_Selection_In_Worst_Case_Linear_Time/Randomized_Select/)
+* [Selection by pivot position](CLRSLean/FourthEdition/Chapter_09/Section_09_2_Selection_In_Expected_Linear_Time/PositionSelect/)
+* [Expected scans and comparisons with duplicate keys](CLRSLean/FourthEdition/Chapter_09/Section_09_2_Selection_In_Expected_Linear_Time/PositionExpectation/)
 -/
 
 namespace CLRS

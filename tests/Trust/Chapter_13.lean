@@ -6,10 +6,26 @@ import CLRSLean.FourthEdition.Chapter_13
 #check CLRS.Chapter13.RBTree.insert_correct
 #check CLRS.Chapter13.RBTree.delete_correct
 #check CLRS.Chapter13.RBTree.height_log_bound
+#check CLRS.Chapter13.RBTree.insertCounted_erase
+#check CLRS.Chapter13.RBTree.insertCounted_cost
+#check CLRS.Chapter13.RBTree.insertCounted_correct
+#check CLRS.Chapter13.RBTree.splitMinCounted_erase
+#check CLRS.Chapter13.RBTree.joinCounted_erase
+#check CLRS.Chapter13.RBTree.deleteCounted_erase
+#check CLRS.Chapter13.RBTree.deleteCounted_cost_le_budget
+#check CLRS.Chapter13.RBTree.deleteCounted_correct
 
 #assert_axioms CLRS.Chapter13.RBTree.insert_correct
 #assert_axioms CLRS.Chapter13.RBTree.delete_correct
 #assert_axioms CLRS.Chapter13.RBTree.height_log_bound
+#assert_axioms CLRS.Chapter13.RBTree.insertCounted_erase
+#assert_axioms CLRS.Chapter13.RBTree.insertCounted_cost
+#assert_axioms CLRS.Chapter13.RBTree.insertCounted_correct
+#assert_axioms CLRS.Chapter13.RBTree.splitMinCounted_erase
+#assert_axioms CLRS.Chapter13.RBTree.joinCounted_erase
+#assert_axioms CLRS.Chapter13.RBTree.deleteCounted_erase
+#assert_axioms CLRS.Chapter13.RBTree.deleteCounted_cost_le_budget
+#assert_axioms CLRS.Chapter13.RBTree.deleteCounted_correct
 
 example :
     CLRS.Chapter13.RBTree.InTree 3
@@ -42,3 +58,10 @@ example {s : RBStore} {p x F z G plug c A k d B m C}
     (ctx : RotationContext s p x F RBStore.nil z G plug) :
     Represents (rotateLeftP s x).1 (plug (.node d (.node c A k B) m C)) :=
   CLRS.Chapter13.rotateLeftP_refines_context hs h ctx
+
+open CLRS.Chapter13.RBTree in
+example (x : Nat) {t : RBTree} (h : WellFormed t) :
+    WellFormed (deleteCounted x t).result ∧
+    (∀ q, InTree q (deleteCounted x t).result ↔ InTree q t ∧ q ≠ x) ∧
+    (deleteCounted x t).cost ≤ 4 * Nat.log 2 (size t + 1) + 2 :=
+  CLRS.Chapter13.RBTree.deleteCounted_correct x h

@@ -22,6 +22,7 @@ import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.Sorted
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.ChildBounded
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.Occupancy
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.WellFormed
+import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.PageIO
 
 /-!
 # Chapter 18 — B-Trees
@@ -47,12 +48,20 @@ forward to these sources.
 
 ## Coverage boundary
 
-The existing B-tree search, insertion/deletion structure, and exact key-bag
-semantics are preserved. The running-time companion bounds recursive-descent
-charges by height and a logarithmic key-count envelope. Its historical
-{lit}`diskAccessBound` name does not mean a complete page-I/O count: split,
-borrow, merge, predecessor/successor helper traversals, and storage internals
-are not individually counted or connected by a constant-factor theorem.
+The search counter measures descent. For insertion and deletion the
+[page-I/O companion](CLRSLean/FourthEdition/Chapter_18/Section_18_1_B_Tree_Model/PageIO/)
+returns trees and per-execution counts. {lit}`PageIO.insertRootIO_correct` and
+{lit}`PageIO.deleteRootIO_correct` connect these results to the verified
+operations and their logarithmic bounds. Counts include splits, inspected
+siblings, rotations, merges, root contraction and predecessor/successor walks.
+
+For minimum degree at least two and height `h`, insertion costs at most
+`5(h + 3) + 1` page operations. Deletion on a well-formed tree with unique keys
+costs at most `8h + 9`. With duplicates an extreme key can also be an internal
+separator, causing repeated replacement walks. {lit}`PageIO.deleteRootIO_counts`
+bounds ordinary reads and writes by `7(h + 1) + 2` and helper reads by
+`(h + 1)²` in this more general model. Each node occupies one page. These
+bounds exclude allocation, reclamation, in-page scans and Lean list copying.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

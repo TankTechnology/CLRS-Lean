@@ -8,9 +8,9 @@ Building on the weighted directed-graph model and the shortest-path distance
 Dijkstra's algorithm under nonnegative edge weights: the **greedy invariant**
 (CLRS Theorem 22.6), stating that the unsettled vertex with minimum tentative
 distance already has the correct shortest-path distance.  It also records the
-conditional binary-heap operation budget. The mathematical queue's minimum
-selector is not a concrete binary heap, and the budget is not a counter
-attached to its execution.
+conditional binary-heap operation budget. The
+[sparse execution](CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra/Sparse/) uses
+[indexed adjacency lists](CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra/SparseRows/) with a counted tournament queue.
 
 Main results:
 

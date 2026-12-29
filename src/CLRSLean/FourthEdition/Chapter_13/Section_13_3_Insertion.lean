@@ -18,9 +18,9 @@ membership and red-black shape), it adds:
    as *sortedness of the inorder key list*.
 
 3. **A logarithmic descent budget.** {lit}`insertCost` charges the search path
-   and terminal case. It is logarithmic by the red-black height bound. It does
-   not instrument insertion, rotations, recoloring, or pointer reconnection;
-   no domination theorem for the complete update is claimed.
+   and terminal case. It is logarithmic by the red-black height bound.
+   The counted functional update in {lit}`UpdateExecution` proves its trace
+   has exactly {lit}`insertCost + 1` items including the root repaint.
 
 Main results:
 
@@ -169,9 +169,9 @@ theorem bst_balanceRight {l r : RBTree} {y : Nat}
 /-! ## Abstract search-descent budget -/
 
 /-- Search-descent analysis budget, retained under its historical name.
-Charges two per strict descent and one at termination. It omits balancing,
-recoloring, allocation internals, and pointer updates. This is not a counter
-returned by {lit}`insert`, nor a proved bound on that complete execution. -/
+Charges two per strict descent and one at termination. The counted
+implementation pairs each descent with either a local balancer call or a
+reconstruction, then adds a separate final root repaint. -/
 def insertCost (x : Nat) : RBTree → Nat
   | .empty => 1
   | .node _ l y r =>
