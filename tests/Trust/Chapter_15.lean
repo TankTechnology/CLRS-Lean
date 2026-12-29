@@ -55,3 +55,8 @@ example :
 
 #check CLRS.Caching.cacheSeq_empty_card_one_after_first
 #assert_axioms CLRS.Caching.cacheSeq_empty_card_one_after_first
+
+open CLRS.Caching CLRS.Caching.Belady CLRS.OnlineCaching in
+example {k cost : Nat} {xs : List Page} {F : Finset Page}
+    (hk : 0 < k) (h : Schedule k ∅ xs F cost) : (execute k xs).misses ≤ cost :=
+  CLRS.Caching.Belady.execute_optimal hk h

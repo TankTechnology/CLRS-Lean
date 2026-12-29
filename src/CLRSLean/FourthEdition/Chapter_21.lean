@@ -56,10 +56,10 @@ including index/queue initialization, at most {lit}`n` extractions and
 not constructed from an unordered edge set by this algorithm. Array allocation,
 bit operations and arbitrary weight-function internals are outside this model.
 
-{lit}`ArrayPrim.Indexed.execute` reuses the parent cells with the Section 6.5
+The [indexed execution](CLRSLean/FourthEdition/Chapter_21/Section_21_2_Kruskal_And_Prim/ArrayPrim/Indexed/) reuses the parent cells with the Section 6.5
 tournament queue. For the same MST premises, it returns a minimum spanning
 tree. Its counter is bounded by {lit}`(2n + 2|E|)(⌈log₂ n⌉ + 2)` for initialized
-cells, settled vertices, adjacency visits and tournament node visits.
+cells, settled vertices, relaxation visits and queue update frames.
 
 The reference frontier execution also exposes actual full-edge rescans.
 The old binary-heap expression remains a conditional backend budget. Kruskal's

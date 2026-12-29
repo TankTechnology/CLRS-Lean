@@ -23,3 +23,9 @@ example : CLRS.MST.kruskal (fun _ _ => true) [1, 2] ∅ = ({1, 2} : Finset Nat) 
 #assert_axioms CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute_correct
 #assert_axioms CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute_minimum_spanning_tree
 #assert_axioms CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute_cost_le
+
+open CLRS.MST CLRS.MST.ExecutablePrim.ArrayPrim in
+example {n : ℕ} {E : Type} [LinearOrder E] {G : FiniteGraph (Fin n) E}
+    (adj : Adjacency G) (w : E → Nat) (root : Fin n) :
+    (Indexed.execute adj w root).2 ≤ (2*n + 2*G.edges.card) * (Nat.clog 2 n + 2) :=
+  CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute_cost_le adj w root

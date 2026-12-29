@@ -1,4 +1,3 @@
-import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.Sparse
 import CLRSLean.Audit.Axioms
 import CLRSLean.FourthEdition.Chapter_23
 
@@ -35,3 +34,7 @@ example (G : CLRS.Chapter24.WeightedGraph (Fin 3)) : G.floydWarshallCost = 27 :=
 #assert_axioms CLRS.Chapter24.WeightedGraph.sparseJohnson_cost_eq
 #assert_axioms CLRS.Chapter24.WeightedGraph.sparseJohnson_cost_le
 #assert_axioms CLRS.Chapter24.WeightedGraph.sparseJohnsonBudget_le
+
+example {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRows) :
+    (G.sparseJohnson rows).1 = none ↔ ¬ G.NoNegCycle :=
+  CLRS.Chapter24.WeightedGraph.sparseJohnson_eq_none_iff G rows

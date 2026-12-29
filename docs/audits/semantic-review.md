@@ -1,0 +1,96 @@
+# Reviewing the meaning of a checked theorem
+
+A proof can be valid while the reader expects a stronger statement. For example,
+a negative cycle in a disconnected component leaves distances from a given
+source well defined. Bellman–Ford must accept that source. Johnson's extra
+source reaches every component, so the same graph must fail. The
+[single-source test](../../tests/Chapter_22_BellmanFord.lean) and the
+[all-pairs test](../../tests/Chapter_23_JohnsonExecution.lean) exercise both
+outcomes.
+
+## Checks before a release
+
+Run these commands in the project root with the pinned Lean toolchain.
+
+```sh
+python3 scripts/check_repository.py
+lake build CLRSLean
+python3 scripts/check_v1_trust_gate.py
+lake env python3 scripts/check_lean_tests.py --review --prebuilt
+python3 scripts/check_lean_tests.py --all
+```
+
+The [trust gate](../../scripts/check_v1_trust_gate.py) imports every source
+module for the axiom audit, checks the [selected inventory](../clrs-theorems.csv),
+runs the semantic scan and elaborates each chapter test. Chapter 1 is
+expository. The statement scan covers the selected theorems and additional
+public declarations explicitly named by chapter trust checks. Private helper
+theorems are covered by the axiom audit. A manual CI run can divide the full
+standalone suite into four shards with the **full_suite** option.
+
+To inspect individual statements after building, run
+
+```sh
+python3 scripts/check_semantics.py --report /tmp/clrs-semantics.csv
+```
+
+The report includes each name, source module, outer relation, proposition
+binder count, any earlier theorem with the same type, and linked review or
+regression information. A blank section on a supplemental declaration means
+there is no selected inventory row or typed contract assigning one. A
+proposition binder counts a hypothesis, including proof arguments. The count
+alone says nothing about how strong the assumptions are.
+
+## Interpreting the signals
+
+The [Lean scan](../../tests/Trust/SemanticAudit.lean) introduces the outer
+binders of each statement. For selected equality, equivalence, order and
+asymptotic relations it checks definitional equality of the last two operands.
+It also looks for repeated theorem types using Lean expression equality.
+Hash collisions alone cannot produce a match. Changing binder names may
+preserve an expression, while logically equivalent but syntactically different
+formulations may escape detection.
+
+| Signal or category | Question for the reviewer |
+| --- | --- |
+| Same type | Does the second name expose an alias or a distinct theorem? |
+| Definition | Is the advertised claim simply the defining equation? |
+| Interface | Does the equation describe a useful boundary case or constructor law? |
+| Model | Are input counts supplied, or derived from a run? |
+| Erasure | Which value remains after dropping the counter? Where is the cost bound proved? |
+
+The [review ledger](semantic-signals.csv) records one reason per signal. Both
+unreviewed and stale signals fail the scan. Inspect the declaration and its
+calling code before editing the ledger. Remove an obsolete row when a statement
+changes. A repeated type names its earlier theorem in inventory order. An
+equal-operand row records the outer relation. Keep the reviewed reason specific
+to that declaration. The scanner never regenerates approvals.
+
+For example, the DAG work expression reduces to the same quantity on both
+sides. It is a model budget. The indexed Dijkstra implementation instead
+returns a vector and a count, and bounds the charge from each actual
+settlement using the remaining adjacency rows. The distinction matters when
+describing what an algorithm does.
+
+## Adding a claim
+
+1. State the domain explicitly. Test at least one boundary case that would
+   invalidate an overly broad version, such as tied keys or a singular input.
+2. Prove the result about the returned value, including failure behavior.
+   An existence theorem can be useful on its own. A claim about an execution
+   needs a theorem about the program.
+3. For work bounds, identify the charged operations and exclusions. Derive
+   the bound from the same run or prove a refinement from the counted run.
+   For expected bounds, identify the sample space and how its choices reach
+   the code.
+4. Add a fully qualified `#assert_axioms` and a typed example to the chapter's
+   trust file. Record the preconditions, result, model, cost and regression
+   filename in [proof contracts](../literate/proof-contracts.csv). The
+   `--review` selection discovers linked tests and includes the fixed-step,
+   finite-hiring, storage, indexed-queue and graph-language regressions.
+5. Update chapter prose and both scope ledgers. Use the named inventory for
+   selected results only. Run the commands above and review any new signals.
+
+A clean scan cannot validate arbitrary prose, prove a counter models machine
+time, establish that every branch is useful, or certify page-by-page agreement
+with the textbook. Those judgments still require a reader.

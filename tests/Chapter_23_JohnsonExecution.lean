@@ -156,3 +156,4 @@ example : empty.sparseJohnson emptyRows = (some #v[], 0) := by
   rfl
 
 end JohnsonExecutionTests
+#check CLRS.Chapter24.WeightedGraph.sparseJohnson_eq_none_iff

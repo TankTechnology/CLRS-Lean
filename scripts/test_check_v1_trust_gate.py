@@ -129,6 +129,9 @@ class LeanInvocationTest(unittest.TestCase):
                                    all_theorems=True)
             self.assertEqual(gate.main(["--all-theorems"]), 0)
             run.assert_called_with(gate.ROOT, [], all_theorems=True)
+            self.assertEqual(gate.main(["--chapters", "33-33"]), 0)
+            run.assert_called_with(gate.ROOT, validate_chapter_files(gate.ROOT, 33, 33),
+                                   all_theorems=False)
 
     def test_compiled_inventory_is_mandatory_after_library_audit(self) -> None:
         def fail_inventory(command, root):
@@ -136,9 +139,18 @@ class LeanInvocationTest(unittest.TestCase):
 
         with self.assertRaisesRegex(TrustGateError, "TheoremInventory.lean"):
             run_audits(gate.ROOT, [], command_runner=fail_inventory)
-            self.assertEqual(gate.main(["--chapters", "33-33"]), 0)
-            run.assert_called_with(gate.ROOT, validate_chapter_files(gate.ROOT, 33, 33),
-                                   all_theorems=False)
+
+    def test_full_audit_requires_semantic_review_after_inventory(self) -> None:
+        seen = []
+
+        def fail_review(command, root):
+            seen.append(command[-1])
+            return int(command[-1] == "scripts/check_semantics.py")
+
+        with self.assertRaisesRegex(TrustGateError, "check_semantics.py"):
+            run_audits(gate.ROOT, [], command_runner=fail_review)
+        self.assertEqual(seen[-2:], ["tests/Trust/TheoremInventory.lean",
+                                    "scripts/check_semantics.py"])
 
 
 if __name__ == "__main__":

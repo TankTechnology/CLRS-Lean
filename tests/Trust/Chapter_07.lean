@@ -89,3 +89,9 @@ example : lomutoPartitionWhole #[] = ⟨#[], 0, 0, 0⟩ := by decide
 example : lomutoPartitionWhole #[2, 2, 2] = ⟨#[2, 2, 2], 2, 2, 3⟩ := by decide
 
 example : lomutoPartitionWhole #[3, 2, 1] = ⟨#[1, 2, 3], 0, 2, 1⟩ := by decide
+
+open CLRS.Chapter07.Indexed in
+example {a : Array Nat} {lo n : Nat} (fuel : Nat) (hf : n ≤ fuel)
+    (hb : lo + n ≤ a.size) (hd : (segment a lo n).Nodup) :
+    (program fuel a lo n).mean (fun o => o.comparisons) = expectedComparisons n :=
+  CLRS.Chapter07.Indexed.program_mean_comparisons fuel hf hb hd

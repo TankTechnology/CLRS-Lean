@@ -10,7 +10,7 @@ A tournament tree has a permanent slot for each vertex. Slots follow low
 bits first. A missing subtree needs no storage and a missing leaf denotes an
 inactive vertex. Internal nodes store a winning vertex and key. Replacing a
 leaf rebuilds one path and reads the cached winner of each sibling. The
-counter charges one visit per level, including the leaf. Each visit makes
+counter charges one update frame per level, including the leaf. Each visit makes
 at most one key comparison. The root winner is available in constant time.
 -/
 

@@ -40,3 +40,8 @@ import CLRSLean.FourthEdition.Chapter_04
 
 #assert_axioms CLRS.Chapter04.exactPower_expansion
 #assert_axioms CLRS.Chapter04.continuousWork_leaf_term
+
+example (a : ℝ) (T f : ℕ → ℝ)
+    (h : ∀ k, T (k+1) = a * T k + f (k+1)) (k : ℕ) :
+    T k = a ^ k * T 0 + ∑ j ∈ Finset.range k, a ^ j * f (k-j) :=
+  CLRS.Chapter04.exactPower_expansion a T f h k

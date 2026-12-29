@@ -31,3 +31,9 @@ example : arrayHeapDelete? [4,99] 1 0 = some (4,[4,99],0) := by decide
 example : arrayHeapDelete? [4,99] 1 1 = none := by decide
 example : arrayHeapExtractMax? [4] 0 = none := by decide
 example : arrayHeapIncreaseKey? [4] 1 0 3 = none := by decide
+
+example {a : List Nat} {n i : Nat} (ha : ArrayMaxHeap a n) (hi : i < n) :
+    ∃ rest k, arrayHeapDelete? a n i = some (valAt a i, rest, k) ∧
+      k + 1 = n ∧ ArrayMaxHeap rest k ∧
+      (valAt a i :: rest.take k).Perm (a.take n) ∧ rest.drop n = a.drop n :=
+  arrayHeapDelete?_active_correct ha hi

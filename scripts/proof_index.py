@@ -11,7 +11,6 @@ from urllib.parse import quote
 
 from scripts.check_literate_config import FOURTH_EDITION_CHAPTER_TITLES
 from scripts.check_repository import strip_lean_comments_and_strings
-from scripts.check_lean_tests import CASES
 from scripts.inline_chapter_sections import _code_content_bounds
 from scripts.literate_navigation import canonical_sections
 from scripts.reader_implementation import module_route
@@ -67,7 +66,9 @@ def load_contracts(root=ROOT):
                 raise ValueError(f'{test}: missing typed contract for {name}')
             regression = row['regression']
             if regression:
-                if regression not in CASES:
+                if (not re.fullmatch(r"Chapter_[0-9]{2}_[A-Za-z0-9_]+\.lean", regression)
+                        or not regression.startswith(f"Chapter_{chapter:02d}_")
+                        or not (root / "tests" / regression).is_file()):
                     raise ValueError(f'Unknown regression: {regression}')
                 case = (root / 'tests' / regression).read_text(encoding='utf-8')
                 if name.rsplit('.', 1)[1] not in strip_lean_comments_and_strings(case):

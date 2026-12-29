@@ -29,3 +29,12 @@ example : CLRS.Chapter24.WeightedGraph.dijkstraWork 4 5 = 27 := by
 
 #assert_axioms CLRS.Chapter24.WeightedGraph.sparseDijkstra_correct
 #assert_axioms CLRS.Chapter24.WeightedGraph.sparseDijkstra_cost_le
+
+example {V : Type} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V) (s : V) :
+    G.bellmanFord s = none ↔ G.ReachableNegativeCycle s :=
+  CLRS.Chapter24.WeightedGraph.bellmanFord_eq_none_iff G s
+
+example {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRows)
+    (hnn : G.Nonneg) (s v : Fin n) :
+    G.IsShortestDist s v ((G.sparseDijkstra rows s).1 v) :=
+  CLRS.Chapter24.WeightedGraph.sparseDijkstra_correct G rows hnn s v

@@ -122,3 +122,5 @@ theorem gapNotTendstoZero :
   exact lt_irrefl _ hlt
 
 end FixedStep
+
+#check CLRS.GradientDescent.objectiveGap_tendsto_zero
