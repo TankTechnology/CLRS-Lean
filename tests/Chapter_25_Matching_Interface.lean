@@ -50,6 +50,14 @@ import CLRSLean.FourthEdition.Chapter_25
 #check CLRS.Matchings.Pairing.Stable
 #check CLRS.StableMarriage.GSState
 #check CLRS.StableMarriage.gs
-#check CLRS.StableMarriage.gs_terminates_le_n_sq
+#check CLRS.StableMarriage.gsLoopN_eq_gsLoop_of_ge
+#check CLRS.StableMarriage.gsLoop_no_pending
 #check CLRS.StableMarriage.gs_stable
 #check CLRS.StableMarriage.stable_matching_exists
+
+open CLRS.StableMarriage in
+example {M W : Type*} [Fintype M] [DecidableEq M] [Fintype W] [DecidableEq W]
+    (P : CLRS.Matchings.PreferenceProfile M W) (h : Fintype.card M = Fintype.card W) :
+    ¬ hasPending (gsLoopN (Fintype.card M ^ 2) (init : GSState P)) := by
+  rw [gsLoopN_eq_gsLoop_of_ge P _ _ (by simp [pendingCount, init, h, pow_two])]
+  exact gsLoop_no_pending _

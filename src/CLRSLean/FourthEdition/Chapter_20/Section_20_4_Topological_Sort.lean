@@ -11,6 +11,8 @@ algorithm that sorts vertices by decreasing DFS finish time.
 The main declarations are:
 
 - {lit}`Graph.IsDAG`: a directed graph has no directed cycle.
+- {lit}`Graph.isDAG_iff_no_cycle` connects this condition to the simple
+  cycles of Section 20.1, including self-loops.
 - {lit}`Graph.indegree`: the number of incoming edges of a vertex.
 - {lit}`Graph.IsTopologicalOrder`: a list of all vertices where every edge goes
   from an earlier vertex to a later one.
@@ -56,8 +58,19 @@ namespace Graph
 
 variable {V : Type} [DecidableEq V]
 
-/-- A directed acyclic graph: no vertex can reach itself by a non-trivial path. -/
+/-- In a directed acyclic graph no vertex reaches itself by one or more edges. -/
 def IsDAG (G : Graph V) : Prop := ∀ v, ¬Relation.TransGen G.Adj v v
+
+/-- The DAG hypothesis used by both sorting algorithms excludes exactly
+the directed cycles of Section 20.1, including self-loops. -/
+theorem isDAG_iff_no_cycle (G : Graph V) :
+    G.IsDAG ↔ ¬ ∃ p u v, G.IsCycle p u v := by
+  constructor
+  · rintro h ⟨p, u, v, hc⟩
+    exact h u ((G.transGen_self_iff_exists_cycle u).mpr ⟨p, v, hc⟩)
+  · intro h u hu
+    obtain ⟨p, v, hc⟩ := (G.transGen_self_iff_exists_cycle u).mp hu
+    exact h ⟨p, u, v, hc⟩
 
 /-- Adjacency is decidable because each vertex has a finite adjacency set. -/
 instance adjDecidableRel (G : Graph V) : DecidableRel G.Adj :=

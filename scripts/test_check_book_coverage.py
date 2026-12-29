@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import csv
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 import check_book_coverage
 from check_book_coverage import (
@@ -141,6 +144,15 @@ class SectionCoverageTest(unittest.TestCase):
 
 
 class TheoremAccountingTest(unittest.TestCase):
+    def test_accepts_tracking_all_or_some_declared_heads(self) -> None:
+        rows = [map_row("2", "2.1", source="CLRSLean.Foo")]
+        progress = [progress_row("2", tracked="7", proved="7")]
+        for count in (7, 8):
+            errors, _ = check_theorem_accounting(
+                rows, progress, {"CLRSLean.Foo": (count, frozenset())}
+            )
+            self.assertEqual(errors, [])
+
     def test_flags_tracked_without_declared_heads(self) -> None:
         index = {"CLRSLean.FourthEdition.Chapter_02.Section_02_1_Insertion_Sort": (0, frozenset())}
         rows = [map_row("2", "2.1", source="CLRSLean.FourthEdition.Chapter_02.Section_02_1_Insertion_Sort")]
@@ -234,6 +246,32 @@ class StatusConsistencyTest(unittest.TestCase):
 
 
 class CollectErrorsIntegrationTest(unittest.TestCase):
+    def test_default_command_rejects_inflated_tracked_and_proved_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "docs"
+            docs.mkdir()
+            source = root / "src/CLRSLean/Chapter_02.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("theorem sample : True := by trivial\n", encoding="utf-8")
+            write_csv(
+                docs / "clrs-fourth-edition-map.csv", MAP_HEADER,
+                [map_row("2", "2.1", source="CLRSLean.Chapter_02")],
+            )
+            write_csv(
+                docs / "clrs-proof-progress.csv", PROGRESS_HEADER,
+                [progress_row("2", tracked="999999", proved="999999")],
+            )
+            err = io.StringIO()
+            with (
+                patch.object(check_book_coverage, "ROOT", root),
+                patch("sys.argv", ["check_book_coverage.py"]),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(err),
+            ):
+                self.assertEqual(check_book_coverage.main(), 1)
+            self.assertIn("chapter 2: tracked 999999 exceeds declared 1", err.getvalue())
+
     def test_collect_errors_runs_on_live_repo(self) -> None:
         # The checker must run end-to-end on the real checkout without raising.
         errors, declared, map_rows, progress_rows = collect_errors(

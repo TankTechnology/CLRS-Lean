@@ -1,10 +1,10 @@
 # Project Scope
 
-CLRS-Lean formalizes a selected theorem stack spanning all 35 chapters of
-*Introduction to Algorithms*, fourth edition.  “Represented” means that a
-chapter has checked Lean definitions and theorems for its selected main-text
-material; it does not mean that every paragraph, exercise, problem, or machine
-model in the book has been reproduced.
+CLRS-Lean has a reader guide for each of the 35 chapters of *Introduction to
+Algorithms*, fourth edition. Chapter 1 is expository. Chapters 2–35 contain
+checked Lean definitions and theorems for selected main-text material.
+Representation measures the scope of these guides and models. Exercises,
+problems and machine-level refinements require separate evidence.
 
 ## Included in the advertised boundary
 

@@ -88,9 +88,11 @@ That label applies only to the represented fourth-edition sections, never
 automatically to exercises, chapter-end Problems, pointer/RAM models, or
 floating-point implementations.
 
-Chapter 2 now includes the complete symbolic insertion-sort line-cost table:
-all seven `cᵢ` contributions, their trace-derived execution counts, and exact
-best/worst substitutions.  It also includes a local executable MERGE whose
+Chapter 2 expresses the seven insertion-sort line costs as functions of
+supplied symbolic while-test counts, with exact best- and worst-case
+substitutions. A separate recursive counter measures key comparisons and
+attains the quadratic worst-case bound on descending inputs.
+The chapter also includes a local executable MERGE whose
 bundled contract proves sortedness, exact permutation preservation, a linear
 head-comparison bound, and exactly one output write per input element.
 Operational mutable-array and word-RAM semantics remain lower-level

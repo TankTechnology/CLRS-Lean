@@ -17,6 +17,9 @@ proof:
   CLRS partition postcondition;
 * the array-facing partition output is reachable from the input by an explicit
   finite adjacent-swap trace;
+* {lit}`partitionOnArray_correct_with_pivot` proves that the returned index
+  holds the original last element of every nonempty input array and separates
+  the two bounded regions;
 * functional quicksort returns an ordered permutation of the input.
 
 The remaining array-level strengthening target is to refine this proof to a
@@ -745,7 +748,7 @@ theorem quickSort_correct (xs : List Nat) :
     Ordered (quickSort xs) ∧ (quickSort xs).Perm xs :=
   ⟨quickSort_ordered xs, quickSort_perm xs⟩
 
-/-! ## Mutable-Array PARTITION refinement -/
+/-! ## Whole-array PARTITION with the last element as pivot -/
 
 /-- A nonempty list equals its `dropLast` prefix followed by its last element. -/
 lemma dropLast_append_getLast {α : Type} (xs : List α) (h : xs ≠ []) :
@@ -898,12 +901,31 @@ theorem partitionOnArray_size (a : Array Nat) :
     rw [h_out]
     exact partitionLoop_high_allGt pivot tail
 
-  /--
-  Reader-facing correctness theorem for the mutable-Array PARTITION.
+  /-- The returned index stores the last element of the original array. -/
+  theorem partitionOnArray_pivot (a : Array Nat) (h_nonempty : a.toList ≠ []) :
+      (partitionOnArray a).1[(partitionOnArray a).2]? =
+        some (a.toList.getLast h_nonempty) := by
+    simp [partitionOnArray, h_nonempty]
 
-  It packages permutation preservation for all inputs, and for non-empty arrays
-  also the pivot-index bound, prefix bound, and suffix bound.
-  -/
+  /-- PARTITION preserves the input elements. For nonempty inputs the returned
+  index points to the original pivot, with the two bounds on either side. -/
+  def PartitionOnArraySpec (a : Array Nat) (result : Array Nat × Nat) : Prop :=
+    result.1.toList.Perm a.toList ∧
+    ∀ h : a.toList ≠ [],
+      result.2 < result.1.size ∧
+      result.1[result.2]? = some (a.toList.getLast h) ∧
+      AllLeUpper (result.1.toList.take result.2) (a.toList.getLast h) ∧
+      AllGt (a.toList.getLast h) (result.1.toList.drop (result.2 + 1))
+
+  /-- The whole-array wrapper satisfies the complete last-pivot postcondition. -/
+  theorem partitionOnArray_correct_with_pivot (a : Array Nat) :
+      PartitionOnArraySpec a (partitionOnArray a) :=
+    ⟨partitionOnArray_perm a, fun h =>
+      ⟨partitionOnArray_pivotIndex_lt a h, partitionOnArray_pivot a h,
+        partitionOnArray_left_bound a h, partitionOnArray_right_bound a h⟩⟩
+
+  /-- Original permutation and bounds interface. Use
+  {lit}`partitionOnArray_correct_with_pivot` for the indexed pivot equality. -/
   theorem partitionOnArray_correct (a : Array Nat) :
       (partitionOnArray a).1.toList.Perm (a.toList) ∧
       (∀ h_nonempty : a.toList ≠ [],
@@ -911,11 +933,9 @@ theorem partitionOnArray_size (a : Array Nat) :
         AllLeUpper ((partitionOnArray a).1.toList.take (partitionOnArray a).2)
           (a.toList.getLast h_nonempty) ∧
         AllGt (a.toList.getLast h_nonempty)
-          ((partitionOnArray a).1.toList.drop ((partitionOnArray a).2 + 1))) :=
-    ⟨partitionOnArray_perm a, fun h_nonempty =>
-      ⟨partitionOnArray_pivotIndex_lt a h_nonempty,
-        partitionOnArray_left_bound a h_nonempty,
-        partitionOnArray_right_bound a h_nonempty⟩⟩
+          ((partitionOnArray a).1.toList.drop ((partitionOnArray a).2 + 1))) := by
+    obtain ⟨hperm, hspec⟩ := partitionOnArray_correct_with_pivot a
+    exact ⟨hperm, fun h => ⟨(hspec h).1, (hspec h).2.2⟩⟩
 
 end Chapter07
 end CLRS

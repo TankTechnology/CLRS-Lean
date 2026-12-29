@@ -22,6 +22,11 @@ example : CLRS.Chapter15.rodCutPlan (fun n => n * n) 1 = [1] := by
 #assert_axioms CLRS.Chapter15.LCSTabulation.execute_row_length
 #check CLRS.Chapter15.lcsLengthTabulated_correct
 #assert_axioms CLRS.Chapter15.lcsLengthTabulated_correct
+
+example {α : Type} [DecidableEq α] (xs ys : List α) :
+    CLRS.Chapter15.lcsLengthTabulated xs ys = CLRS.Chapter15.lcsLength xs ys :=
+  CLRS.Chapter15.lcsLengthTabulated_correct xs ys
+
 #check CLRS.Chapter15.lcsLengthTabulated_upper_bound
 #assert_axioms CLRS.Chapter15.lcsLengthTabulated_upper_bound
 #check CLRS.Chapter15.lcsExecution_cells_bounds

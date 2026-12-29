@@ -27,6 +27,11 @@ import CLRSLean.FourthEdition.Chapter_02
 #assert_axioms CLRS.Chapter02.mergeSortWork_isBigTheta_nlogn
 #assert_axioms CLRS.Chapter02.MergeSortRecurrence.theta_n_log_n_all_inputs
 
+example (xs : List Nat) :
+    (CLRS.Chapter02.mergeSortWithCost xs).comparisons ≤
+      (CLRS.Chapter02.mergeSortWithCost xs).work :=
+  CLRS.Chapter02.mergeSortWithCost_comparisons_le_work xs
+
 example : CLRS.Chapter02.insertionSort [5, 2, 4, 1, 3] = [1, 2, 3, 4, 5] := by
   decide
 
@@ -49,3 +54,18 @@ example : (CLRS.Chapter02.mergeSortWithCost [5, 2, 4, 1, 3]).value =
 #assert_axioms CLRS.Chapter02.insertionSortComparisons_worst_input
 #assert_axioms CLRS.Chapter02.insertionSortWorstComparisons_isGreatest
 #assert_axioms CLRS.Chapter02.insertionSortComparisons_worst_case_theta
+
+open CLRS.Chapter02
+
+example (costs : InsertionSortLineCosts) (n : Nat) (t : Nat → Nat) :
+    insertionSortRunningTime costs n t =
+      costs.c₁ * n + costs.c₂ * (n - 1) + costs.c₄ * (n - 1) +
+      costs.c₅ * insertionSortWhileTestSum n t +
+      costs.c₆ * insertionSortBodyIterationSum n t +
+      costs.c₇ * insertionSortBodyIterationSum n t + costs.c₈ * (n - 1) :=
+  CLRS.Chapter02.insertionSortRunningTime_eq_textbook_sum costs n t
+
+example (n : Nat) : IsGreatest
+    {c | ∃ xs : List Nat, xs.length = n ∧ insertionSortComparisons xs = c}
+    (insertionSortWorstComparisons n) :=
+  CLRS.Chapter02.insertionSortWorstComparisons_isGreatest n

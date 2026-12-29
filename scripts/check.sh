@@ -1,73 +1,65 @@
 #!/usr/bin/env bash
-# scripts/check.sh — fast single-file proof check for CLRS-Lean
-#
-# Usage:
-#   scripts/check.sh <file>               tier 1: elaborate only  (~5s)
-#   scripts/check.sh --build <file>        tier 2: build .olean    (~5s)
-#   scripts/check.sh --old                 tier 3: skip trans deps (~3s)
-#   scripts/check.sh                       tier 4: full build     (~6s)
-#   scripts/check.sh --reconfigure         tier 5: cold build
-#
-# The script normalises the file path so you can pass either
-#   scripts/check.sh CLRSLean/Chapter_25/Section_25_2_Floyd_Warshall.lean
-# or
-#   scripts/check.sh Chapter_25/Section_25_2_Floyd_Warshall
-# or just a module name.
-
+# Elaborate one file or build a CLRSLean module from the repository root.
 set -euo pipefail
-
 cd "$(dirname "$0")/.."
+export PATH="$PATH:$HOME/.elan/bin:$HOME/.local/bin"
 
-# Ensure elan + uv are on PATH
-export PATH="$HOME/.elan/bin:$HOME/.local/bin:$PATH"
+usage() {
+  cat <<'USAGE'
+Usage: scripts/check.sh <source-or-module|tests/file.lean>
+       scripts/check.sh [--build|--old|--rehash|--reconfigure] [source-or-module]
 
-mode="lean"
-file=""
+Examples:
+  scripts/check.sh src/CLRSLean/FourthEdition/Chapter_02.lean
+  scripts/check.sh --build CLRSLean.FourthEdition.Chapter_02
+  scripts/check.sh --old FourthEdition/Chapter_02
+  scripts/check.sh tests/Chapter_02_Interface.lean
 
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --build)   mode="build"; shift ;;
-    --old)     mode="old"; shift ;;
-    --cold)    mode="cold"; shift ;;
-    --rehash)  mode="rehash"; shift ;;
-    *)         file="$1"; shift ;;
-  esac
-done
+Build modes target CLRSLean when no module is given. --cold aliases --reconfigure.
+USAGE
+}
 
-case "$mode" in
-  lean)
-    if [[ -z "$file" ]]; then
-      echo "Usage: scripts/check.sh [--build|--old|--cold|--rehash] <file.lean>"
-      exit 1
-    fi
-    # Normalise: strip CLRSLean/ prefix if present, then re-add
-    file="${file#CLRSLean/}"
-    file="CLRSLean/${file}"
-    echo "→ lake lean $file"
-    exec lake lean "$file"
-    ;;
-  build)
-    if [[ -z "$file" ]]; then
-      echo "→ lake build CLRSLean (full)"
-      exec lake build CLRSLean
-    fi
-    # Turn file path into module path
-    module="${file#CLRSLean/}"
-    module="${module%.lean}"
-    module="${module//\//.}"
-    echo "→ lake build $module"
-    exec lake build "$module"
-    ;;
-  old)
-    echo "→ lake build --old CLRSLean"
-    exec lake build --old CLRSLean
-    ;;
-  cold)
-    echo "→ lake build --reconfigure CLRSLean"
-    exec lake build --reconfigure CLRSLean
-    ;;
-  rehash)
-    echo "→ lake build --rehash CLRSLean"
-    exec lake build --rehash CLRSLean
-    ;;
+lake_cmd=(lake)
+mode=lean
+case "${1-}" in
+  -h|--help) usage; exit 0 ;;
+  --build) mode=build; shift ;;
+  --old|--rehash|--reconfigure) mode=build; lake_cmd+=("$1"); shift ;;
+  --cold) mode=build; lake_cmd+=(--reconfigure); shift ;;
 esac
+if [[ $# -gt 1 || ${1-} == -* || ( $mode == lean && $# -eq 0 ) ]]; then
+  usage >&2
+  exit 2
+fi
+
+target=${1-CLRSLean}
+target=${target#"$PWD"/}
+target=${target#./}
+target=${target%.lean}
+if [[ $target == tests/* ]]; then
+  if [[ $mode != lean || $target == *..* ]]; then
+    echo "Use scripts/check.sh tests/file.lean to elaborate a test." >&2
+    exit 2
+  fi
+  file="$target.lean"
+else
+  # Lake module names include CLRSLean, while paths include the src directory.
+  module=${target#src/}
+  module=${module//\//.}
+  if [[ $module != CLRSLean && $module != CLRSLean.* ]]; then
+    module="CLRSLean.$module"
+  fi
+  file="src/${module//.//}.lean"
+fi
+if [[ ! -f $file ]]; then
+  echo "Lean source not found: $file" >&2
+  exit 2
+fi
+
+if [[ $mode == lean ]]; then
+  lake_cmd+=(lean "$file")
+else
+  lake_cmd+=(build "$module")
+fi
+echo "→ ${lake_cmd[*]}"
+exec "${lake_cmd[@]}"

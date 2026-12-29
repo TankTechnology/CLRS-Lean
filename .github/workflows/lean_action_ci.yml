@@ -2,6 +2,11 @@ name: Lean Action CI
 
 on:
   workflow_dispatch:
+    inputs:
+      interfaces:
+        description: Also run every Lean interface test
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -32,3 +37,8 @@ jobs:
           key: clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
       - name: Check v1 theorem trust gate
         run: python3 scripts/check_v1_trust_gate.py
+      - name: Check rotations, LCS, interval insertion and cache validity
+        run: python3 scripts/check_lean_tests.py
+      - name: Check all Lean interfaces
+        if: inputs.interfaces
+        run: python3 scripts/check_lean_tests.py --interfaces

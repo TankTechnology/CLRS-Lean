@@ -30,6 +30,46 @@ def write_module(site_root: Path, module_name: str, html: str) -> Path:
 
 
 class PrepareLiterateSiteTests(unittest.TestCase):
+    def test_parallel_algorithm_index_keeps_its_anchor_and_links_to_both_sections(self) -> None:
+        preparer = load_preparer()
+        chapter = "CLRSLean.FourthEdition.Chapter_26"
+        legacy = chapter + ".Section_26_2_4_Algorithms"
+        route = legacy.replace(".", "/") + "/"
+        original = "Chapter 26 Internal Parallel-Algorithm Index"
+        anchor = original.replace(" ", "-")
+        source = preparer.ROOT.joinpath("src", *legacy.split(".")).with_suffix(".lean")
+        introduction = source.read_text().split("## Main results")[0]
+        config_text = preparer.DEFAULT_CONFIG.read_text()
+        title = preparer.parse_module_titles(config_text)[legacy]
+        self.assertNotIn("Internal", title)
+        self.assertIn("# " + original, introduction)
+        sections = preparer.parse_order_children(config_text)[chapter]
+        self.assertEqual(len(sections), 3)
+        self.assertNotIn(legacy, sections)
+        for section in sections[1:]:
+            self.assertIn("](" + section.replace(".", "/") + "/)", introduction)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw, site = root / "raw", root / "site"
+            config = root / "literate.toml"
+            config.write_text(f'[modules."{legacy}"]\ntitle = "{title}"\n')
+            write_module(
+                raw, chapter, '<html><head></head><body>'
+                f'<main><a href="{route}">Implementation</a></main></body></html>',
+            )
+            write_module(
+                raw, legacy,
+                f'<html><head><title>{title}</title></head><body>'
+                f'<main><h1 id="{anchor}">{original}</h1><nav class="page-toc">'
+                f'<a href="{route}#{anchor}">{original}</a></nav></main></body></html>',
+            )
+            result = preparer.prepare_site(raw, site, config=config)
+            page = (site / route / "index.html").read_text()
+        self.assertEqual(result.inlined_sections, 0)
+        self.assertIn(f'<h1 id="{anchor}">{title}</h1>', page)
+        self.assertIn(f'<a href="{route}#{anchor}">{title}</a>', page)
+
     def test_mobile_stylesheet_keeps_only_the_root_breadcrumb(self) -> None:
         stylesheet = (
             SCRIPT_PATH.parents[1] / "docs" / "literate" / "clrs-literate.css"

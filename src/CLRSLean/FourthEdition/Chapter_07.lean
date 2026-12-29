@@ -29,7 +29,8 @@ expected comparison count is proved equal to that closed form.
 
 * 7.1 Description of quicksort: {lit}`proved` for the current functional-list
   model, scan-state partition loop, and returned pivot-index wrapper with an
-  explicit adjacent-swap trace.  Main results:
+  explicit adjacent-swap trace. For a nonempty array, the whole-array wrapper
+  places the input's last element at the returned index. Main results:
   {lit}`CLRS.Chapter07.partitionAround_left_eq_filter`,
   {lit}`CLRS.Chapter07.partitionAround_right_eq_filter`,
   {lit}`CLRS.Chapter07.partitionAround_correct`,
@@ -39,6 +40,8 @@ expected comparison count is proved equal to that closed form.
   {lit}`CLRS.Chapter07.clrsPartition_correct`,
   {lit}`CLRS.Chapter07.clrsPartitionArray_correct`,
   {lit}`CLRS.Chapter07.clrsPartitionArray_correct_with_trace`,
+  {lit}`CLRS.Chapter07.partitionOnArray_pivot`,
+  {lit}`CLRS.Chapter07.partitionOnArray_correct_with_pivot`,
   {lit}`CLRS.Chapter07.quickSort_perm`,
   {lit}`CLRS.Chapter07.quickSort_ordered`, and
   {lit}`CLRS.Chapter07.quickSort_correct`.

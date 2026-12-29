@@ -1,0 +1,91 @@
+"""Checks for the public trust declaration and typed contract index."""
+import csv
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import proof_index as index
+
+
+class ProofIndexTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+
+    def test_public_contracts(self):
+        targets, notes = index.load_contracts()
+        self.assertEqual({v['chapter'] for v in targets.values()}, set(range(2, 36)))
+        self.assertEqual({v['regression'] for v in notes.values()} - {''}, set(index.CASES))
+        self.assertTrue({'partition-pivot', 'dag-cycles', 'insertion-lines', 'component-filter'}
+                        <= {v['id'] for v in notes.values()})
+
+    def copy_inputs(self):
+        shutil.copytree(index.ROOT / 'tests/Trust', self.root / 'tests/Trust')
+        for case in index.CASES:
+            shutil.copy(index.ROOT / 'tests' / case, self.root / 'tests')
+        folder = self.root / 'docs/literate'
+        folder.mkdir(parents=True)
+        return Path(shutil.copy(index.ROOT / 'docs/literate/proof-contracts.csv', folder))
+
+    def test_reject_duplicate_id(self):
+        path = self.copy_inputs()
+        with path.open() as f:
+            reader = csv.reader(f)
+            next(reader)
+            row = next(reader)
+        with path.open('a') as f:
+            csv.writer(f).writerow(row)
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            index.load_contracts(self.root)
+
+    def test_name_and_comment_are_insufficient(self):
+        self.copy_inputs()
+        path = self.root / 'tests/Trust/Chapter_02.lean'
+        name = 'CLRS.Chapter02.mergeSortWithCost_comparisons_le_work'
+        text = path.read_text().replace('  ' + name + ' xs', '  -- ' + name + ' xs')
+        path.write_text(text)
+        with self.assertRaisesRegex(ValueError, 'missing typed contract'):
+            index.load_contracts(self.root)
+
+    def test_exact_rendered_target_and_section(self):
+        module = 'CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analysis'
+        page = self.root / index.module_route(module) / 'index.html'
+        page.parent.mkdir(parents=True)
+        page.write_text('<span class="const token" data-binding="const-CLRS.x?" id="actual">x?</span>'
+                        '<span id="embed--CLRS___x" class="const token">x</span>')
+        targets = {n: dict(chapter=2, declaration=n, test='test') for n in ('CLRS.x', 'CLRS.x?')}
+        rows = index.collect_entries(self.root, [module], targets, {})
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(rows[0]['links']['2.2'].endswith('#embed--CLRS___x'))
+        self.assertTrue(rows[1]['links']['2.2'].endswith('#actual'))
+        self.assertIn('§2.2', index.render_index(rows))
+        with self.assertRaisesRegex(ValueError, 'expected section'):
+            index.collect_entries(self.root, [module], targets, {'CLRS.x': {'section': '2.3'}})
+        page.write_text('<a href="#actual">CLRS.x?</a>')
+        with self.assertRaisesRegex(ValueError, 'Missing rendered proof'):
+            index.collect_entries(self.root, [module], targets, {})
+
+    def test_status_and_toc_link_to_one_static_index(self):
+        page = self.root / 'CLRSLean/Status/index.html'
+        page.parent.mkdir(parents=True)
+        page.write_text('<section class="code-content"><h1>Status</h1>Original scope</section>'
+                        '<nav class="page-toc"><ul></ul></nav>')
+        entries = [dict(chapter=2, declaration='CLRS.x', links={'2.2': 'Section/#x'},
+                        contract=None, test='test')]
+        with patch.object(index, 'collect_entries', return_value=entries):
+            index.add_proof_index(self.root, [])
+        text = page.read_text()
+        self.assertIn('Original scope', text)
+        self.assertEqual(text.count('href="CLRSLean/Status/#proof-index"'), 2)
+        self.assertEqual(text.count('id="proof-index"'), 1)
+        self.assertIn('href="Section/#x"', text)
+        self.assertTrue((self.root / 'proof-index.json').is_file())
+
+
+if __name__ == '__main__':
+    unittest.main()

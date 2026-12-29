@@ -9,13 +9,16 @@ import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMerge
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelMergeSort
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelStrassen
 
+-- Keep the original heading for existing fragment URLs. Site assembly uses
+-- the reader title from literate.toml for the heading and table of contents.
 /-!
 # Chapter 26 Internal Parallel-Algorithm Index
 
-This internal import index keeps the original source layout stable. Readers
-should use the canonical Section 26.2 and Section 26.3 pages, which present
-parallel matrix multiplication and parallel merge sort separately. Parallel
-Strassen remains an explicitly labeled extension.
+For the algorithms and their proofs, read
+[26.2. Parallel Matrix Multiplication](CLRSLean/FourthEdition/Chapter_26/Section_26_2_Parallel_Matrix_Multiplication/)
+and [26.3. Parallel Merge Sort](CLRSLean/FourthEdition/Chapter_26/Section_26_3_Parallel_Merge_Sort/).
+This page collects the supporting results for both sections. Parallel Strassen
+is a separate extension.
 
 ## Main results
 

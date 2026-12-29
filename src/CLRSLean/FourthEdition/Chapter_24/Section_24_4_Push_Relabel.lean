@@ -19,7 +19,7 @@ Main results:
 - `IsValidHeight`: `h(s) = |V|`, `h(t) = 0`, and every residual edge `(u,v)`
   satisfies `h(u) ≤ h(v) + 1`.
 - `admissibleEdge`: a residual edge with `h(u) = h(v) + 1`.
-- `Preflow.pushBy` and `relabel`: the two local operations, each preserving the
+- `pushBy` and `relabel`: the two local operations, each preserving the
   preflow and valid-height invariants.
 - `exists_residualEdge_of_overflowing`: an overflowing vertex has a residual
   edge leaving it, so a relabel (or push) is always possible.

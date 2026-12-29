@@ -3250,7 +3250,7 @@ title = "26.1 S4. Executable Scheduler"
 [modules."CLRSLean.FourthEdition.Chapter_26.Section_26_1_Multithreading_Model.S5_SpawnTreeAndLoops"]
 title = "26.1 S5. Spawn Trees and Parallel Loops"
 [modules."CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms"]
-title = "Chapter 26 Internal Parallel-Algorithm Index"
+title = "Chapter 26. Parallel Matrix Multiplication and Merge Sort"
 
 [modules."CLRSLean.FourthEdition.Chapter_26.Section_26_2_Parallel_Matrix_Multiplication"]
 title = "26.2. Parallel Matrix Multiplication"

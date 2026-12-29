@@ -19,6 +19,16 @@ def write_chapter(root: Path, chapter: int) -> Path:
 
 
 class ChapterFileValidationTest(unittest.TestCase):
+    def test_requires_online_geometry_alongside_chapter_33(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            chapter = write_chapter(root, 33)
+            online = chapter.with_name("Online_Chapter_33.lean")
+            with self.assertRaisesRegex(TrustGateError, r"Online_Chapter_33\.lean"):
+                validate_chapter_files(root, 33, 33)
+            online.touch()
+            self.assertEqual(validate_chapter_files(root, 33, 33), [chapter, online])
+
     def test_rejects_missing_chapter_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
