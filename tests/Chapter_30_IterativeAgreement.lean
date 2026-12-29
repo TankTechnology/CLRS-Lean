@@ -23,3 +23,11 @@ end CLRS.Chapter30
 example : CLRS.Chapter30.coeffVector 3
     (CLRS.Chapter30.vectorToPolynomial ![(1 : ℚ), 0, 0]) = ![(1 : ℚ), 0, 0] :=
   CLRS.Chapter30.coeffVector_vectorToPolynomial _
+
+example : CLRS.Chapter30.coeffVector 3
+    (CLRS.Chapter30.vectorToPolynomial ![(3 : ℚ), 0, 0]) = ![(3 : ℚ), 0, 0] :=
+  CLRS.Chapter30.coeffVector_vectorToPolynomial _
+
+example (a : CLRS.Chapter30.CoeffVector ℚ 0) :
+    CLRS.Chapter30.coeffVector 0 (CLRS.Chapter30.vectorToPolynomial a) = a :=
+  CLRS.Chapter30.coeffVector_vectorToPolynomial _

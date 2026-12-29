@@ -58,3 +58,25 @@ example (A B : Matrix (Fin 0) (Fin 0) ℤ) :
     exact Fin.elim0 i
   · rw [pMatMulPadded_work_eq]
     decide +kernel
+
+universe u
+
+-- §26.1 The basics of fork-join parallelism
+example (G : CompDAG) (processors : ℕ) (hp : 0 < processors) :
+    (G.greedySchedule processors hp).time ≤ G.work / processors + G.span :=
+  CLRS.Chapter27.CompDAG.greedySchedule_time_le_work_div_add_span G processors hp
+
+-- §26.3 Parallel merge sort
+example {α : Type u} [LinearOrder α] (xs : List α) :
+    PMergeSortSpec xs (pMergeSort xs).value :=
+  CLRS.Chapter27.pMergeSort_correct xs
+
+#assert_axioms CLRS.Chapter27.pMergeSort_work_upper
+example {α : Type u} [LinearOrder α] (xs : List α) :
+    (pMergeSort xs).work ≤ 128 * (xs.length + 1) * (Nat.log 2 xs.length + 1) :=
+  CLRS.Chapter27.pMergeSort_work_upper xs
+
+#assert_axioms CLRS.Chapter27.pMergeSort_span_upper
+example {α : Type u} [LinearOrder α] (xs : List α) :
+    (pMergeSort xs).span ≤ 256 * (Nat.log 2 xs.length + 1) ^ 3 :=
+  CLRS.Chapter27.pMergeSort_span_upper xs
