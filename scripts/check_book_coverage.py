@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Audit the formalization-to-book relationship for all 35 fourth-edition chapters.
 
-CLRS-Lean keeps the CLRS book structure in two machine-readable ledgers:
+CLRS-Lean records the book structure and named proofs in three files:
 
   - ``docs/clrs-fourth-edition-map.csv``  (per-section migration state + sources)
   - ``docs/clrs-proof-progress.csv``      (per-chapter status + theorem counts)
+  - ``docs/clrs-theorems.csv``            (one defining site per selected theorem)
 
 The formalization itself lives in Lean files.  When the ledgers and the Lean
 tree drift apart — a section file with no book row, a tracked theorem count that
 no source file backs, a gap record that names an already-complete section — the
 drift is invisible to the chapter-status validators but shows up as a wrong
 reader-facing coverage claim.  This checker closes that gap by reconciling the
-two ledgers against the actual ``CLRSLean`` source tree.
+ledgers against the actual ``CLRSLean`` source tree.
 
 Checks (all chapters 1..35):
 
@@ -22,7 +23,7 @@ Checks (all chapters 1..35):
      the transitive import closure of its mapped sources and compare against
      ``tracked_key_theorems``/``proved_tracked_theorems``; flag zero-crossing
      drift (tracks > 0 with no declared heads, or declared > 0 with 0 tracked).
-     Reject tracked counts above the number of reachable declarations.
+     Reconcile both totals with the named inventory, source lines and imports.
   3. Gap integrity: a ``not-started`` section must not carry a theorem-bearing
      source (stale gap), gap prose must not reference a section that is actually
      complete (stale reference), and every ``not-started`` section must be named
@@ -44,7 +45,7 @@ import argparse
 import csv
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,6 +84,8 @@ COMPLETE_STATUSES = {"main-proof-complete", "main-proof-complete-for-correctness
 ZERO_THEOREM_STATUSES = {"expository", "not-started"}
 
 THEOREM_RE = re.compile(r"\b(?:theorem|lemma)\b")
+INVENTORY_HEADER = ["section_no", "declaration", "module", "line", "type_hash"]
+NAMED_HEAD = re.compile(r"\b(?:theorem|lemma)\s+([^\s(:{\[]+)")
 IMPORT_RE = re.compile(r"^import\s+([A-Za-z0-9_.]+)", re.MULTILINE)
 TOP_LEVEL_SECTION_RE = re.compile(r"^CLRSLean\.FourthEdition\.Chapter_\d+\.Section_[^.]+$")
 SECTION_REF_RE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\b")
@@ -243,11 +246,9 @@ def build_module_index(root: Path) -> dict[str, tuple[int, frozenset[str]]]:
     return index
 
 
-def closure_declared(index: dict[str, tuple[int, frozenset[str]]], seeds: set[str]) -> int:
-    """Total theorem/lemma heads reachable from ``seeds`` through imports."""
+def import_closure(index: dict[str, tuple[int, frozenset[str]]], seeds: set[str]) -> set[str]:
     seen: set[str] = set()
     stack = list(seeds)
-    total = 0
     while stack:
         module = stack.pop()
         if module in seen:
@@ -256,10 +257,71 @@ def closure_declared(index: dict[str, tuple[int, frozenset[str]]], seeds: set[st
         entry = index.get(module)
         if entry is None:
             continue
-        declared, imports = entry
-        total += declared
-        stack.extend(imports)
-    return total
+        stack.extend(entry[1])
+    return seen
+
+
+def closure_declared(index: dict[str, tuple[int, frozenset[str]]], seeds: set[str]) -> int:
+    """Total theorem/lemma heads reachable from ``seeds`` through imports."""
+    return sum(index[m][0] for m in import_closure(index, seeds) if m in index)
+
+
+def check_inventory(root, rows, map_rows, progress_rows, index) -> list[str]:
+    """Match selected names to chapter imports and actual source heads.
+
+    A section can have split companions imported only by the chapter guide.
+    The compiled test verifies the fully qualified names and type hashes.
+    """
+    sections = {
+        r["section_no"]: import_closure(index, set(split_source_modules(r["source_modules"])))
+        for r in map_rows if r["section_no"][:1].isdigit() and r["chapter_no"] != "1"
+    }
+    chapters = {
+        n: import_closure(index, {f"CLRSLean.FourthEdition.Chapter_{n:02d}"})
+        for n in chapter_progress(progress_rows)
+    }
+    sources = {}
+    errors = []
+    counts = Counter()
+    names, locations, represented = set(), set(), set()
+    for num, row in enumerate(rows, 2):
+        label = f"clrs-theorems.csv:{num}"
+        if None in row or not all(row.get(k) for k in INVENTORY_HEADER):
+            errors.append(f"{label}: malformed row")
+            continue
+        section, name, module = row["section_no"], row["declaration"], row["module"]
+        line = _int(row, "line")
+        if section not in sections or module not in index:
+            errors.append(f"{label}: unknown section or module {section} / {module}")
+            continue
+        chapter = int(section.split(".")[0])
+        if name in names or (module, line) in locations:
+            errors.append(f"{label}: duplicate theorem or source location {name}")
+        names.add(name)
+        locations.add((module, line))
+        counts[chapter] += 1
+        represented.add(section)
+        if module not in chapters.get(chapter, set()):
+            errors.append(f"{label}: {module} is unreachable from chapter {chapter}")
+        # Only a mapped section or one of its support modules can own the row.
+        if not any(module == m or module.startswith(m + ".") for m in sections[section]):
+            errors.append(f"{label}: {module} is outside section {section}")
+        if module not in sources:
+            text = module_source(root, module).read_text(encoding="utf-8")
+            sources[module] = strip_lean_comments_and_strings(text).splitlines()
+        lines = sources[module]
+        head = NAMED_HEAD.search(lines[line - 1]) if 1 <= line <= len(lines) else None
+        if not head or not (name == head[1] or name.endswith("." + head[1])):
+            errors.append(f"{label}: {name} has no theorem head at {module}:{line}")
+        if not row["type_hash"].isascii() or not row["type_hash"].isdigit():
+            errors.append(f"{label}: invalid Lean type hash")
+    for section in sections.keys() - represented:
+        errors.append(f"section {section}: missing named theorem")
+    for n, row in chapter_progress(progress_rows).items():
+        for key in ("tracked_key_theorems", "proved_tracked_theorems"):
+            if counts[n] != _int(row, key):
+                errors.append(f"chapter {n}: {counts[n]} named theorems disagree with {key}")
+    return errors
 
 
 def check_section_coverage(
@@ -506,6 +568,12 @@ def collect_errors(
     errors += theorem_errors
     errors += check_gap_integrity(map_rows, progress_rows, index)
     errors += check_status_consistency(map_rows, progress_rows, declared)
+    path = root / "docs/clrs-theorems.csv"
+    if path.is_file():
+        rows = load_csv(path, INVENTORY_HEADER)
+        errors += check_inventory(root, rows, map_rows, progress_rows, index)
+    else:
+        errors.append("missing file: clrs-theorems.csv")
     return sorted(set(errors)), declared, map_rows, progress_rows
 
 

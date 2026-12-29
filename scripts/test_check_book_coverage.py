@@ -245,6 +245,44 @@ class StatusConsistencyTest(unittest.TestCase):
         self.assertEqual(check_status_consistency(rows, progress, {2: 20}), [])
 
 
+class TheoremInventoryTest(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.section = "CLRSLean.FourthEdition.Chapter_02.Section_02_1_Sort"
+        self.source = self.section + ".Proofs"
+        path = check_book_coverage.module_source(self.root, self.source)
+        path.parent.mkdir(parents=True)
+        path.write_text("-- theorem sorted\ntheorem sorted : True := by trivial\n")
+        self.row = dict(section_no="2.1", declaration="CLRS.sorted", module=self.source,
+                        line="2", type_hash="42")
+        self.index = {
+            self.section: (0, frozenset()), self.source: (1, frozenset()),
+            "CLRSLean.FourthEdition.Chapter_02": (0, frozenset({self.section, self.source})),
+        }
+
+    def errors(self, rows, source=None):
+        return check_book_coverage.check_inventory(
+            self.root, rows, [map_row("2", "2.1", source=source or self.section)],
+            [progress_row("2")], self.index)
+
+    def test_chapter_owned_companion(self):
+        self.assertEqual(self.errors([self.row]), [])
+        self.assertIn("outside section", str(self.errors([self.row], "CLRSLean.Elsewhere")))
+        self.index.pop("CLRSLean.FourthEdition.Chapter_02")
+        self.assertIn("unreachable", str(self.errors([self.row])))
+
+    def test_rejects_stale_name_comment_duplicate_and_missing_evidence(self):
+        for changes in [dict(line="1"), dict(line="0"), dict(declaration="CLRS.wrong"),
+                        dict(type_hash=""), dict(type_hash="x"), dict(section_no="2.2")]:
+            with self.subTest(changes=changes):
+                self.assertTrue(self.errors([self.row | changes]))
+        self.assertIn("duplicate", str(self.errors([self.row, self.row])))
+        self.assertIn("missing named theorem", str(self.errors([])))
+        self.assertIn("disagree", str(self.errors([])))
+
+
 class CollectErrorsIntegrationTest(unittest.TestCase):
     def test_default_command_rejects_inflated_tracked_and_proved_counts(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

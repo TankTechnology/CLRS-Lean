@@ -1,4 +1,4 @@
-"""Link chapter trust declarations to their actual Verso definition anchors."""
+"""Link the named inventory and chapter checks to Verso definition anchors."""
 from __future__ import annotations
 
 import csv
@@ -79,8 +79,27 @@ def load_contracts(root=ROOT):
     return targets, contracts
 
 
+def add_inventory(targets, root=ROOT):
+    """One primary fourth-edition section per theorem, even for shared sources."""
+    with (root / 'docs/clrs-theorems.csv').open(encoding='utf-8', newline='') as stream:
+        for row in csv.DictReader(stream):
+            name, section = row['declaration'], row['section_no']
+            chapter = int(section.split('.')[0])
+            target = targets.setdefault(name, dict(
+                chapter=chapter, declaration=name, test='tests/Trust/TheoremInventory.lean'))
+            if 'inventory' in target or target['chapter'] != chapter:
+                raise ValueError(f'Duplicate or misplaced inventory declaration: {name}')
+            target['inventory'] = dict(section=section, module=row['module'],
+                                       line=int(row['line']), type_hash=row['type_hash'])
+
+
 def collect_entries(site, modules, targets, contracts):
     links = defaultdict(dict)
+    # Verso replaces both punctuation and namespace separators with underscores.
+    # Reversing this encoding loses names such as minimum?_inTree.
+    encoded = defaultdict(list)
+    for name in targets:
+        encoded[re.sub('[^A-Za-z_0-9]', '___', name)].append(name)
     for module in modules:
         section = section_id(module)
         chapter = int(section.split('.')[0])
@@ -89,14 +108,25 @@ def collect_entries(site, modules, targets, contracts):
         for match in CONST.finditer(text):
             anchor = unescape(match[1])
             binding = BINDING.search(match[0])
-            name = unescape(binding[1]) if binding else anchor.split('--')[-1].replace('___', '.')
+            if binding:
+                name = unescape(binding[1])
+            else:
+                candidates = encoded.get(anchor.split('--')[-1], [])
+                if not candidates:
+                    continue
+                if len(candidates) != 1:
+                    raise ValueError(f'Ambiguous stripped Verso binding: {anchor}')
+                name = candidates[0]
             if name not in targets or chapter != targets[name]['chapter']:
                 continue
-            links[name].setdefault(section, path + '#' + quote(anchor, safe='-._~'))
+            if section in links[name]:
+                raise ValueError(f'Duplicate rendered proof in section {section}: {name}')
+            links[name][section] = path + '#' + quote(anchor, safe='-._~')
     entries = []
     for name, target in targets.items():
         contract = contracts.get(name)
-        if not links[name] or (contract and contract['section'] not in links[name]):
+        required = [item['section'] for item in (contract, target.get('inventory')) if item]
+        if not links[name] or any(s not in links[name] for s in required):
             raise ValueError(f'Missing rendered proof in expected section: {name}')
         entries.append(dict(**target, links=links[name], contract=contract))
     return sorted(entries, key=lambda r: (r['chapter'], not r['contract'], r['declaration']))
@@ -107,13 +137,13 @@ def render_index(entries):
     for entry in entries:
         chapters[entry['chapter']].append(entry)
     count = sum(bool(r['contract']) for r in entries)
+    selected = sum('inventory' in r for r in entries)
     parts = [
         '<section id="proof-index" aria-labelledby="proof-title">',
         '<h2 id="proof-title">Proof index</h2>',
-        f'<p>The chapter axiom checks name {len(entries)} public declarations. '
-        f'We annotate {count} of them with assumptions, execution models and cost boundaries. '
-        'The <a href="CLRSLean/Progress/">dashboard</a> counts selected entries separately. '
-        'Chapter 1 is an expository guide.</p>',
+        f'<p>The <a href="CLRSLean/Progress/">dashboard</a> tracks {selected:,} named theorems. '
+        f'This index also includes {len(entries) - selected} additional declarations from chapter tests. '
+        f'{count} entries explain assumptions, execution models and cost boundaries.</p>',
         '<div class="proof-tools" hidden><label>Find a proof'
         '<input type="search" placeholder="Name, section or topic" autocomplete="off"></label>',
         '<label>Chapter<select><option value="">All chapters</option>',
@@ -128,7 +158,8 @@ def render_index(entries):
         for entry in items:
             note = entry['contract']
             links = entry['links']
-            section = note['section'] if note else next(iter(links))
+            primary = note or entry.get('inventory')
+            section = primary['section'] if primary else next(iter(links))
             attrs = f' id="claim-{note["id"]}"' if note else ''
             parts.append(f'<li{attrs}>')
             if note:
@@ -138,19 +169,22 @@ def render_index(entries):
             for other, url in links.items():
                 if other != section:
                     parts.append(f' · <a href="{escape(url)}">§{other}</a>')
+            if 'inventory' not in entry:
+                parts.append(' <small>Additional check</small>')
             if note:
                 parts.append(f'<p>{escape(note["assumptions"])} '
                              f'<em>{escape(note["model"])}.</em> {escape(note["cost"])}</p>')
                 if note['regression']:
                     parts.append(f'<small>Regression · tests/{escape(note["regression"])}</small>')
             parts.append('</li>')
-        parts.append(f'</ul><small>Trust checks · {escape(items[0]["test"])}</small></section>')
+        parts.append(f'</ul><small>Chapter tests · tests/Trust/Chapter_{n:02d}.lean</small></section>')
     parts.append('<p><a href="proof-index.json" download>Download the declaration index (JSON)</a></p></section>')
     return ''.join(parts)
 
 
 def add_proof_index(site, modules):
     targets, contracts = load_contracts()
+    add_inventory(targets)
     entries = collect_entries(site, modules, targets, contracts)
     page = site / 'CLRSLean/Status/index.html'
     document = page.read_text(encoding='utf-8')

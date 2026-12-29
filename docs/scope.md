@@ -15,10 +15,31 @@ problems and machine-level refinements require separate evidence.
 - interface tests that keep important names and theorem signatures stable;
 - a separate ledger for relevant online-material chapters and sections.
 
-The exact checked boundary is the Lean source itself.  The chapter and section
-aggregators, together with `tests/*_Interface.lean`, are the most precise public
-index.  The two progress CSV files summarize that boundary for readers and for
-the generated website.
+The exact checked boundary is the Lean source itself. The chapter modules
+export the results. The named inventory and the chapter tests identify the
+main entry points for readers.
+
+## Named theorem inventory
+
+The [inventory](clrs-theorems.csv) gives each selected theorem one primary
+fourth-edition section, a fully qualified name, a defining module, a source
+line and a hash of its elaborated type. A source module can support several
+sections. A theorem is counted once, even when it appears on multiple pages.
+
+The previous ledger recorded chapter totals and descriptions of theorem
+groups. It did not record a complete list of names. The new selection keeps
+those totals and uses the named results in the descriptions, chapter tests
+and section sources to choose representative statements. It prioritizes
+correctness, invariants, optimality and execution bounds. For example, a
+group may mention several supporting lemmas while the inventory selects the
+main correctness theorem. This establishes a baseline for future comparisons.
+It cannot establish the identity of every historically counted entry.
+
+The Proof Status index also lists additional chapter checks. Examples include
+the indexed Lomuto loop in §7.1, the finish-stack SCC calculation in §20.5
+and zero-padded multiplication in §26.2. These checks leave the selected
+totals unchanged. The [verification workflow](workflows/lean-fast-verification.md)
+explains the separate checks for source locations, statements and axioms.
 
 ## Not claimed by default
 
@@ -40,7 +61,7 @@ facts about that model, not automatically about a concrete machine.
 ## Status and future work
 
 - [`clrs-proof-progress.csv`](clrs-proof-progress.csv) is the canonical
-  fourth-edition coverage ledger.
+  chapter summary of the [named inventory](clrs-theorems.csv).
 - [`clrs-online-material.csv`](clrs-online-material.csv) is the
   canonical online-material ledger.
 - `src/CLRSLean/Status.lean` gives a concise human-readable overview.

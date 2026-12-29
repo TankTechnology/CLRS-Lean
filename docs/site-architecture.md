@@ -33,6 +33,7 @@ src/CLRSLean/FourthEdition/Chapter_XX/     canonical section modules
 docs/literate/proof-contracts.csv          annotated public declarations
 docs/scope.md                         stable advertised-boundary statement
 docs/clrs-proof-progress.csv          chapter-level status source
+docs/clrs-theorems.csv                named results and defining locations
 docs/clrs-online-material.csv         disjoint supplementary-count source
 docs/workflows/chapter-workflow.md    maintainer workflow notes
 ```
@@ -251,16 +252,19 @@ Readers should be able to move in three ways:
 
 The cover links directly to `CLRSLean/Status/#proof-index`. The index is
 ordinary HTML with optional filtering. During assembly, `scripts/proof_index.py`
-reads public `CLRS.*` names from the 34 theorem-bearing chapter trust files
-and finds their actual definition anchors in the enriched section pages.
-One name can have several destinations. Test-local bundles, the expository
-guide and online material are outside this index.
+joins `docs/clrs-theorems.csv` with the public `CLRS.*` names from the 34
+theorem-bearing chapter trust files. Each selected theorem must have a unique
+definition anchor in its primary section. Shared sources can yield additional
+links. The index labels extra chapter checks separately. Test-local bundles,
+the expository guide and online material are outside this index.
 
 For an annotated claim, add a stable ID, section, qualified declaration,
 assumptions, model and cost boundary to `docs/literate/proof-contracts.csv`.
 Include a typed example using the qualified declaration as its proof in
 `tests/Trust/Chapter_XX.lean`. Site assembly fails on a missing destination.
 The downloadable `proof-index.json` includes test paths and reader links.
+Selected rows also carry an `inventory` object with the section, defining
+module, source line and type hash.
 
 ## Update Rule
 
@@ -308,8 +312,8 @@ visible declarations; ordinary dependencies inside proofs retain source links.
 The existing rendered definitions and complete proofs are copied without
 generating or changing any Lean code.
 
-`docs/literate/reader-implementations.json` selects focused public blocks for
-the shared potential-method framework and the two large NP-completeness
+`docs/literate/reader-implementations.json` selects public proof blocks for
+shared material in Chapters 4, 16 and 31 and for the two large NP-completeness
 facades. The latter expose their public definitions and theorem proofs while
 linking to the source modules for the remaining supporting implementation;
 they do not concatenate hundreds of implementation files. Selection errors

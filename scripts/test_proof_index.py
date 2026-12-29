@@ -23,6 +23,11 @@ class ProofIndexTests(unittest.TestCase):
         self.assertEqual({v['regression'] for v in notes.values()} - {''}, set(index.CASES))
         self.assertTrue({'partition-pivot', 'dag-cycles', 'insertion-lines', 'component-filter'}
                         <= {v['id'] for v in notes.values()})
+        index.add_inventory(targets)
+        self.assertIn('inventory', targets['CLRS.Chapter02.insertionSort_perm'])
+        self.assertEqual(targets['CLRS.Chapter02.insertionSort_perm']['inventory']['section'], '2.1')
+        with self.assertRaisesRegex(ValueError, 'Duplicate'):
+            index.add_inventory(targets)
 
     def copy_inputs(self):
         shutil.copytree(index.ROOT / 'tests/Trust', self.root / 'tests/Trust')
@@ -68,6 +73,24 @@ class ProofIndexTests(unittest.TestCase):
             index.collect_entries(self.root, [module], targets, {'CLRS.x': {'section': '2.3'}})
         page.write_text('<a href="#actual">CLRS.x?</a>')
         with self.assertRaisesRegex(ValueError, 'Missing rendered proof'):
+            index.collect_entries(self.root, [module], targets, {})
+
+    def test_stripped_question_mark_name_requires_unique_anchor_in_inventory_section(self):
+        module = 'CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analysis'
+        page = self.root / index.module_route(module) / 'index.html'
+        page.parent.mkdir(parents=True)
+        markup = '<span class="const token" id="src--CLRS___min____ok">min?_ok</span>'
+        page.write_text(markup)
+        name = 'CLRS.min?_ok'
+        target = dict(chapter=2, declaration=name, inventory=dict(section='2.2'))
+        targets = {name: target}
+        rows = index.collect_entries(self.root, [module], targets, {})
+        self.assertTrue(rows[0]['links']['2.2'].endswith('#src--CLRS___min____ok'))
+        target['inventory']['section'] = '2.1'
+        with self.assertRaisesRegex(ValueError, 'expected section'):
+            index.collect_entries(self.root, [module], targets, {})
+        page.write_text(markup * 2)
+        with self.assertRaisesRegex(ValueError, 'Duplicate rendered'):
             index.collect_entries(self.root, [module], targets, {})
 
     def test_status_and_toc_link_to_one_static_index(self):

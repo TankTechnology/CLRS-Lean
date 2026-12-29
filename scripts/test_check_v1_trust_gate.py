@@ -129,6 +129,13 @@ class LeanInvocationTest(unittest.TestCase):
                                    all_theorems=True)
             self.assertEqual(gate.main(["--all-theorems"]), 0)
             run.assert_called_with(gate.ROOT, [], all_theorems=True)
+
+    def test_compiled_inventory_is_mandatory_after_library_audit(self) -> None:
+        def fail_inventory(command, root):
+            return 1 if command[-1] == "tests/Trust/TheoremInventory.lean" else 0
+
+        with self.assertRaisesRegex(TrustGateError, "TheoremInventory.lean"):
+            run_audits(gate.ROOT, [], command_runner=fail_inventory)
             self.assertEqual(gate.main(["--chapters", "33-33"]), 0)
             run.assert_called_with(gate.ROOT, validate_chapter_files(gate.ROOT, 33, 33),
                                    all_theorems=False)

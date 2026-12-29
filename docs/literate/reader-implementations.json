@@ -1,4 +1,24 @@
 {
+  "CLRSLean.FourthEdition.Chapter_04.Section_04_6_Continuous_Master_Theorem": {
+    "CLRSLean.Chapter_04.Section_04_6_Master_Theorem_All_Input": [
+      "CLRS.Chapter04.criticalPowerScale",
+      "CLRS.Chapter04.criticalPowerLogScale",
+      "CLRS.Chapter04.criticalPowerScale_isBigTheta_realLogScale",
+      "CLRS.Chapter04.criticalPowerLogScale_isBigTheta_realLogLogScale",
+      "CLRS.Chapter04.exactPowerRecurrence_of_floorDivideRecurrence",
+      "CLRS.Chapter04.exactPowerRecurrence_of_ceilDivideRecurrence",
+      "CLRS.Chapter04.allInput_bigTheta_of_power_sandwich",
+      "CLRS.Chapter04.allInput_bigTheta_of_powerStep",
+      "CLRS.Chapter04.floorDivide_allInput_masterCase1_realLogScale",
+      "CLRS.Chapter04.ceilDivide_allInput_masterCase1_realLogScale",
+      "CLRS.Chapter04.master_case2_polylog_forcing_all_input",
+      "CLRS.Chapter04.floorDivide_allInput_masterCase2_realLogLogScale",
+      "CLRS.Chapter04.ceilDivide_allInput_masterCase2_realLogLogScale",
+      "CLRS.Chapter04.floorDivide_allInput_masterCase3_tailDominatedScale",
+      "CLRS.Chapter04.ceilDivide_allInput_masterCase3_tailDominatedScale",
+      "CLRS.Chapter04.tailDominatedScale_isBigTheta_f_of_regularity"
+    ]
+  },
   "CLRSLean.FourthEdition.Chapter_16.Section_16_3_The_Potential_Method": {
     "CLRSLean.FourthEdition.Chapter_16.Section_16_1_Amortized_Framework": [
       "CLRS.Chapter17.prefixCostR",
@@ -6,6 +26,11 @@
       "CLRS.Chapter17.amortizedCost",
       "CLRS.Chapter17.potential_totalCost_eq_totalAmortized_sub_delta",
       "CLRS.Chapter17.potential_totalCost_le_totalAmortized"
+    ]
+  },
+  "CLRSLean.FourthEdition.Chapter_31.Section_31_4_Solving_Modular_Linear_Equations": {
+    "CLRSLean.FourthEdition.Chapter_31.Section_31_3_Modular_Arithmetic": [
+      "CLRS.Chapter31.modular_linear_solvable"
     ]
   },
   "CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs": {
@@ -20,9 +45,27 @@
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralCircuit.Encoding": [
       "CLRS.Chapter34.GeneralCircuitSAT"
     ],
+    "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralCircuit.Verification": [
+      "CLRS.Chapter34.mem_generalCircuitSAT_iff_exists_certificate"
+    ],
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralCircuit.NP": [
       "CLRS.Chapter34.generalCircuitSAT_polyTimeVerifiable",
       "CLRS.Chapter34.generalCircuitSAT_mem_ClassNP"
+    ],
+    "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.CookLevin.Circuitization.Assembly.Structure": [
+      "CLRS.Chapter34.Turing.CookLevin.verifierCircuit_wellFormed"
+    ],
+    "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.CookLevin.Circuitization.Assembly.Semantics": [
+      "CLRS.Chapter34.Turing.CookLevin.verifierCircuit_satisfiable_iff"
+    ],
+    "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.CookLevin.Circuitization.ReductionMap": [
+      "CLRS.Chapter34.Turing.CookLevin.cookLevinMap_mem_generalCircuitSAT_iff"
+    ],
+    "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.CookLevin.Circuitization.GeneratorCompleteCircuitCompiler": [
+      "CLRS.Chapter34.Turing.CookLevin.cookLevinMap_polyTimeComputable"
+    ],
+    "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.CookLevin.Textbook": [
+      "CLRS.Chapter34.Turing.CookLevin.cookLevin_textbookCircuitization"
     ],
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.CookLevin.MainTheorem": [
       "CLRS.Chapter34.Turing.CookLevin.cookLevin_polyTimeReducible",
@@ -30,13 +73,17 @@
       "CLRS.Chapter34.Turing.CookLevin.generalCircuitSAT_npHard",
       "CLRS.Chapter34.Turing.CookLevin.generalCircuitSAT_npComplete"
     ],
+    "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralCircuit.ToSAT.Semantics": [
+      "CLRS.Chapter34.generalCircuitSatisfiable_iff_satisfiable_generalCircuitToFormula"
+    ],
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralCircuit.ToSAT.Reduction": [
       "CLRS.Chapter34.generalCircuitSAT_reducible_to_SAT",
       "CLRS.Chapter34.SAT_npHard"
     ],
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.SatTo3CNFSat": [
       "CLRS.Chapter34.IsThreeCNF",
-      "CLRS.Chapter34.ThreeCNFSat"
+      "CLRS.Chapter34.ThreeCNFSat",
+      "CLRS.Chapter34.cnfSatisfiable_to3CNF_iff"
     ],
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.SatTo3CNFMachine": [
       "CLRS.Chapter34.Turing.TM3CNF.sat_reducible_to_threeCNFSat"
@@ -79,6 +126,9 @@
       "CLRS.Chapter34.CLIQUE",
       "CLRS.Chapter34.Turing.TMClique.threeCNFSat_reducible_to_CLIQUE"
     ],
+    "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralClique.Certificate.Length": [
+      "CLRS.Chapter34.mem_generalCLIQUE_iff_exists_certificate"
+    ],
     "CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.GeneralClique.NP": [
       "CLRS.Chapter34.generalCLIQUE_polyTimeVerifiable",
       "CLRS.Chapter34.generalCLIQUE_mem_ClassNP"
@@ -100,9 +150,24 @@
       "CLRS.Chapter34.GeneralVERTEXCOVER",
       "CLRS.Chapter34.VERTEXCOVER"
     ],
+    "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.VertexCover.Certificate.Length": [
+      "CLRS.Chapter34.mem_generalVERTEXCOVER_iff_exists_certificate"
+    ],
     "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.VertexCover.NP": [
       "CLRS.Chapter34.generalVERTEXCOVER_polyTimeVerifiable",
       "CLRS.Chapter34.VERTEXCOVER_mem_ClassNP"
+    ],
+    "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.VertexCover.ComplementSemantics": [
+      "CLRS.Chapter34.CliqueInstance.hasClique_iff_complement_hasVertexCover"
+    ],
+    "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.VertexCover.RawReduction": [
+      "CLRS.Chapter34.cliqueToVertexCoverMap_mem_VERTEXCOVER_iff"
+    ],
+    "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.VertexCover.ReverseRawReduction": [
+      "CLRS.Chapter34.vertexCoverToCliqueMap_mem_CLIQUE_iff"
+    ],
+    "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.VertexCover.ComplementMapLength": [
+      "CLRS.Chapter34.cliqueToVertexCoverMap_length_le"
     ],
     "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.VertexCover.Reduction": [
       "CLRS.Chapter34.generalCLIQUE_reducible_to_VERTEXCOVER",
@@ -126,6 +191,9 @@
     "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.HamiltonianCycle.NP": [
       "CLRS.Chapter34.generalHAMCYCLE_polyTimeVerifiable",
       "CLRS.Chapter34.HAMCYCLE_mem_ClassNP"
+    ],
+    "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.HamiltonianCycle.Reduction": [
+      "CLRS.Chapter34.HamiltonianCycleReduction.vertexCoverToHamiltonianInstance_correct"
     ],
     "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.HamiltonianCycle.NPCompleteness": [
       "CLRS.Chapter34.VERTEXCOVER_reducible_to_HAMCYCLE",
@@ -155,6 +223,9 @@
       "CLRS.Chapter34.generalTSP_polyTimeVerifiable",
       "CLRS.Chapter34.TSP_mem_ClassNP"
     ],
+    "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.TravelingSalesperson.Reduction.Correctness": [
+      "CLRS.Chapter34.TSPReduction.hamiltonianToTSP_correct"
+    ],
     "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.TravelingSalesperson.Hardness": [
       "CLRS.Chapter34.HAMCYCLE_reducible_to_TSP",
       "CLRS.Chapter34.TSP_npHard"
@@ -175,6 +246,9 @@
       "CLRS.Chapter34.mem_generalSUBSETSUM_iff_exists_bounded_mask_certificate",
       "CLRS.Chapter34.generalSUBSETSUM_polyTimeVerifiable",
       "CLRS.Chapter34.SUBSETSUM_mem_ClassNP"
+    ],
+    "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.SubsetSum.Reduction.Correctness": [
+      "CLRS.Chapter34.SubsetSumReduction.cnfToSubsetSum_correct"
     ],
     "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.SubsetSum.Hardness": [
       "CLRS.Chapter34.threeCNFSat_reducible_to_SUBSETSUM",

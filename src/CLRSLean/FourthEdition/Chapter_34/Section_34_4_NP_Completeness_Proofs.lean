@@ -1,4 +1,6 @@
 import CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs
+import CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.SAT.Verification
+import CLRSLean.Chapter_34.Section_34_4_NP_Completeness_Proofs.ThreeCNF.Verification
 
 /-!
 # 34.4 NP-Completeness Proofs
