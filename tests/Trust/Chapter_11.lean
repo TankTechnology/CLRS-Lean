@@ -57,3 +57,43 @@ example {n t : Nat} {K : Type} [DecidableEq K] (a : Fin n → Fin n)
     (encode : K → Option (Fin n)) (h : ∀ i : Fin n, encode keys[i.val] = some i) (x : K) :
     ((buildIndexed a A).lookupKey keys encode x).1 = some x ↔ ∃ i : Fin n, keys[i.val] = x :=
   CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey a A keys encode h x
+
+universe u
+
+-- §11.1 Direct-address tables
+#assert_axioms CLRS.Chapter11.search_delete_other
+open CLRS.Chapter11 in
+example {V : Type u} {key other : ℕ} :
+    other ≠ key →
+      ∀ (T : DirectAddressTable V),
+        directSearch (directDelete key T) other =
+          directSearch T other :=
+  CLRS.Chapter11.search_delete_other
+
+-- §11.2 Hash tables
+#assert_axioms CLRS.Chapter11.universal_expected_search_cost
+open CLRS.Chapter11 in
+example {ι K : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {m n : ℕ}
+    (H : ι → K → Fin m) :
+    IsUniversal H →
+      ∀ (x : K) (k : Fin n → K),
+        (∀ (i : Fin n), k i ≠ x) →
+          (CLRS.Probability.fintypeExpect fun t =>
+              1 + ∑ i, CLRS.Probability.indicator (H t x = H t (k i))) ≤
+            1 + ↑n / ↑m :=
+  CLRS.Chapter11.universal_expected_search_cost H
+
+-- §11.3 Hash functions
+open CLRS.Chapter11 in
+example (p m : ℕ) [NeZero p] [NeZero m] :
+    Nat.Prime p → IsUniversal (affineHashMod p m) :=
+  CLRS.Chapter11.affineHashMod_isUniversal p m
+
+-- §11.4 Open addressing
+open CLRS.Chapter11 in
+example {m : ℕ} (occupied : Finset (Fin m)) :
+    occupied.card < m →
+      (CLRS.Probability.fintypeExpect fun σ =>
+          ↑(uniformUnsuccessfulProbeCount occupied σ)) ≤
+        1 / (1 - openLoadFactor m occupied.card) :=
+  CLRS.Chapter11.uniformUnsuccessfulExpectedProbes_le occupied

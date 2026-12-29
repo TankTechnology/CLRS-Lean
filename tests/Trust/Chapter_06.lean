@@ -94,3 +94,42 @@ example : CLRS.Chapter06.arrayHeapSortInPlace [4, 1, 3, 2] = [1, 2, 3, 4] := by
 #assert_axioms CLRS.IndexedQueue.Heap.build_rep
 #assert_axioms CLRS.IndexedQueue.Heap.change_work
 #assert_axioms CLRS.IndexedQueue.Heap.sync_work
+
+-- §6.1 Heaps
+#assert_axioms CLRS.Chapter06.ArrayMaxHeap.getElem_le_root
+open CLRS.Chapter06 in
+example {a : List ℕ} {heapSize : ℕ} (h : ArrayMaxHeap a heapSize) {i : ℕ}
+    (hi : i < heapSize) :
+    a[i]'(Nat.lt_of_lt_of_le hi h.heapSize_le_length) ≤
+      a[0]'(Nat.lt_of_lt_of_le (Nat.zero_lt_of_lt hi) h.heapSize_le_length) :=
+  CLRS.Chapter06.ArrayMaxHeap.getElem_le_root h hi
+
+-- §6.2 Maintaining the heap property
+#assert_axioms CLRS.Chapter06.maxHeapifyFuel_repair_subtree
+open CLRS.Chapter06 in
+example {fuel : ℕ} {a : List ℕ} {heapSize i : ℕ} :
+    ArrayMaxHeapExceptFrom a heapSize i i →
+      i < heapSize →
+        heapSize - i ≤ fuel →
+          ArrayMaxHeapFrom (maxHeapifyFuel fuel a heapSize i)
+            heapSize i :=
+  CLRS.Chapter06.maxHeapifyFuel_repair_subtree
+
+-- §6.3 Building a heap
+#assert_axioms CLRS.Chapter06.arrayBuildMaxHeap_correct
+open CLRS.Chapter06 in
+example (xs : List ℕ) :
+    ArrayMaxHeap (arrayBuildMaxHeap xs)
+        (arrayBuildMaxHeap xs).length ∧
+      (arrayBuildMaxHeap xs).Perm xs ∧
+        (arrayBuildMaxHeap xs).length = xs.length :=
+  CLRS.Chapter06.arrayBuildMaxHeap_correct xs
+
+-- §6.4 The heapsort algorithm
+open CLRS.Chapter06 in
+example (xs : List ℕ) :
+    OrderedAsc (arrayHeapSortInPlaceWithCost xs).1 ∧
+      (arrayHeapSortInPlaceWithCost xs).1.Perm xs ∧
+        (arrayHeapSortInPlaceWithCost xs).2 ≤
+          heapSortNLogNBound xs.length :=
+  CLRS.Chapter06.arrayHeapSortInPlaceWithCost_correct_and_log_cost xs

@@ -40,3 +40,28 @@ open CLRS.Chapter09.PositionSelect in
 example (k : Nat) (xs : List Nat) :
     ((program xs.length k xs).expectation (fun o => o.scanned) : ℝ) ≤ 4 * xs.length :=
   CLRS.Chapter09.PositionSelect.trace_scans k xs
+
+-- §9.1 Minimum and maximum
+open CLRS.Chapter09 in
+example {xs : List ℕ} {result : MinMaxResult} :
+    minMax? xs = some result → MinMaxCertificate xs result :=
+  CLRS.Chapter09.minMax?_correct
+
+#assert_axioms CLRS.Chapter09.minMax?_comparisons_le
+open CLRS.Chapter09 in
+example {xs : List ℕ} {result : MinMaxResult} :
+    minMax? xs = some result → result.comparisons ≤ 3 * (xs.length / 2) :=
+  CLRS.Chapter09.minMax?_comparisons_le
+
+-- §9.3 Selection in worst-case linear time
+open CLRS.Chapter09 in
+example (k : ℕ) (xs : List ℕ) :
+    recursiveMedianOfMediansComparisonCost k xs ≤ 100 * xs.length :=
+  CLRS.Chapter09.recursiveMedianOfMediansComparisonCost_linear_bound k xs
+
+#assert_axioms CLRS.Chapter09.recursiveMedianOfMediansSelect?_correct
+open CLRS.Chapter09 in
+example {k : ℕ} {xs : List ℕ} {x : ℕ} :
+    recursiveMedianOfMediansSelect? k xs = some x →
+      RankCertificate xs k x :=
+  CLRS.Chapter09.recursiveMedianOfMediansSelect?_correct

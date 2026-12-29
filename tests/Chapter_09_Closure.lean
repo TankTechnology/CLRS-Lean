@@ -28,3 +28,21 @@ example : minMax? [5, 2, 5] = some ⟨2, 5, 3⟩ := by decide
 example (k : Nat) :
     recursiveMedianOfMediansComparisonCost k [1, 9, 9, 3, 4, 2, 5] ≤ 700 :=
   recursiveMedianOfMediansComparisonCost_linear_bound k _
+
+-- The comparisons belong to the same result that certifies the extrema.
+example : MinMaxCertificate [5,2,5] ⟨2,5,3⟩ ∧
+    (⟨2,5,3⟩ : MinMaxResult).comparisons ≤ 3 := by
+  have h : minMax? [5,2,5] = some ⟨2,5,3⟩ := by decide
+  exact ⟨minMax?_correct h, minMax?_comparisons_le h⟩
+
+example (r : MinMaxResult) (h : minMax? [8] = some r) : r.comparisons = 0 :=
+  Nat.eq_zero_of_le_zero (minMax?_comparisons_le h)
+
+-- Both zero-based ranks for a repeated maximum carry the same key.
+private def repeatedMax := [1,9,9,3,4,2,5]
+
+example : RankCertificate repeatedMax 5 9 ∧ RankCertificate repeatedMax 6 9 :=
+  ⟨recursiveMedianOfMediansSelect?_correct (by native_decide),
+   recursiveMedianOfMediansSelect?_correct (by native_decide)⟩
+
+example : recursiveMedianOfMediansSelect? 7 repeatedMax = none := by native_decide

@@ -71,3 +71,6 @@ example (p : α → Bool) (xs : List α) (x : α) (h : listSearch p xs = some x)
 
 -- Delete-all deliberately removes every equal value.
 example [DecidableEq α] (x : α) : listDeleteAll x [x, x] = [] := by simp [listDeleteAll]
+
+example : 2 ∉ listDeleteAll 2 [2,3,2] ∧ 3 ∈ listDeleteAll 2 [2,3,2] := by
+  simp [mem_listDeleteAll_iff]
