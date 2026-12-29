@@ -1,6 +1,8 @@
 import CLRSLean.ProofPatterns
 import CLRSLean.Probability
 import CLRSLean.FourthEdition
+-- Keep the Section 23.3 compatibility module in Verso's import closure.
+import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.DijkstraCore
 import CLRSLean.OnlineMaterial
 import CLRSLean.Chapter_01
 import CLRSLean.Chapter_02

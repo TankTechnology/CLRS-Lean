@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import reader_implementation as reader
+from scripts.check_book_coverage import build_module_index, import_closure
 from scripts.check_literate_config import canonical_sections
 from scripts.proof_contracts import section_id
 
@@ -228,6 +229,18 @@ class EnrichmentTests(unittest.TestCase):
         shared.write_text('theorem helper : True := by trivial')
         self.assertEqual(set(reader.section_companions(root, [FACADE])[FACADE]),
                          {A, A + '.Helper', FACADE + '.Split.Unlisted'})
+
+    def test_reader_sources_are_reachable_from_the_literate_root(self):
+        root = Path(__file__).resolve().parents[1]
+        sections = sorted(canonical_sections())
+        companions = reader.section_companions(root, sections)
+        curated = json.loads((root / 'docs/literate/reader-implementations.json').read_text())
+        index = build_module_index(root)
+        rendered = import_closure(index, {'CLRSLean'}) & index.keys()
+        for section in sections:
+            with self.subTest(section=section):
+                required = {section, *companions[section], *curated.get(section, {})}
+                self.assertEqual(sorted(required - rendered), [])
 
     def test_each_supplemental_target_has_a_reader_source(self):
         root = Path(__file__).resolve().parents[1]
