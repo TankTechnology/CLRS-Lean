@@ -41,6 +41,12 @@ there is no selected inventory row or typed contract assigning one. A
 proposition binder counts a hypothesis, including proof arguments. The count
 alone says nothing about how strong the assumptions are.
 
+## Checking section evidence
+
+Run `python3 scripts/check_section_reviews.py` to reconcile the [section review ledger](../plans/whole-book-lean-quality/sections.csv) with the edition map, named declarations, chapter trust checks and typed contracts. Each theorem-bearing section records a representative claim, its scope and a test file. The [results](../plans/whole-book-lean-quality/results.md) distinguish these reviews from typed contracts and identify the expository and supplementary entries.
+
+For each contract the repository check looks for the theorem name in its regression after stripping comments, strings and lines with inspection commands. Matching a short name is a lexical safeguard. Lean checks the typed example and the regression separately. Reviewers still need to compare the theorem's hypotheses and conclusion with the intended claim.
+
 ## Interpreting the signals
 
 The [Lean scan](../../tests/Trust/SemanticAudit.lean) introduces the outer
@@ -66,11 +72,10 @@ changes. A repeated type names its earlier theorem in inventory order. An
 equal-operand row records the outer relation. Keep the reviewed reason specific
 to that declaration. The scanner never regenerates approvals.
 
-For example, the DAG work expression reduces to the same quantity on both
-sides. It is a model budget. The indexed Dijkstra implementation instead
-returns a vector and a count, and bounds the charge from each actual
-settlement using the remaining adjacency rows. The distinction matters when
-describing what an algorithm does.
+For example, `dagSSSPWork_le` compares the same expression on both sides.
+It records a model budget. The separate [counted DAG execution](../../src/CLRSLean/FourthEdition/Chapter_22/Section_22_2_SSSP_In_DAGs/Counted.lean)
+constructs the finish order, initializes distances and visits every outgoing
+row. Its `countedDAG_work` theorem derives the total from those counters.
 
 ## Adding a claim
 
