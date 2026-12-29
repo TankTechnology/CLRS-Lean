@@ -7,6 +7,24 @@ import check_repository
 from check_repository import strip_markdown_fenced_code
 
 
+class LeanSourceTest(unittest.TestCase):
+    def test_nested_comments_and_continued_strings_keep_source_locations(self):
+        source = (
+            '/- prose /- nested -/\n theorem hidden -/\n'
+            '#check "a quote \\" followed by a continuation\\\n  sorry"\n'
+            'theorem visible : True := by trivial -- admit\n'
+        )
+        code = check_repository.strip_lean_comments_and_strings(source)
+        self.assertEqual(len(code), len(source))
+        self.assertEqual([i for i, c in enumerate(source) if c == "\n"],
+                         [i for i, c in enumerate(code) if c == "\n"])
+        self.assertEqual(code.split(), "#check theorem visible : True := by trivial".split())
+
+    def test_unclosed_nested_comment_does_not_hide_the_rest_of_the_file(self):
+        with self.assertRaisesRegex(SystemExit, "Unclosed Lean block comment"):
+            check_repository.strip_lean_comments_and_strings("/- open /- nested -/\nsorry")
+
+
 class StripMarkdownFencedCodeTest(unittest.TestCase):
     def test_ignores_links_in_backtick_fences(self) -> None:
         text = """[real](real.md)\n```markdown\n[example](missing.md)\n```\n"""

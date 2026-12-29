@@ -98,6 +98,20 @@ class SectionRefTest(unittest.TestCase):
 
 
 class ClosureDeclaredTest(unittest.TestCase):
+    def test_shared_lemmas_do_not_import_their_algorithm_clients(self) -> None:
+        index = check_book_coverage.build_module_index(check_book_coverage.ROOT)
+        edition = "CLRSLean.FourthEdition."
+        cases = (
+            ("CLRSLean.Probability.Choices", edition),
+            (edition + "Chapter_09", edition + "Chapter_07.Section_07_3_Randomized_Quicksort.IndexedQuicksort"),
+            (edition + "Chapter_22", edition + "Chapter_23"),
+        )
+        for module, forbidden in cases:
+            with self.subTest(module=module):
+                self.assertIn(module, index)
+                imports = check_book_coverage.import_closure(index, {module})
+                self.assertEqual(sorted(m for m in imports if m.startswith(forbidden)), [])
+
     def test_follows_imports_once(self) -> None:
         index = {
             "CLRSLean.A": (2, frozenset({"CLRSLean.B"})),

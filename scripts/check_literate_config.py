@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 
@@ -69,6 +70,18 @@ def parse_order_children(text: str) -> dict[str, list[str]]:
     for match in pattern.finditer(text):
         blocks[match.group(1)] = re.findall(r'"([^"]+)"', match.group(2))
     return blocks
+
+
+@lru_cache(maxsize=1)
+def canonical_sections() -> frozenset[str]:
+    """Return the fourth-edition sections listed under their chapter in literate.toml."""
+    orders = parse_order_children((ROOT / "literate.toml").read_text(encoding="utf-8"))
+    return frozenset(
+        child for parent, children in orders.items()
+        if re.fullmatch(r"CLRSLean\.FourthEdition\.Chapter_[0-9]{2}", parent)
+        for child in children
+        if child.startswith(parent + ".Section_") and child.count(".") == 3
+    )
 
 
 def parse_module_titles(text: str) -> dict[str, str]:
