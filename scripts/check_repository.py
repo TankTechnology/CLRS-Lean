@@ -42,6 +42,7 @@ CHECK_COMMANDS = [
     ("scripts/test_inline_chapter_sections.py",),
     ("scripts/test_reader_implementation.py",),
     ("scripts/test_proof_index.py",),
+    ("scripts/test_check_contract_uses.py",),
     ("scripts/test_check_reader_site.py",),
     ("scripts/test_audit_reader_book.py",),
     ("scripts/test_reader_layout.py",),

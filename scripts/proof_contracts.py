@@ -80,7 +80,8 @@ def name_suffixes(name: str):
 def load_contracts(root=ROOT):
     """Validate stable IDs, chapter ownership and links to elaborated examples."""
     rows = contract_rows(root)
-    suffixes = Counter(s for name in {r["declaration"] for r in rows} for s in name_suffixes(name))
+    declarations = {r["declaration"] for r in rows}
+    suffixes = Counter(s for name in declarations for s in name_suffixes(name))
     sections = {section_id(module) for module in canonical_sections()}
     ids, contracts, targets = set(), {}, {}
     cases = {}
