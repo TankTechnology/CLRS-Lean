@@ -30,3 +30,32 @@ example : CLRS.Chapter17.multiPop [1, 2, 3] 2 = [3] := by
 open CLRS.Chapter17 in
 example (ops : List TableOp) : traceCost ops { num := 0, size := 0 } ≤ 3 * (ops.length : ℚ) :=
   CLRS.Chapter17.trace_totalCost_le_three_mul ops
+
+universe u
+
+-- §16.1 Aggregate analysis
+#assert_axioms CLRS.Chapter17.StackExecution.execute_empty_work_le
+open CLRS.Chapter17 in
+example {α : Type u} (ops : List (StackExecution.Command α)) :
+    (StackExecution.execute [] ops).work ≤ 3 * ops.length :=
+  CLRS.Chapter17.StackExecution.execute_empty_work_le ops
+
+-- §16.2 The accounting method
+#assert_axioms CLRS.Chapter17.accounting_totalCost_le_totalCharge
+open CLRS.Chapter17 in
+example (tr : AccountingTrace) (n initial : ℕ) :
+    tr.credit 0 = Int.ofNat initial →
+      (∀ i < n, tr.credit (i + 1) = accounting_balance tr i) →
+        0 ≤ tr.credit n →
+          Int.ofNat (prefixCost tr.actual n) ≤
+            Int.ofNat (prefixCost tr.charge n) + Int.ofNat initial :=
+  CLRS.Chapter17.accounting_totalCost_le_totalCharge tr n initial
+
+-- §16.3 The potential method
+#assert_axioms CLRS.Chapter17.potential_totalCost_eq_totalAmortized_sub_delta
+open CLRS.Chapter17 in
+example (tr : PotentialTrace) (n : ℕ) :
+    prefixCostR tr.actual n =
+      prefixCostR (amortizedCost tr) n -
+        (tr.potential n - tr.potential 0) :=
+  CLRS.Chapter17.potential_totalCost_eq_totalAmortized_sub_delta tr n

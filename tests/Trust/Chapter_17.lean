@@ -66,3 +66,29 @@ example (q query : Interval) {t : AugmentedRBTree Interval Nat}
 
 #check CLRS.Chapter14.intervalSearch_cachedInsert_spec
 #assert_axioms CLRS.Chapter14.intervalSearch_cachedInsert_spec
+
+-- §17.1 Dynamic order statistics
+open CLRS.Chapter14 in
+example {t : OSRBTree} :
+    t.WellSized → t.toRB.BST → ∀ (x : ℕ), t.osRank x = {y ∈ t.keys.toFinset | y < x}.card :=
+  CLRS.Chapter14.OSRBTree.osRank_eq_card_lt
+
+-- §17.2 How to augment a data structure
+open CLRS.Chapter14 in
+example {α β : Type} [Inhabited β] (aug : Augmentation α β)
+    (lt : α → α → Bool) (x : α) (t : AugmentedRBTree α β) :
+    AugmentedRBTree.WellAugmented aug t →
+      AugmentedRBTree.WellAugmented aug
+        (AugmentationExecution.insert aug lt x t).tree :=
+  CLRS.Chapter14.AugmentationExecution.insert_wellAugmented aug lt x t
+
+open CLRS.Chapter14 in
+example {β : Type} [Inhabited β] (aug : Augmentation ℕ β) (lt : ℕ → ℕ → Bool)
+    (x : ℕ) (t : AugmentedRBTree ℕ β) :
+    t.toRB.RedBlackShape →
+      ∀ (combineCharge rotationCharge : ℕ),
+        AugmentationExecution.maintenanceCost combineCharge rotationCharge
+            (AugmentationExecution.insert aug lt x t) ≤
+          combineCharge * (10 * Nat.log 2 (t.toRB.size + 1) + 1) +
+            rotationCharge * (4 * Nat.log 2 (t.toRB.size + 1)) :=
+  CLRS.Chapter14.AugmentationExecution.insert_maintenanceCost_log_bound aug lt x t

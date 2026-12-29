@@ -14,6 +14,21 @@ private def fork (xs ys : List Nat) : BTree := node [10] [leaf xs, leaf ys]
 -- Leaf insertion and a root split.
 example : (insertRootIO 2 4 (leaf [1])).counts = ⟨2,1,0⟩ := by native_decide
 example : (insertRootIO 2 4 (leaf [1,2,3])).counts = ⟨4,5,0⟩ := by native_decide
+
+-- The median moves to the new root. Inserting it again adds one occurrence.
+private theorem full_leaf : WellFormed 2 (leaf [1,2,3]) := by
+  simp [leaf, WellFormed, Sorted, ChildBounded, Occupancy]
+  exact SameDepth.leaf _
+
+example : let r := insertRootIO 2 2 (leaf [1,2,3])
+    WellFormed 2 r.tree ∧ (keysOf r.tree).count 2 = 2 ∧
+      r.counts.total ≤ 5 * diskAccessBound 2 3 + 1 := by
+  obtain ⟨perm, wf, cost⟩ := insertRootIO_correct 2 2 le_rfl full_leaf
+  refine ⟨wf, ?_, ?_⟩
+  · rw [perm.count_eq]
+    simp [leaf, keysOf]
+  · simpa [totalKeys, leaf, keysOf] using cost
+
 -- Split a full child and descend on either side of its median.
 example : (insertRootIO 2 1 (fork [2,3,4] [11])).counts = ⟨4,4,0⟩ := by native_decide
 example : (insertRootIO 2 5 (fork [2,3,4] [11])).counts = ⟨4,4,0⟩ := by native_decide

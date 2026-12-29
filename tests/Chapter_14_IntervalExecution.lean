@@ -73,3 +73,35 @@ example (p q : Nat → Nat) (N : Nat) : (OBST.Execution.execute p q N).evaluated
 example (d : Nat → Nat) (N l i : Nat) :
     (l,i) ∈ (MatrixChainExecution.execute d N).evaluatedStates ↔ i+l ≤ N :=
   MatrixChainExecution.execute_state_iff d N l i
+
+-- The stored optima bound every competing plan on these concrete instances.
+example (other : ChainPlan 0 5) : 15125 ≤ ChainPlan.cost dims other := by
+  have h := CLRS.Chapter15.MatrixChainExecution.executePlan_correct dims 5 other
+  rw [MatrixChainExecution.executePlan_cost] at h
+  exact h
+
+example (other : OBST.BSTPlan 0 5) : 275 ≤ OBST.expectedCost p q other := by
+  have h := CLRS.Chapter15.OBST.Execution.executePlan_correct p q 5 other
+  rw [OBST.Execution.executePlan_cost] at h
+  exact h
+
+-- Layers of widths 1, 0 and 2. The last layer reads the first one
+-- across the empty middle row, so default values would change both cells.
+private def width (l : Nat) := if l = 0 then 1 else if l = 1 then 0 else 2
+
+private def step (l : Nat) (rows : Array (Array Nat)) (i : Nat) : Nat × Nat :=
+  if l = 0 then (7, 0) else (DPExecution.get rows 0 0 + i, 1)
+
+example : let table := DPExecution.buildLayers width step 3
+    DPExecution.get table.rows 2 0 = 7 ∧ DPExecution.get table.rows 2 1 = 8 ∧
+    table.cellWrites = 3 := by
+  have h := DPExecution.buildLayers_correct width step (fun _ i => 7 + i) (by
+    intro l rows _ prev i hi
+    cases l with
+    | zero =>
+      have : i = 0 := by simpa [width] using hi
+      simp [this, step]
+    | succ l =>
+      have first := prev 0 (Nat.zero_lt_succ l) 0 (by decide)
+      simp [step, first]) 3
+  exact ⟨h 2 (by decide) 0 (by decide), h 2 (by decide) 1 (by decide), by decide⟩

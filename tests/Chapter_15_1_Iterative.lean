@@ -27,3 +27,6 @@ example : MaxCardinality [⟨0,2⟩, ⟨1,2⟩, ⟨2,3⟩]
     (greedySelectIterative [⟨0,2⟩, ⟨1,2⟩, ⟨2,3⟩]) :=
   greedySelectIterative_maxCardinality (by simp [FinishSorted])
     (by simp [TextbookInput, TextbookValid])
+
+example : (greedySelectIterativeCost [⟨0,2⟩, ⟨1,2⟩, ⟨2,3⟩]).2 = 3 :=
+  greedySelectIterativeCost_steps _
