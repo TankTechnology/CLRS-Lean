@@ -29,3 +29,7 @@ import CLRSLean.FourthEdition.Chapter_09
 
 example : CLRS.Chapter09.selectByRank? 2 [5, 2, 4, 1, 3] = some 3 := by
   norm_num [CLRS.Chapter09.selectByRank?, CLRS.Chapter09.sortedCopy, List.mergeSort]
+
+example (k : Nat) (xs : List Nat) :
+    CLRS.Chapter09.PositionSelect.expectedComparisons k xs ≤ 8 * xs.length :=
+  CLRS.Chapter09.PositionSelect.expectedComparisons_linear k xs

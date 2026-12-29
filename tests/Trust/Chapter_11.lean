@@ -50,3 +50,10 @@ example : CLRS.Chapter11.divisionHash 10 42 = 2 := by
 #assert_axioms CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey
 #check CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey_probes
 #assert_axioms CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey_probes
+
+open CLRS.Chapter11.PerfectConstruction in
+example {n t : Nat} {K : Type} [DecidableEq K] (a : Fin n → Fin n)
+    (A : (j : Fin n) → Fin t → Hash (bucketCard a j)) (keys : Vector K n)
+    (encode : K → Option (Fin n)) (h : ∀ i : Fin n, encode keys[i.val] = some i) (x : K) :
+    ((buildIndexed a A).lookupKey keys encode x).1 = some x ↔ ∃ i : Fin n, keys[i.val] = x :=
+  CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey a A keys encode h x

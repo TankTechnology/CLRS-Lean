@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import proof_index as index
+from scripts.check_lean_tests import CASES
 
 
 class ProofIndexTests(unittest.TestCase):
@@ -20,7 +21,7 @@ class ProofIndexTests(unittest.TestCase):
     def test_public_contracts(self):
         targets, notes = index.load_contracts()
         self.assertEqual({v['chapter'] for v in targets.values()}, set(range(2, 36)))
-        self.assertEqual({v['regression'] for v in notes.values()} - {''}, set(index.CASES))
+        self.assertTrue(set(CASES) <= {v['regression'] for v in notes.values()})
         self.assertTrue({'partition-pivot', 'dag-cycles', 'insertion-lines', 'component-filter'}
                         <= {v['id'] for v in notes.values()})
         index.add_inventory(targets)
@@ -31,7 +32,7 @@ class ProofIndexTests(unittest.TestCase):
 
     def copy_inputs(self):
         shutil.copytree(index.ROOT / 'tests/Trust', self.root / 'tests/Trust')
-        for case in index.CASES:
+        for case in {v['regression'] for v in index.load_contracts()[1].values()} - {''}:
             shutil.copy(index.ROOT / 'tests' / case, self.root / 'tests')
         folder = self.root / 'docs/literate'
         folder.mkdir(parents=True)
@@ -56,6 +57,15 @@ class ProofIndexTests(unittest.TestCase):
         path.write_text(text)
         with self.assertRaisesRegex(ValueError, 'missing typed contract'):
             index.load_contracts(self.root)
+
+    def test_regression_must_belong_to_its_chapter(self):
+        path = self.copy_inputs()
+        original = path.read_text()
+        for target in ('Chapter_14_LCSTabulation.lean', '../Chapter_13_PointerRotations.lean',
+                       'Chapter_13_Missing.lean'):
+            path.write_text(original.replace('Chapter_13_PointerRotations.lean', target))
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, 'Unknown regression'):
+                index.load_contracts(self.root)
 
     def test_exact_rendered_target_and_section(self):
         module = 'CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analysis'

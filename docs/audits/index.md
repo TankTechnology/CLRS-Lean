@@ -1,6 +1,9 @@
 # Semantic-Fidelity Audit Index
 
-These reports are immutable snapshots of the repository at the stated date.
+The [semantic review guide](semantic-review.md) describes the current Lean
+checks, [reviewed signals](semantic-signals.csv) and release procedure.
+
+The dated reports are immutable snapshots of the repository at the stated date.
 They are evidence records rather than the live completion ledger.
 
 ## Whole-book audits

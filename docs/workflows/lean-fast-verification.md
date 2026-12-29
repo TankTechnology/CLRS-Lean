@@ -71,10 +71,12 @@ python3 scripts/check_repository.py
 lake --log-level=error build CLRSLean
 python3 scripts/check_v1_trust_gate.py
 python3 scripts/check_lean_tests.py
+lake env python3 scripts/check_lean_tests.py --review --prebuilt
 ```
 
 The default trust gate runs the audit command regressions, checks every project
-theorem and the named inventory, then elaborates the chapter files under
+theorem and the named inventory, checks the
+[semantic review ledger](../audits/semantic-review.md), then elaborates the chapter files under
 `tests/Trust/`, including both Chapter 33 files. To omit the chapter tests, use
 `python3 scripts/check_v1_trust_gate.py --all-theorems`.
 
@@ -103,9 +105,13 @@ detector. The kernel checks the proof of the current statement. The hash
 cannot certify that a statement captures the textbook claim.
 
 The manual **Lean Action CI** workflow runs the metadata checks, library build,
-full trust gate and four case suites. The four cases cover pointer rotations, LCS tabulation,
-interval insertion and cache validity. Select **Also run every Lean interface
-test** to include all `*_Interface.lean` files in the manual run.
+full trust gate, four smoke cases and the semantic regression suite. The four
+cases cover pointer rotations, LCS tabulation, interval insertion and cache
+validity. Select **Also run every Lean interface test** for `*_Interface.lean`
+or **Run every standalone Lean test across four shards** for complete coverage.
+The `--prebuilt` mode invokes Lean directly in the environment set up by
+`lake env`. Use it only after the project audit has built all source modules,
+including compatibility imports. Finish that build before running shards.
 
 Use `--interfaces` locally for the same set or `--all` for every Lean file
 outside `tests/Trust/`. The runner discovers nested directories, fails on

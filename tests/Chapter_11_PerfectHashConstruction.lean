@@ -67,3 +67,7 @@ example : (buildIndexed mixed trials).ranks = #[0, 0, 1] := by decide +kernel
 example : (buildIndexed mixed trials).lookup 2 = (some 2, 5) := by decide +kernel
 example : (buildIndexed (id : Fin 0 → Fin 0)
     (fun _ i : Fin 0 => Fin.elim0 i)).work = 0 := by decide +kernel
+
+example (x : Nat) :
+    (indexed.lookupKey colors parity x).1 = some x ↔ ∃ i : Fin 2, colors[i.val] = x :=
+  buildIndexed_lookupKey primary noTrials colors parity (by decide +kernel) x

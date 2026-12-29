@@ -43,8 +43,8 @@ separate binary-heap budget remain available.
 
 {lit}`sparseDijkstra` executes with indexed adjacency rows and a tournament
 queue. It returns exact distances for nonnegative weights and charges at most
-{lit}`(2n + |E|)(⌈log₂ n⌉ + 3)` for initialization, settlements, edge visits and
-tournament node visits. Indexed access and exact real arithmetic are primitives.
+{lit}`(2n + |E|)(⌈log₂ n⌉ + 3)` for initialization, settlements, relaxation visits and
+queue update frames. Indexed access and exact real arithmetic are primitives.
 
 Difference constraints use a fresh source reaching every variable, so global
 negative-cycle absence is appropriate for their feasibility equivalence.

@@ -1,0 +1,51 @@
+declaration,signal,detail,category,review
+CLRS.Chapter02.insertionSortRunningTime_eq_textbook_sum,defeq,Eq,model,Expands a supplied line-count table. Counts are inputs.
+CLRS.Chapter05.indicator_expectation_eq_probability,defeq,Eq,definition,The indicator expectation and probability use the same finite sum.
+CLRS.Chapter03.isLittleO_reciprocal,defeq,Iff,definition,The two notations reduce to the same asymptotic relation.
+CLRS.Chapter03.goldenRatio_definition,defeq,Eq,definition,Names the constant by its defining expression.
+CLRS.Chapter04.realLogScale_seven_two,defeq,Eq,definition,Specializes the logarithmic scale at fixed parameters.
+CLRS.Chapter04.akraBazziRoot_two_thirds_one,same-type,CLRS.Chapter04.unbalancedInteger_akraBazziRoot,alias,The same root is used by the unbalanced example and the general recurrence chapter.
+CLRS.Chapter05.hireAssistant_cons,defeq,Eq,interface,One-step reduction on the input list.
+CLRS.Chapter06.maxHeapifyControlBound_isBigO_n,defeq,CLRS.Chapter03.isBigO,model,The two asymptotic expressions already reduce to the same function.
+CLRS.Chapter07.expectedComparisons_closed_form,defeq,Eq,model,Unfolds the target formula. The indexed execution expectation requires a separate bridge.
+CLRS.Chapter08.MutableOutput.countingSortArrayWithCost_result,defeq,Eq,erasure,Reads the result field of a costed counting sort.
+CLRS.Chapter08.bucketSortByRankWithCost_result,defeq,Eq,erasure,Reads the result field of a costed bucket sort.
+CLRS.Chapter09.selectByRank?_rankCorrect,same-type,CLRS.Chapter09.selectByRank?_correct,alias,Compatibility name for the same rank certificate.
+CLRS.Chapter09.medianOfMedians_linear_bound,same-type,CLRS.Chapter09.clrsSelectRecurrence_linear_bound,alias,Both names state the same numerical recurrence bound.
+CLRS.Chapter09.randomizedSelectExpectedCostFuel_succ,defeq,Eq,interface,Recurrence unfolding. PositionSelect proves the execution expectation separately.
+CLRS.Chapter09.selectWithPivot?_rankCorrect,same-type,CLRS.Chapter09.selectWithPivot?_correct,alias,The pivot interface exposes a second name for its rank certificate.
+CLRS.Chapter10.dequeue_enqueue_nonempty,defeq,Eq,interface,The queue law follows from the represented front and rear.
+CLRS.Chapter10.pop_push,defeq,Eq,interface,The stack law follows from one constructor reduction.
+CLRS.Chapter11.expectedSearchChainLength_eq_loadFactor,defeq,Eq,model,Unfolds the expected chain length model.
+CLRS.Chapter11.expectedUnsuccessfulSearchCost_eq_one_plus_loadFactor,defeq,Eq,model,Expands the assumed unit overhead and chain cost.
+CLRS.Chapter11.expectedUnsuccessfulProbes_le,same-type,CLRS.Chapter11.expectedInsertionProbes_le,alias,Insertion and unsuccessful search use the same probe expression.
+CLRS.Chapter11.uniformUnsuccessfulExpectedProbes_le,same-type,CLRS.Chapter11.uniformInsertionExpectedProbes_le,alias,The uniform probe model is shared by failed search and insertion.
+CLRS.Chapter15.OBST.obstTableSpace_le_square,same-type,CLRS.Chapter15.matrixChainSpace_le_square,alias,The symbolic space envelope reuses the matrix-chain expression. Consult the OBST execution for tabulation.
+CLRS.Chapter15.OBST.obstTableTime_le_cubic,same-type,CLRS.Chapter15.matrixChainTime_le_cubic,alias,The symbolic time envelope reuses the matrix-chain expression. Consult the OBST execution for tabulation.
+CLRS.HuffmanV2.heapHuffmanOfFreqsWithCost_value,defeq,Eq,erasure,Projects the Huffman value independently of its charge.
+CLRS.Caching.fifo_optimal_trace,same-type,CLRS.Caching.fifo_optimal,alias,Both names refer to the eviction-phase comparison. See Belady for arbitrary capacity.
+CLRS.Chapter17.arrayTable_insertCost_eq,defeq,Eq,model,Exposes the table cost convention including logical resizing.
+CLRS.Chapter17.dynamicTableDelete_amortizedCost_eq,defeq,Eq,model,One deletion potential-accounting identity. The amortized upper bound is separate.
+CLRS.Chapter17.dynamicTableDelete_num,defeq,Eq,interface,Projects the live count after deletion.
+CLRS.Chapter17.dynamicTableInsert_amortizedCost_eq,defeq,Eq,model,One insertion potential-accounting identity. The amortized upper bound is separate.
+CLRS.Chapter17.dynamicTableInsert_num,defeq,Eq,interface,Projects the live count after insertion.
+CLRS.Chapter18.BTree.minKeys_lower_bound,defeq,LE.le,model,The stated lower bound unfolds to the minimum-key formula.
+CLRS.Chapter21.Partition.discrete_sameSet_iff,defeq,Iff,interface,Singleton partition membership reduces to equality.
+CLRS.Chapter21.LinkedList.State.singleton_sameSet_iff,defeq,Iff,interface,The initial linked-list partition uses singleton representatives.
+CLRS.Chapter21.Analysis.Costed.costedFind_cost,defeq,Eq,model,Extracts the modeled find charge. Initialization is outside the trace.
+CLRS.Chapter21.Analysis.Costed.costedUnion_cost,defeq,Eq,model,Extracts the modeled union charge. Initialization is outside the trace.
+CLRS.Chapter21.Analysis.Costed.costedUnion_state,defeq,Eq,erasure,Projects the union state independently of its charge.
+CLRS.Chapter24.WeightedGraph.dagSSSPWork_le,defeq,LE.le,model,The V+E budget reduces to itself. A traversal counter must be justified separately.
+CLRS.Chapter27.Costed.par_span,defeq,Eq,model,Projects the span field from the parallel constructor.
+CLRS.Chapter27.Costed.par_work,defeq,Eq,model,Projects the work field from the parallel constructor.
+CLRS.Chapter27.Costed.seq_span,defeq,Eq,model,Projects the span field from the sequential constructor.
+CLRS.Chapter27.Costed.seq_work,defeq,Eq,model,Projects the work field from the sequential constructor.
+CLRS.Chapter27.pAdd_value,same-type,CLRS.Chapter27.pAdd_correct,alias,Parallel addition exposes the same value identity under two names.
+CLRS.Chapter27.pMatMul_value,same-type,CLRS.Chapter27.pMatMul_correct,alias,Parallel multiplication exposes the same value identity under two names.
+CLRS.Chapter29.MinimumCostFlowLP.isOptimal_iff,defeq,Iff,definition,Unpacks the minimum-cost flow optimality predicate.
+CLRS.Chapter29.MulticommodityFlowLP.isMinimumCost_iff,defeq,Iff,definition,Unpacks the multicommodity cost predicate.
+CLRS.Chapter30.recursiveFFTExec_value,defeq,Eq,erasure,Projects the FFT value independently of its charge.
+CLRS.Chapter32.naiveMatcher_empty,defeq,Eq,interface,Boundary case for the empty input.
+CLRS.Chapter32.textPrefix_zero,defeq,Eq,interface,Boundary case for a zero-length prefix.
+CLRS.Chapter32.dfaMatcherCost_eq,defeq,Eq,model,Expands the matcher charge excluding transition preprocessing.
+CLRS.Chapter34.mem_ClassP,defeq,Iff,definition,Unpacks the language membership definition.

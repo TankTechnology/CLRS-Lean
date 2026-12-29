@@ -10,7 +10,9 @@ shared with array Prim. Only the proof uses a hypothetical scan to transfer
 the light-edge lemma, with the tournament winner first to resolve ties.
 
 Work counts initialized cells, settled vertices, adjacency visits and
-tournament node visits. Every adjacency visit makes at most one key test
+tournament update frames. Reading a cached winner, mapping identifiers
+and traversing that list during synchronization have no separate charge.
+Every relaxation visit makes at most one key test
 and one cell write. Array allocation, copying, the input representation,
 weight internals and bit costs are outside this model.
 -/

@@ -131,3 +131,5 @@ example : two.IsMinimumSpanningTree (fun _ => 7)
     (prim (ArrayPrim.Indexed.execute twoAdj (fun _ => 7) 0).1 ∅) :=
   ArrayPrim.Indexed.execute_minimum_spanning_tree twoAdj twoOracle _ _ twoExact twoHall
     (by simp [two]) twoConnected
+example : (ArrayPrim.Indexed.execute triangleAdj ![10,1,2] 0).2 ≤ (2*3+2*3)*(Nat.clog 2 3+2) :=
+  ArrayPrim.Indexed.execute_cost_le triangleAdj _ _

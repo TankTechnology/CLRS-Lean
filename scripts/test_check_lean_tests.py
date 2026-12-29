@@ -74,6 +74,39 @@ class LeanRegressionTests(unittest.TestCase):
         second = self.listed("--interfaces", "--shard", "2/2")
         self.assertEqual(sorted(first + second), full)
 
+    def test_review_runs_each_contract_once_and_checks_the_boundary_examples(self) -> None:
+        name = "Chapter_04_Powers.lean"
+        self.touch_tests(name, *runner.BOUNDARY_CASES)
+        folder = self.root / "docs/literate"
+        folder.mkdir(parents=True)
+        contracts = folder / "proof-contracts.csv"
+        contracts.write_text(f"regression\n{name}\n{name}\n")
+        self.assertEqual(self.listed("--review"),
+                         sorted("tests/" + n for n in [name, *runner.BOUNDARY_CASES]))
+        contracts.write_text("regression\n../Other.lean\n")
+        with self.assertRaises(ValueError):
+            self.listed("--review")
+
+    def test_full_workflow_shards_are_disjoint_and_include_non_interfaces(self) -> None:
+        self.touch_tests(*(f"Chapter_34_Test{i}.lean" for i in range(13)),
+                         "Chapter_01_Interface.lean", "Trust/SemanticAudit.lean")
+        shards = [self.listed("--all", "--shard", f"{i}/4") for i in range(1, 5)]
+        self.assertEqual(sorted(sum(shards, [])), self.listed("--all"))
+        ci = Path(__file__).resolve().parents[1] / ".github/workflows/lean_action_ci.yml"
+        workflow = ci.read_text(encoding="utf-8")
+        self.assertIn("if: inputs.full_suite", workflow)
+        self.assertIn("shard: [1, 2, 3, 4]", workflow)
+        self.assertIn("--all --shard ${{ matrix.shard }}/4", workflow)
+        self.assertIn("scripts/check_lean_tests.py --review --prebuilt", workflow)
+
+    def test_prebuilt_mode_uses_the_current_lake_environment(self) -> None:
+        self.touch_tests("Chapter_08_Interface.lean")
+        with patch.object(runner.subprocess, "run") as run, redirect_stdout(io.StringIO()):
+            run.return_value.returncode = 0
+            self.assertEqual(runner.main(["--all", "--prebuilt"]), 0)
+            run.assert_called_once_with(["lean", "tests/Chapter_08_Interface.lean"],
+                                        cwd=self.root, check=False)
+
     def test_missing_cases_empty_selection_and_bad_shards_fail(self) -> None:
         self.touch_tests("Chapter_04_Interface.lean")
         for args in ([], ["--chapter", "7"], ["--all", "--shard", "0/1"],

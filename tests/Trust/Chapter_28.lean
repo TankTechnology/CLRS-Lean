@@ -31,3 +31,9 @@ example : CLRS.Chapter28.substitutionCost 4 = 8 := by
 #assert_axioms CLRS.Chapter28.inverseWithCost_work_le
 #assert_axioms CLRS.Chapter28.inverseWithCost_failure
 #assert_axioms CLRS.Chapter28.inverseWithCost_eq_none_iff
+
+example {F : Type} [Field F] [DecidableEq F] {n : ℕ} (A : Matrix (Fin n) (Fin n) F)
+    (ha : A.det ≠ 0) :
+    (CLRS.Chapter28.inverseWithCost A).1 = some A⁻¹ ∧
+      (CLRS.Chapter28.inverseWithCost A).2 ≤ 6 * n ^ 3 :=
+  CLRS.Chapter28.inverseWithCost_correct A ha

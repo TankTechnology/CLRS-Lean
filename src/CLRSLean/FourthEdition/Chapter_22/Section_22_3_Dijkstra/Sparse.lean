@@ -11,7 +11,9 @@ a cached minimum, visits its row and refreshes precisely the slots for that
 vertex and its neighbors. Infinity is a live key for unreachable vertices.
 
 The counter charges one unit per initialized cell, settlement, edge visit,
-and visited tournament node. Indexed vector operations and real arithmetic
+and tournament update frame. Root and sibling winner reads and the second
+row traversal for synchronization have no separate charge.
+Indexed vector operations and real arithmetic
 are primitives. The abstract settled set and shortest-distance witnesses
 appear only in the proof.
 -/
