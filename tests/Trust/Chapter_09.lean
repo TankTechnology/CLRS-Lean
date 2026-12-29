@@ -5,10 +5,26 @@ import CLRSLean.FourthEdition.Chapter_09
 
 #check CLRS.Chapter09.minMax?_correct
 #check CLRS.Chapter09.randomizedSelectExpectedCost_linear_bound
+#check CLRS.Chapter09.PositionSelect.partition_correct
+#check CLRS.Chapter09.PositionSelect.select_correct
+#check CLRS.Chapter09.PositionSelect.select_success
+#check CLRS.Chapter09.PositionSelect.select_erase
+#check CLRS.Chapter09.PositionSelect.position_average_eq_rank
+#check CLRS.Chapter09.PositionSelect.mean_scanned
+#check CLRS.Chapter09.PositionSelect.expectedScans_linear
+#check CLRS.Chapter09.PositionSelect.expectedComparisons_linear
 #check CLRS.Chapter09.recursiveMedianOfMediansComparisonCost_linear_bound
 
 #assert_axioms CLRS.Chapter09.minMax?_correct
 #assert_axioms CLRS.Chapter09.randomizedSelectExpectedCost_linear_bound
+#assert_axioms CLRS.Chapter09.PositionSelect.partition_correct
+#assert_axioms CLRS.Chapter09.PositionSelect.select_correct
+#assert_axioms CLRS.Chapter09.PositionSelect.select_success
+#assert_axioms CLRS.Chapter09.PositionSelect.select_erase
+#assert_axioms CLRS.Chapter09.PositionSelect.position_average_eq_rank
+#assert_axioms CLRS.Chapter09.PositionSelect.mean_scanned
+#assert_axioms CLRS.Chapter09.PositionSelect.expectedScans_linear
+#assert_axioms CLRS.Chapter09.PositionSelect.expectedComparisons_linear
 #assert_axioms CLRS.Chapter09.recursiveMedianOfMediansComparisonCost_linear_bound
 
 example : CLRS.Chapter09.selectByRank? 2 [5, 2, 4, 1, 3] = some 3 := by

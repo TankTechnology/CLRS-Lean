@@ -3,6 +3,7 @@ import CLRSLean.FourthEdition.Chapter_07.Section_07_2_Performance_Of_Quicksort
 import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort
 import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.Comparison_Probability
 import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.ExplicitRandomness.OperationalBridge
+import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.IndexedExpectation
 import CLRSLean.FourthEdition.Chapter_07.Section_07_4_Analysis_Of_Quicksort
 
 /-!
@@ -18,7 +19,7 @@ under {lit}`CLRSLean.FourthEdition.Chapter_07`.  Declarations retain the
 and its {lit}`Section_07_*` modules forward to these sources during the
 compatibility period.
 
-Chapter 7 covers functional quicksort, an indexed array partition loop, and
+Chapter 7 covers functional and indexed array quicksort, including
 deterministic and randomized comparison counts. The operational proof links
 the finite random-priority model to the recursive comparison counter and
 identifies its expectation with the closed form from the recurrence.
@@ -54,7 +55,19 @@ identifies its expectation with the closed form from the recurrence.
   {lit}`CLRS.Chapter07.partitionAround_length_add`,
   {lit}`CLRS.Chapter07.quickSortComparisons_quadratic`.
 
-* 7.3 Randomized quicksort: {lit}`proved` for the expected-comparison closed
+* 7.3 Randomized quicksort. The [recursive array implementation](CLRSLean/FourthEdition/Chapter_07/Section_07_3_Randomized_Quicksort/IndexedQuicksort/)
+  draws a pivot offset for each nontrivial subarray. For every schedule,
+  {lit}`CLRS.Chapter07.Indexed.sort_correct` preserves the surrounding array
+  and bounds the comparison and swap counts. Erasing the counters gives
+  functional quicksort on the input segment by
+  {lit}`CLRS.Chapter07.Indexed.sort_erase`. On equal keys, every schedule uses
+  exactly {lit}`n(n-1)/2` comparisons. For distinct keys the
+  [uniform expectation proof](CLRSLean/FourthEdition/Chapter_07/Section_07_3_Randomized_Quicksort/IndexedExpectation/)
+  reindexes by the actual pivot rank. It gives the closed form on any valid
+  segment by {lit}`CLRS.Chapter07.Indexed.program_mean_comparisons` and
+  the whole-array bound {lit}`CLRS.Chapter07.Indexed.expectedCost_isBigTheta_nlogn`.
+
+  The random-priority model also proves the expected-comparison closed
   form and {lit}`Θ(n log n)` asymptotic bound, including an explicit uniform
   sample space {lit}`Equiv.Perm (Fin n)`, its concrete permutation input to the
   executable first-pivot quicksort, an executable natural pair-trace counter,
@@ -92,8 +105,8 @@ identifies its expectation with the closed form from the recurrence.
 
 ## Current Gaps
 
-* Full recursive indexed-array quicksort, allocation costs and a RAM cost
-  model. The comparison and swap counts cover the indexed partition loop.
+* Allocation, random-number generation and RAM costs. The indexed execution
+  counts key comparisons and swap calls, including self-swaps.
 * Sharp {lit}`n log n` tail bound (Chernoff/Hoeffding) and lower bound
   ({lit}`Omega(n log n)` for comparison sorting).
 

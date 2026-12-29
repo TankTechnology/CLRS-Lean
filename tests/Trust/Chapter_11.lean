@@ -37,3 +37,16 @@ example : CLRS.Chapter11.divisionHash 10 42 = 2 := by
 
 #check CLRS.Chapter11.PerfectConstruction.buildTwoLevel_recovers_original
 #assert_axioms CLRS.Chapter11.PerfectConstruction.buildTwoLevel_recovers_original
+
+#check CLRS.Chapter11.PerfectConstruction.buildIndexed_space
+#assert_axioms CLRS.Chapter11.PerfectConstruction.buildIndexed_space
+#check CLRS.Chapter11.PerfectConstruction.buildIndexed_work
+#assert_axioms CLRS.Chapter11.PerfectConstruction.buildIndexed_work
+#check CLRS.Chapter11.PerfectConstruction.expected_buildIndexed_work_lt
+#assert_axioms CLRS.Chapter11.PerfectConstruction.expected_buildIndexed_work_lt
+#check CLRS.Chapter11.PerfectConstruction.buildIndexed_lookup
+#assert_axioms CLRS.Chapter11.PerfectConstruction.buildIndexed_lookup
+#check CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey
+#assert_axioms CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey
+#check CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey_probes
+#assert_axioms CLRS.Chapter11.PerfectConstruction.buildIndexed_lookupKey_probes

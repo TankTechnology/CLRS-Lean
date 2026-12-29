@@ -7,6 +7,7 @@ import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S3_Execut
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S4_Completion
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S5_CountedFrontier
 import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S6_ArrayPrim
+import CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.ArrayPrim.Indexed
 
 /-!
 # Chapter 21 — Minimum Spanning Trees
@@ -54,6 +55,11 @@ including index/queue initialization, at most {lit}`n` extractions and
 {lit}`|V|` for the full index universe. Adjacency representation is input,
 not constructed from an unordered edge set by this algorithm. Array allocation,
 bit operations and arbitrary weight-function internals are outside this model.
+
+{lit}`ArrayPrim.Indexed.execute` reuses the parent cells with the Section 6.5
+tournament queue. For the same MST premises, it returns a minimum spanning
+tree. Its counter is bounded by {lit}`(2n + 2|E|)(⌈log₂ n⌉ + 2)` for initialized
+cells, settled vertices, adjacency visits and tournament node visits.
 
 The reference frontier execution also exposes actual full-edge rescans.
 The old binary-heap expression remains a conditional backend budget. Kruskal's

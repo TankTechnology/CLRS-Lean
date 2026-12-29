@@ -15,7 +15,7 @@ Main results:
 
 - Definition `PerfectHashTable`: two-level perfect hash data structure.
 - Theorem `perfectSearch_iff_mem`: membership correctness
-  (`perfectSearch T x ↔ x ∈ T.keys`), establishing `O(1)` worst-case search.
+  (`perfectSearch T x ↔ x ∈ T.keys`) in the functional model.
 - Theorem `perfectHash_collision_free_prob_ge_half` (Theorem 11.9): when hashing
   `n` keys into `m = n²` slots under a universal family, the hash is collision-free
   with probability at least `1/2`.
@@ -37,7 +37,11 @@ placement, and a separate expected-work refinement to this abstract budget.
 Secondary injectivity is required only for stored keys in the relevant bucket.
 The sampling model uses all local-index hash assignments under SUHA, not a
 constructed family of constant-time hash programs on arbitrary original keys.
-RAM, hash-code generation, and arithmetic implementation costs are excluded.
+The [indexed lookup companion](CLRSLean/FourthEdition/Chapter_11/Section_11_5_Perfect_Hashing/Construction/Lookup/)
+adds `n` rank cells and indexed copies of the payload rows. It proves exactly
+five indexed probes on the original `Fin n` domain. An external key vector with
+a supplied encoder supports membership queries in at most six probes.
+RAM, encoding, hash evaluation and arithmetic implementation costs are excluded.
 
 Notation conventions used in this section:
 
@@ -62,8 +66,8 @@ open scoped Classical
 /--
 A `PerfectHashTable` for a finite set of keys uses a primary hash into `m` buckets
 and, for each bucket `j`, a secondary hash that is collision-free on the keys
-assigned to that bucket.  The deterministic two-level lookup completes in `O(1)`
-worst-case time (two table lookups, independent of `n`).
+assigned to that bucket.  The functional model assumes direct access to
+both tables. The indexed constructor accounts for its extra indirections.
 
 The fields `sec` and `table` are per-bucket; the invariant `sec_inj` ensures no two
 stored keys in the same primary bucket share a secondary slot. Nonmembers may

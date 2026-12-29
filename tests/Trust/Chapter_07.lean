@@ -9,6 +9,13 @@ import CLRSLean.FourthEdition.Chapter_07
 #check CLRS.Chapter07.lomutoPartition_correct
 #check CLRS.Chapter07.lomutoPartition_whole_correct
 #check CLRS.Chapter07.quickSort_correct
+#check CLRS.Chapter07.Indexed.sort_correct
+#check CLRS.Chapter07.Indexed.sort_erase
+#check CLRS.Chapter07.Indexed.sort_equal_keys
+#check CLRS.Chapter07.Indexed.mean_equal_keys
+#check CLRS.Chapter07.Indexed.pivotRank_bijective
+#check CLRS.Chapter07.Indexed.program_mean_comparisons
+#check CLRS.Chapter07.Indexed.expectedCost_isBigTheta_nlogn
 #check CLRS.Chapter07.sum_compared_prob_eq_expectedComparisons
 #check CLRS.Chapter07.expectedRunningTime_isBigTheta_nlogn
 #check CLRS.Chapter07.explicitRandomizedQuicksortExpectedComparisons_eq
@@ -23,6 +30,13 @@ import CLRSLean.FourthEdition.Chapter_07
 #assert_axioms CLRS.Chapter07.lomutoPartition_correct
 #assert_axioms CLRS.Chapter07.lomutoPartition_whole_correct
 #assert_axioms CLRS.Chapter07.quickSort_correct
+#assert_axioms CLRS.Chapter07.Indexed.sort_correct
+#assert_axioms CLRS.Chapter07.Indexed.sort_erase
+#assert_axioms CLRS.Chapter07.Indexed.sort_equal_keys
+#assert_axioms CLRS.Chapter07.Indexed.mean_equal_keys
+#assert_axioms CLRS.Chapter07.Indexed.pivotRank_bijective
+#assert_axioms CLRS.Chapter07.Indexed.program_mean_comparisons
+#assert_axioms CLRS.Chapter07.Indexed.expectedCost_isBigTheta_nlogn
 #assert_axioms CLRS.Chapter07.sum_compared_prob_eq_expectedComparisons
 #assert_axioms CLRS.Chapter07.expectedRunningTime_isBigTheta_nlogn
 #assert_axioms CLRS.Chapter07.explicitRandomizedQuicksortExpectedComparisons_eq

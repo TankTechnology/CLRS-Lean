@@ -112,8 +112,9 @@ activity-selection development now has the textbook input predicate, iterative
 algorithm, and exact scan count; the generic greedy framework separates its two
 structural properties and is instantiated back to activity selection; Huffman
 has equation (15.4), separate Lemma 15.2/15.3 interfaces, and honest list/heap
-cost layers; offline caching includes literal-empty-start optimality through
-`CLRS.Caching.fifo_optimal_from_empty`.
+cost layers; offline caching proves empty-start optimality for each
+positive capacity against all legal schedules in Section 27.3 through
+{lit}`CLRS.Caching.Belady.execute_optimal`.
 
 ## Online And Supplementary Material
 

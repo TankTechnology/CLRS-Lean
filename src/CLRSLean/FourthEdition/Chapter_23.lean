@@ -5,6 +5,7 @@ import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm
 import CLRSLean.FourthEdition.Chapter_23.Section_23_2_Floyd_Warshall.NegativeCycle
 import CLRSLean.FourthEdition.Chapter_23.MatrixExecution.Reindex
 import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.Execution
+import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.Sparse
 
 /-!
 # Chapter 23 — All-Pairs Shortest Paths
@@ -45,7 +46,7 @@ vertex/index equivalence supports arbitrary finite carriers. These are exact
 real-arithmetic cell models, excluding enumeration construction, allocation and
 bit costs; the real comparisons remain noncomputable primitives in Lean.
 
-Johnson's existing construction assumes {lit}`NoNegCycle` and has no
+The original Johnson construction assumes {lit}`NoNegCycle` and has no
 negative-cycle failure result. Its heap expression is a conditional backend
 budget. The separate {lit}`JohnsonExecution.johnsonStored` over indexed
 graphs {lit}`Fin n` prepares a stored Bellman–Ford potential, caches reweighted
@@ -54,6 +55,14 @@ Its actual counter is at most {lit}`4n³ + 14n² + 12n + 4`, hence
 {lit}`16(n+1)³`. It refines the original valid-input Johnson distances. Graph
 queries, indexed access and real arithmetic are primitives; finite-set lookup
 internals, persistent-array copying and bit costs are not included.
+
+{lit}`sparseJohnson` runs Bellman–Ford from a fresh source. Failure is
+equivalent to a negative cycle anywhere in the graph. On success it stores
+the distances from every source using the indexed queue of Section 6.5.
+For positive {lit}`n` the combined work is at most
+{lit}`4n(n + |E|)(⌈log₂ n⌉ + 3)`. The model charges Bellman–Ford edge visits,
+sparse Dijkstra work and output preparation. It assumes indexed input,
+enumeration and real-arithmetic primitives.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

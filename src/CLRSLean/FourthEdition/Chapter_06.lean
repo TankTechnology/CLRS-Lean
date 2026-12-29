@@ -4,7 +4,9 @@ import CLRSLean.FourthEdition.Chapter_06.Section_06_3_Building_A_Heap
 import CLRSLean.FourthEdition.Chapter_06.Section_06_4_Heapsort
 import CLRSLean.FourthEdition.Chapter_06.Section_06_4_Heapsort.CostedExecution
 import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues
+import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.ActivePrefix
 import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.Insert
+import CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.IndexedMin
 
 /-!
 # Chapter 6 — Heapsort
@@ -29,21 +31,31 @@ third-edition-numbered imports {lit}`CLRSLean.Chapter_06` and
 
 ## Implementation details
 
-The supporting implementation page remains available outside the main sidebar:
+The following pages give the implementation details.
 
 * [Costed Heapsort Execution](CLRSLean/FourthEdition/Chapter_06/Section_06_4_Heapsort/CostedExecution/)
+* [Active keys under increase-key, extraction and deletion](CLRSLean/FourthEdition/Chapter_06/Section_06_5_Priority_Queues/ActivePrefix/)
 * [Array-level MAX-HEAP-INSERT](CLRSLean/FourthEdition/Chapter_06/Section_06_5_Priority_Queues/Insert/),
   including checked active-prefix semantics and logarithmic bubbling cost
 
 ## Coverage boundary
 
-The represented heap and priority-queue correctness developments are reused.
+For every valid heap and legal request, {lit}`arrayHeapIncreaseKey?_active_correct`,
+{lit}`arrayHeapExtractMax?_active_correct` and {lit}`arrayHeapDelete?_active_correct`
+prove success, heap order, the exact change to the active key multiset and
+preservation of the old inactive suffix. Deletion removes a single occurrence
+of the indexed key, even when several keys tie for the maximum.
+
 {lit}`ArrayMaxHeapFrom a heapSize start` constrains all parent indices at least
 {lit}`start`, including parents outside its descendant subtree. Heapify repair
 uses this stronger invariant, which is maintained by bottom-up construction.
 The storage model uses a persistent backing list; proved execution counters
 charge controller frames, excluding list traversal/copying, allocation, and
 imperative RAM costs.
+
+The indexed minimum queue gives each vertex a fixed leaf. Updating a slot
+visits exactly {lit}`⌈log₂ n⌉ + 1` nodes, including that leaf. The root holds
+a minimum active key. Both Prim and Dijkstra use this implementation.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

@@ -18,6 +18,11 @@ import CLRSLean.FourthEdition.Chapter_15
 #check CLRS.Caching.fifo_optimal
 #check CLRS.Caching.fifo_optimal_from_empty
 #check CLRS.Caching.fifo_optimal_after_compulsory_fill
+#check CLRS.Caching.Belady.execute_schedule
+#check CLRS.Caching.Belady.execute_of_fits
+#check CLRS.Caching.Belady.execute_optimal
+#check CLRS.Caching.Belady.execute_isLeast
+#check CLRS.Caching.Belady.lru_le_belady
 
 #assert_axioms CLRS.ActivitySelection.activitySelection_correct
 #assert_axioms CLRS.ActivitySelection.greedySelectIterative_eq_greedySelect
@@ -34,6 +39,11 @@ import CLRSLean.FourthEdition.Chapter_15
 #assert_axioms CLRS.Caching.fifo_optimal
 #assert_axioms CLRS.Caching.fifo_optimal_from_empty
 #assert_axioms CLRS.Caching.fifo_optimal_after_compulsory_fill
+#assert_axioms CLRS.Caching.Belady.execute_schedule
+#assert_axioms CLRS.Caching.Belady.execute_of_fits
+#assert_axioms CLRS.Caching.Belady.execute_optimal
+#assert_axioms CLRS.Caching.Belady.execute_isLeast
+#assert_axioms CLRS.Caching.Belady.lru_le_belady
 
 example :
     CLRS.ActivitySelection.activitySelection
