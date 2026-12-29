@@ -75,7 +75,8 @@ def classify_paths(paths):
             continue
         if path == 'literate.toml':
             mode = 'render'
-        elif path == 'docs/clrs-theorems.csv' or path.startswith('docs/literate/') or (
+        elif path in {'docs/clrs-theorems.csv', 'docs/clrs-fourth-edition-map.csv',
+                      'docs/audits/theorem-roles.csv'} or path.startswith('docs/literate/') or (
                 p.parent == PurePosixPath('scripts') and p.name in PRESENTATION):
             mode = max((mode, 'presentation'), key=RANK.get)
         elif (path in BENIGN_FILES or path.startswith(('docs/', 'tests/'))
