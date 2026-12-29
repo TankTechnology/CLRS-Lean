@@ -35,3 +35,7 @@ example : (program 3 #[1, 3, 2, 1, 1] 1 3).mean (fun o => o.comparisons) = 8 / 3
 example : (program 3 #[1, 1, 1] 0 3).mean (fun o => o.comparisons) = 3 := by
   rw [mean_equal_keys 1 (by decide) (by decide)]
   norm_num
+
+-- The original qualified API and the shared probability API agree.
+example (t : CLRS.Chapter07.Indexed.Choices Nat) (s : CLRS.Probability.Schedule) :
+    CLRS.Chapter07.Indexed.Choices.run s 0 t = CLRS.Probability.Choices.run s 0 t := rfl

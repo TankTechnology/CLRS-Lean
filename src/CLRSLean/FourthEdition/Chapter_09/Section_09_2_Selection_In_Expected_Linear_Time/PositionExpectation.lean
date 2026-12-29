@@ -1,4 +1,5 @@
 import CLRSLean.FourthEdition.Chapter_09.Section_09_2_Selection_In_Expected_Linear_Time.PositionSelect
+import CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.Randomized_Select
 
 /-!
 # Expected work of RANDOMIZED-SELECT by position
@@ -11,7 +12,7 @@ without assigning them distinct mathematical ranks.
 
 namespace CLRS.Chapter09.PositionSelect
 
-open Chapter07.Indexed
+open Probability
 
 private theorem sum_get (xs : List Nat) (f : Nat → ℝ) :
     (∑ i : Fin xs.length, f (xs.get i)) = (xs.map f).sum := by
@@ -88,26 +89,6 @@ theorem mean_scanned (fuel k : Nat) (xs : List Nat) :
         position_average_eq_rank (x :: xs) (continuation fuel k (x :: xs))]
       rfl
 
-/-- The actual comparison count is bounded at every leaf, so this bound
-survives each conditional average. -/
-private theorem mean_le_double {t : Choices Result}
-    (h : t.All (fun r => r.comparisons ≤ 2 * r.scanned)) :
-    t.mean (fun r => r.comparisons) ≤ 2 * t.mean (fun r => r.scanned) := by
-  induction t with
-  | done r =>
-    change r.comparisons ≤ 2 * r.scanned at h
-    simp only [Choices.mean]
-    exact_mod_cast h
-  | pick n hn next ih =>
-    rw [Choices.mean, Choices.mean, ← mul_div_assoc, Finset.mul_sum]
-    exact div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ => ih i (h i)) (by positivity)
-
-private theorem all_comparisons {xs : List Nat} {k : Nat} {t : Choices Result}
-    (h : t.All (Spec xs k)) : t.All (fun r => r.comparisons ≤ 2 * r.scanned) := by
-  induction t with
-  | done => exact Spec.comparisons h
-  | pick _ _ _ ih => exact fun i => ih i (h i)
-
 noncomputable def expectedScans (k : Nat) (xs : List Nat) : ℝ :=
   ((program xs.length k xs).mean (fun r => r.scanned) : ℚ)
 
@@ -130,10 +111,12 @@ theorem expectedScans_linear (k : Nat) (xs : List Nat) :
 so at most eight expected binary key comparisons per input occurrence suffice. -/
 theorem expectedComparisons_linear (k : Nat) (xs : List Nat) :
     expectedComparisons k xs ≤ 8 * xs.length := by
-  have h := mean_le_double (all_comparisons (program_correct (k := k) (xs := xs) le_rfl))
+  have h := program_correct (k := k) (xs := xs) le_rfl
   have h' : expectedComparisons k xs ≤ 2 * expectedScans k xs := by
     unfold expectedComparisons expectedScans
-    exact_mod_cast h
+    have bound := h.mean_le_mul (f := fun o => o.comparisons) (g := fun o => o.scanned)
+      (c := 2) (fun _ ho => by exact_mod_cast ho.comparisons)
+    exact_mod_cast bound
   linarith [expectedScans_linear k xs]
 
 end CLRS.Chapter09.PositionSelect

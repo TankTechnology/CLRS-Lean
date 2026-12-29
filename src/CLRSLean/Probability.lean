@@ -1,4 +1,5 @@
 import CLRSLean.Probability.FiniteExpectation
+import CLRSLean.Probability.Choices
 
 /-!
 # Finite probability toolkit
@@ -13,6 +14,9 @@ Current modules:
 * {lit}`FiniteExpectation`: uniform average over a finite index type, linearity,
   and the indicator/expectation bridge used by the Chapter 7 comparison
   probability argument.
+* {lit}`Choices` represents a finite tree of uniform draws. Randomized
+  quicksort and selection use it to reason about individual executions
+  and their expected costs, including branches of unequal depth.
 
 ## Implementation details
 

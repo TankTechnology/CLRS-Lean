@@ -1,5 +1,5 @@
-import CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.IndexedQuicksort
-import CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.Randomized_Select
+import CLRSLean.FourthEdition.Chapter_09.Section_09_2_Selection_In_Expected_Linear_Time
+import CLRSLean.Probability.Choices
 
 /-!
 # RANDOMIZED-SELECT by input position
@@ -8,12 +8,13 @@ At each recursive call, sample a position of the current unsorted list.
 One traversal partitions the list into lower, equal and higher keys. Only
 the selected strict side is visited next, even when the pivot has duplicates.
 The code records both the number of keys inspected and the number of binary
-key comparisons. The proof uses the finite choice trees from Chapter 7.
+key comparisons. The same tree supports a fixed schedule or a fresh uniform
+draw at every node.
 -/
 
 namespace CLRS.Chapter09.PositionSelect
 
-open Chapter07.Indexed
+open Probability
 
 /-- Only the multiplicity of the pivot is needed from the middle block. -/
 structure Partition where
