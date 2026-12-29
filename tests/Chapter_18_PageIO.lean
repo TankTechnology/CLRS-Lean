@@ -33,9 +33,23 @@ private def repeated : BTree :=
   node [1] [node [1,1] [leaf [1], leaf [1,1], leaf [1]],
             node [1] [leaf [1], leaf [1]]]
 
+-- The example meets the structural assumptions of the multiset bound.
+example : WellFormed 2 repeated := by
+  simp [repeated, leaf, WellFormed, Sorted, ChildBounded, Occupancy]
+  constructor
+  · refine ⟨?_, ?_, ?_⟩ <;> intro i hi <;> interval_cases i <;> simp [keysOf]
+  · refine .internal _ _ _ ?_ (.internal _ _ _ ?_ (.leaf _) ?_) ?_
+    · simp [heightOf]
+    · simp [heightOf]
+    · simp [SameDepth.leaf]
+    · simp only [List.mem_singleton, forall_eq]
+      exact .internal _ _ _ (by simp) (.leaf _) (by simp [SameDepth.leaf])
+
 example : (deleteRootIO 2 1 repeated).counts.helperReads = 3 := by native_decide
+example : (deleteRootIO 2 1 repeated).counts.helperReads > heightOf repeated := by native_decide
 example : heightOf repeated = 2 := by native_decide
 
 end CLRS.Chapter18.BTree.PageIO
 
+#check CLRS.Chapter18.BTree.PageIO.insertRootIO_correct
 #check CLRS.Chapter18.BTree.PageIO.deleteRootIO_correct
