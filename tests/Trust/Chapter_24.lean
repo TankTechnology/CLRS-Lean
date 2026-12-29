@@ -167,3 +167,37 @@ example :
       (φ : CLRS.Chapter26.Preflow V G) (h : V → ℕ),
       CLRS.Chapter26.IsValidHeight φ h → ∀ (u : V), u ≠ G.s → 0 < φ.excess u → h u ≤ 2 * Fintype.card V - 1 :=
   CLRS.Chapter26.height_le_of_overflowing
+
+-- §24.2
+#assert_axioms CLRS.Chapter26.SparseEK.Indexed.executeIndexed_value
+example :
+    ∀ {V : Type*} [Fintype V] [DecidableEq V] {G : CLRS.Chapter26.FlowNetwork V}
+      (input : CLRS.Chapter26.SparseEK.CapacityInput G) (policy : CLRS.Chapter26.SparseEK.Indexed.Policy G)
+      (reference : CLRS.Chapter26.SparseEK.CapacityInput G),
+      (CLRS.Chapter26.SparseEK.Indexed.State.flow input
+            (CLRS.Chapter26.SparseEK.Indexed.executeIndexed input policy)).value =
+        (CLRS.Chapter26.SparseEK.executeEarly reference).flow.value :=
+  CLRS.Chapter26.SparseEK.Indexed.executeIndexed_value
+
+-- §24.2
+#assert_axioms CLRS.Chapter26.SparseEK.Indexed.executeIndexed_cut
+example :
+    ∀ {V : Type*} [Fintype V] [DecidableEq V] {G : CLRS.Chapter26.FlowNetwork V}
+      (input : CLRS.Chapter26.SparseEK.CapacityInput G) (policy : CLRS.Chapter26.SparseEK.Indexed.Policy G),
+      have S := CLRS.Chapter26.SparseEK.Indexed.cut input policy;
+      G.s ∈ S ∧
+        G.t ∉ S ∧
+          (CLRS.Chapter26.SparseEK.Indexed.State.flow input
+                (CLRS.Chapter26.SparseEK.Indexed.executeIndexed input policy)).value =
+            ∑ u ∈ S, ∑ v ∈ Sᶜ, G.c u v :=
+  CLRS.Chapter26.SparseEK.Indexed.executeIndexed_cut
+
+-- §24.2
+#assert_axioms CLRS.Chapter26.SparseEK.Indexed.executeIndexed_writes
+example :
+    ∀ {V : Type*} [Fintype V] [DecidableEq V] {G : CLRS.Chapter26.FlowNetwork V}
+      (input : CLRS.Chapter26.SparseEK.CapacityInput G) (policy : CLRS.Chapter26.SparseEK.Indexed.Policy G),
+      (CLRS.Chapter26.SparseEK.Indexed.executeIndexed input policy).writes ≤
+        ((CLRS.Chapter26.SparseEK.support G).card * Fintype.card V + 1) *
+          (2 * (CLRS.Chapter26.SparseEK.support G).card) :=
+  CLRS.Chapter26.SparseEK.Indexed.executeIndexed_writes

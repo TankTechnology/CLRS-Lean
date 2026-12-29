@@ -111,3 +111,27 @@ example :
           (∃ M' y', P.Feasible y' ∧ P.IsTightMatching y' M' ∧ M'.size = M.size + 1) ∨
             ∃ y', P.Feasible y' ∧ P.IsTightMatching y' M ∧ ∃ tree' : P.HungarianTree y' M, tree.T.card < tree'.T.card :=
   CLRS.AssignmentProblem.Problem.augmentable_or_adjustable_tight
+
+-- §25.2
+#assert_axioms CLRS.StableMarriage.Queued.Lists.executeQueue_stable
+example :
+    ∀ {m n : ℕ} (L : CLRS.StableMarriage.Queued.Lists m n), CLRS.Matchings.Pairing.Stable L.profile L.result :=
+  CLRS.StableMarriage.Queued.Lists.executeQueue_stable
+
+-- §25.2
+#assert_axioms CLRS.StableMarriage.Queued.Lists.executeQueue_optimal
+example :
+    ∀ {m n : ℕ} (L : CLRS.StableMarriage.Queued.Lists m n) (i : Fin m) (j : Fin n),
+      CLRS.StableMarriage.validPartner L.profile i j →
+        ∃ k, L.result.mPartner i = Option.some k ∧ L.profile.mRank i k ≤ L.profile.mRank i j :=
+  CLRS.StableMarriage.Queued.Lists.executeQueue_optimal
+
+-- §25.2
+#assert_axioms CLRS.StableMarriage.Queued.Lists.executeQueue_work
+example :
+    ∀ {m n : ℕ} (L : CLRS.StableMarriage.Queued.Lists m n),
+      have t := L.executeQueue;
+      t.proposals ≤ m * n ∧
+        t.pushes + t.proposals ≤ m + 2 * (m * n) ∧
+          t.cursorReads + t.proposals ≤ 3 * (m * n) ∧ L.preprocessing = 2 * (m * n) :=
+  CLRS.StableMarriage.Queued.Lists.executeQueue_work

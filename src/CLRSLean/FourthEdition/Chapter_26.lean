@@ -6,6 +6,7 @@ import CLRSLean.FourthEdition.Chapter_26.Section_26_1_Multithreading_Model.S3_Gr
 import CLRSLean.FourthEdition.Chapter_26.Section_26_1_Multithreading_Model.S4_ExecutableScheduler
 import CLRSLean.FourthEdition.Chapter_26.Section_26_1_Multithreading_Model.S5_SpawnTreeAndLoops
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_Parallel_Matrix_Multiplication
+import CLRSLean.FourthEdition.Chapter_26.Section_26_2_Parallel_Matrix_Multiplication.SevenProducts
 import CLRSLean.FourthEdition.Chapter_26.Section_26_3_Parallel_Merge_Sort
 import CLRSLean.FourthEdition.Chapter_26.Section_26_2_4_Algorithms.ParallelStrassen
 
@@ -45,6 +46,10 @@ work and span bounds charge scalar operations and fork/join nodes on the
 full padded square. Functional indexing, padding, and cropping are uncharged.
 The completing greedy scheduler and executed merge/merge-sort work/span
 results retain their stated domains.
+
+Section 26.2 also implements Strassen multiplication with seven recursive
+products in parallel, six charged forks, and eighteen elementwise traversals.
+Each traversal forks recursively on the four quadrants.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

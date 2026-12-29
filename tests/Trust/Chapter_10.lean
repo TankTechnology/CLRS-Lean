@@ -77,3 +77,16 @@ example :
     ∀ {α : Type depthU1} (f : List (CLRS.Chapter10.RoseTree α)),
       (CLRS.Chapter10.toLCRSForest f).preorder = CLRS.Chapter10.forestPreorder f :=
   CLRS.Chapter10.toLCRSForest_preorder
+
+-- §10.1
+#assert_axioms CLRS.Chapter10.ArrayStack.trace_correct
+example :
+    ∀ {α : Type*} {s : CLRS.Chapter10.ArrayStack α},
+      s.Valid →
+        ∀ (ops : List (CLRS.Chapter10.ArrayQueue.Request α)),
+          have out := CLRS.Chapter10.ArrayQueue.trace CLRS.Chapter10.ArrayStack.step s ops;
+          out.2.Valid ∧
+            out.2.capacity = s.capacity ∧
+              (out.1, out.2.contents) =
+                CLRS.Chapter10.ArrayQueue.trace (CLRS.Chapter10.ArrayStack.listStep s.capacity) s.contents ops :=
+  CLRS.Chapter10.ArrayStack.trace_correct

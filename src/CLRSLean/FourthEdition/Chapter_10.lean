@@ -1,4 +1,5 @@
 import CLRSLean.FourthEdition.Chapter_10.Section_10_1_Simple_Array_Based_Data_Structures
+import CLRSLean.FourthEdition.Chapter_10.Section_10_1_Simple_Array_Based_Data_Structures.StackTrace
 import CLRSLean.FourthEdition.Chapter_10.Section_10_2_Linked_Lists
 import CLRSLean.FourthEdition.Chapter_10.Section_10_3_Representing_Rooted_Trees
 
@@ -30,6 +31,9 @@ requires positive capacity and in-range head/tail. Empty constructors and
 successful-operation preservation are proved. Queue operations reject invalid
 raw states, including zero capacity. The circular array refines the bounded list FIFO
 for any mixed trace, preserving replies and final contents through rejection.
+{lit}`ArrayStack.trace_correct` similarly refines a bounded list stack over every
+request prefix. {lit}`ArrayStack.trace_congr` proves that stale cells do not
+change replies or final logical contents, even if later pushes reuse them.
 
 Linked search has failure-completeness and first-match/minimal-index contracts.
 {lit}`listDeleteAll` removes every equal value, not one identity-bearing node.

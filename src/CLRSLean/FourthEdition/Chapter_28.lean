@@ -4,6 +4,7 @@ import CLRSLean.FourthEdition.Chapter_28.Section_28_1_Linear_Equations.Executabl
 import CLRSLean.FourthEdition.Chapter_28.Section_28_2_Inverting_Matrices
 import CLRSLean.FourthEdition.Chapter_28.Section_28_2_Inverting_Matrices.Execution
 import CLRSLean.FourthEdition.Chapter_28.Section_28_3_Symmetric_Positive_Definite
+import CLRSLean.FourthEdition.Chapter_28.Section_28_3_Symmetric_Positive_Definite.Counted
 
 /-!
 # Chapter 28 — Matrix Operations
@@ -52,6 +53,10 @@ of the identity. A singular input stops after the failed decomposition.
 On success both inverse identities hold. The combined counter is bounded
 by {lit}`6n³` on every input, excluding output assembly. The algebraic model
 assumes reuse of intermediate entries.
+
+Section 28.3 also counts Cholesky elimination. On positive-definite inputs the
+computed factor has positive diagonal and reconstructs the matrix. With shared
+entries, the roots, divisions and arithmetic updates cost at most n³.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

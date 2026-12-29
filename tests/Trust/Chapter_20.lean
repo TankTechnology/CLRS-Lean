@@ -206,3 +206,10 @@ example :
     ∀ {V : Type} [DecidableEq V] (G : CLRS.Chapter22.Graph V) {C D : Set V},
       G.IsSCC C → G.IsSCC D → C ≠ D → (∃ u ∈ C, ∃ v ∈ D, G.Adj u v) → G.maxFinish G.dfs D < G.maxFinish G.dfs C :=
   CLRS.Chapter22.Graph.scc_finish_time_order
+
+-- §20.5
+#assert_axioms CLRS.Chapter22.Graph.condensationOrder_topological
+example :
+    ∀ {V : Type} [DecidableEq V] (G : CLRS.Chapter22.Graph V),
+      G.condensation.IsTopologicalOrder G.condensationOrder :=
+  CLRS.Chapter22.Graph.condensationOrder_topological

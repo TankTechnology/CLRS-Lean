@@ -120,3 +120,25 @@ example :
     ∀ {V : Type} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V),
       G.NoNegCycle → ∀ (s v : V), (G.tightGraph s).Reachable s v ↔ ∃ p, G.IsWalkFrom s v p :=
   CLRS.Chapter24.WeightedGraph.tightGraph_reachable_iff
+
+-- §22.1
+#assert_axioms CLRS.Chapter24.WeightedGraph.bellmanFordCertified_spec
+example :
+    ∀ {V : Type*} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V) (s : V),
+      have r := G.bellmanFordCertified s;
+      (match r.result with
+        | Option.some _ => r.witness = Option.none ∧ r.probes = 0
+        | Option.none =>
+          ∃ w, r.witness = Option.some w ∧ CLRS.Chapter24.WeightedGraph.BellmanFord.Failure.Valid G s w) ∧
+        2 * r.probes ≤ (Fintype.card V + 1) * Fintype.card V :=
+  CLRS.Chapter24.WeightedGraph.bellmanFordCertified_spec
+
+-- §22.1
+#assert_axioms CLRS.Chapter24.WeightedGraph.bellmanFordCertified_failure
+example :
+    ∀ {V : Type*} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V) (s : V),
+      G.ReachableNegativeCycle s →
+        ∃ w,
+          (G.bellmanFordCertified s).witness = Option.some w ∧
+            CLRS.Chapter24.WeightedGraph.BellmanFord.Failure.Valid G s w :=
+  CLRS.Chapter24.WeightedGraph.bellmanFordCertified_failure

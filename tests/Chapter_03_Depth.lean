@@ -41,3 +41,9 @@ example : 1 / 13 < robbinsAlpha 1 ∧ robbinsAlpha 1 < 1 / 12 ∧
   have he := factorial_eq_stirling_mul_exp_robbinsAlpha 0
   norm_num at hb he ⊢
   exact ⟨hb.1,hb.2,he⟩
+
+example : (CLRS.Chapter03.factorialLogMain 2 + 1 / 25) / Real.log 2 <
+    Real.logb 2 (Nat.factorial 2) := by
+  have h := (CLRS.Chapter03.factorial_logb_bounds 2 (by decide)).1
+  norm_num at h ⊢
+  exact h

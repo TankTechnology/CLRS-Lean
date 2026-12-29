@@ -92,3 +92,22 @@ example :
     ∀ (s : CLRS.Chapter17.DynamicTableState),
       2 ≤ s.num → 4 * (s.num - 1) ≤ s.size → CLRS.Chapter17.loadFactor (CLRS.Chapter17.sharpDelete s) = 1 / 2 :=
   CLRS.Chapter17.sharpDelete_loadFactor_eq_half_of_contract
+
+-- §16.4
+#assert_axioms CLRS.Chapter17.ArrayTable.execute_correct
+example :
+    ∀ {α : Type*} (t : CLRS.Chapter17.ArrayTable α) (ops : List (CLRS.Chapter17.ArrayTable.Command α)),
+      (t.execute ops).table.toState =
+          CLRS.Chapter17.execTrace (List.map CLRS.Chapter17.ArrayTable.Command.erase ops) t.toState ∧
+        ↑(t.execute ops).cost =
+            CLRS.Chapter17.traceCost (List.map CLRS.Chapter17.ArrayTable.Command.erase ops) t.toState ∧
+          (t.execute ops).table.elements.toList = (CLRS.Chapter17.ArrayTable.model t.elements.toList ops).1 ∧
+            (t.execute ops).replies = (CLRS.Chapter17.ArrayTable.model t.elements.toList ops).2 :=
+  CLRS.Chapter17.ArrayTable.execute_correct
+
+-- §16.4
+#assert_axioms CLRS.Chapter17.ArrayTable.execute_bound
+example :
+    ∀ {α : Type*} (ops : List (CLRS.Chapter17.ArrayTable.Command α)),
+      ((CLRS.Chapter17.ArrayTable.empty.execute ops).cost : ℚ) ≤ 3 * ↑ops.length :=
+  CLRS.Chapter17.ArrayTable.execute_bound

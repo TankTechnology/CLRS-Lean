@@ -2,6 +2,7 @@ import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model
 import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.Search
 import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.HeightBound
 import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.RunningTime
+import CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.BinarySearch
 import CLRSLean.FourthEdition.Chapter_18.Section_18_2_B_Tree_Insertion
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion
 import CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.Invariant
@@ -49,14 +50,18 @@ forward to these sources.
 
 ## Coverage boundary
 
-The search counter measures descent. For insertion and deletion the
+{lit}`BinarySearch.execute_correct` connects the separator-guided lookup to
+a binary search in each visited page. The run returns the same membership bit
+and records the exact descent count. It charges at most
+{lit}`Nat.log 2 (2*t - 1) + 2` key comparisons per page at minimum degree
+{lit}`t`, excluding list indexing and physical I/O. For insertion and deletion the
 [page-I/O companion](CLRSLean/FourthEdition/Chapter_18/Section_18_1_B_Tree_Model/PageIO/)
 returns trees and per-execution counts. {lit}`PageIO.insertRootIO_correct` and
 {lit}`PageIO.deleteRootIO_correct` connect these results to the verified
 operations and their logarithmic bounds. Counts include splits, inspected
 siblings, rotations, merges, root contraction and predecessor/successor walks.
 
-For minimum degree at least two and height `h`, insertion costs at most
+For minimum degree at least two and height {lit}`h`, insertion costs at most
 `5(h + 3) + 1` page operations. Deletion on a well-formed tree with unique keys
 costs at most `8h + 9`. With duplicates an extreme key can also be an internal
 separator, causing repeated replacement walks. {lit}`PageIO.deleteRootIO_counts`

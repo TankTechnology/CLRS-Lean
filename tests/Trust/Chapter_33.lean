@@ -67,3 +67,11 @@ example :
                   f (CLRS.GradientDescent.avgIterate η x₀ f K) - f xstar ≤
                     ‖x₀ - xstar‖ ^ 2 / (2 * η * ↑K) + η * G ^ 2 / 2 :=
   CLRS.GradientDescent.avgIterate_suboptimality_le
+
+-- §33.1
+#assert_axioms CLRS.KMeans.Rational.run_cost_le
+example :
+    ∀ {n k : ℕ} (p : Fin n → ℚ) (hk : 0 < k) (C : CLRS.KMeans.Clustering n k ℚ) (m : ℕ),
+      CLRS.KMeans.kMeansCost (fun i => ↑(p i)) (CLRS.KMeans.Rational.embed (CLRS.KMeans.Rational.run p hk C m)) ≤
+        CLRS.KMeans.kMeansCost (fun i => ↑(p i)) (CLRS.KMeans.Rational.embed C) :=
+  CLRS.KMeans.Rational.run_cost_le

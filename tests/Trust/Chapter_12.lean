@@ -96,3 +96,18 @@ example :
         (CLRS.Chapter12.BSTree.search y (CLRS.Chapter12.BSTree.delete x t) = Bool.true ↔
           CLRS.Chapter12.BSTree.search y t = Bool.true ∧ y ≠ x) :=
   CLRS.Chapter12.BSTree.search_delete_eq_true_iff
+
+-- §12.3
+#assert_axioms CLRS.Chapter12.BSTree.ParentDeletion.execute_correct
+example :
+    ∀ {t : CLRS.Chapter12.BSTree} {F : Finset ℕ} {h : CLRS.Chapter12.BSTree.ParentDeletion.Handle},
+      CLRS.Chapter12.BSTree.ParentDeletion.Represents h t F →
+        t.Ordered →
+          ∀ (x : ℕ),
+            (CLRS.Chapter12.BSTree.delete x t).Ordered ∧
+              CLRS.Chapter12.BSTree.ParentDeletion.Frame h.store
+                  (CLRS.Chapter12.BSTree.ParentDeletion.execute x h).store F ∧
+                ∃ G ⊆ F,
+                  CLRS.Chapter12.BSTree.ParentDeletion.Represents
+                    (CLRS.Chapter12.BSTree.ParentDeletion.execute x h) (CLRS.Chapter12.BSTree.delete x t) G :=
+  CLRS.Chapter12.BSTree.ParentDeletion.execute_correct

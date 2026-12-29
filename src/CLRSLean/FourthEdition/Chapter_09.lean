@@ -2,6 +2,7 @@ import CLRSLean.FourthEdition.Chapter_09.Section_09_1_Minimum_And_Maximum
 import CLRSLean.FourthEdition.Chapter_09.Section_09_2_Selection_In_Expected_Linear_Time
 import CLRSLean.FourthEdition.Chapter_09.Section_09_2_Selection_In_Expected_Linear_Time.PositionExpectation
 import CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time
+import CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.MeasuredSelect
 import CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.Randomized_Select
 
 /-!
@@ -23,8 +24,10 @@ complete for the simultaneous pairwise minimum/maximum algorithm and the CLRS
 for the advertised functional and comparison-cost models: RANDOMIZED-SELECT
 has a schedule-driven path cost, fresh per-call uniform choices, a bridge to
 the CLRS larger-side majorizer, and expected partition-work cost at most
-{lit}`4 * c * n`; recursive median-of-medians SELECT has an end-to-end cost at
-most {lit}`100n`. The position-based selector also samples directly from
+{lit}`4 * c * n`; recursive median-of-medians SELECT has a budget of
+at most {lit}`100n` when charging one unit per key at partition time. Its
+counted refinement returns the same result and makes at most {lit}`200n`
+binary key comparisons, including all nested pivot construction. The position-based selector also samples directly from
 the current unsorted list. It inspects at most {lit}`4n` keys and performs
 at most {lit}`8n` binary key comparisons in expectation, including on
 inputs with duplicates.
@@ -40,7 +43,9 @@ inputs with duplicates.
   on each branch. Its [expectation proof](CLRSLean/FourthEdition/Chapter_09/Section_09_2_Selection_In_Expected_Linear_Time/PositionExpectation/)
   transfers the rank recurrence by summing over the same pivot occurrences.
 * 9.3 proves recursive median-of-medians SELECT correctness and its complete
-  worst-case comparison bound.
+  worst-case comparison bound. The {lit}`MeasuredSelect` implementation uses
+  insertion sort within complete groups and below the cutoff. It counts
+  one or two binary comparisons per visited key during partitioning.
 
 ## Closure interface
 
@@ -55,8 +60,11 @@ The chapter's main public results are
 {lit}`CLRS.Chapter09.PositionSelect.select_erase`,
 {lit}`CLRS.Chapter09.PositionSelect.mean_scanned`,
 {lit}`CLRS.Chapter09.PositionSelect.expectedComparisons_linear`,
-{lit}`CLRS.Chapter09.recursiveMedianOfMediansSelect?_correct`, and
-{lit}`CLRS.Chapter09.recursiveMedianOfMediansComparisonCost_linear_bound`.
+{lit}`CLRS.Chapter09.recursiveMedianOfMediansSelect?_correct`,
+{lit}`CLRS.Chapter09.recursiveMedianOfMediansComparisonCost_linear_bound`,
+{lit}`CLRS.Chapter09.MeasuredSelect.select_erase`,
+{lit}`CLRS.Chapter09.MeasuredSelect.select_comparisons_le`, and
+{lit}`CLRS.Chapter09.MeasuredSelect.select_correct`.
 The proof map records the supporting theorem inventory.
 
 ## Completion boundary

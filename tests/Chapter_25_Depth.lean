@@ -74,6 +74,39 @@ example (tie : Bool) :
   have h := CLRS.AssignmentProblem.Problem.hungarian_work (costs tie)
   exact h
 
+-- Vertex 3 must be matched in any perfect solution, yet each row has
+-- strictly positive slack there at initialization. The returned tight
+-- matching therefore witnesses a genuine increase in some label.
+example :
+    let P := costs false
+    (∀ M : Matching _ P.G, M.Perfect → ¬ P.IsTightMatching P.initialPotential M) ∧
+      ∃ v, P.initialPotential v < P.hungarian.state.potential v := by
+  intro P
+  have increase (M : Matching _ P.G) (hp : M.Perfect) (y : Fin 4 → ℝ)
+      (ht : P.IsTightMatching y M) : ∃ v, P.initialPotential v < y v := by
+    have hr : (3 : Fin 4) ∈ M.matchedRight := by
+      rw [perfect_matchedRight_eq P M hp]
+      decide
+    obtain ⟨i,hi⟩ := (M.mem_matchedRight_iff 3).mp hr
+    have hl : i ∈ P.G.L := M.mem_L_of_isMatchedLeft ⟨3,hi⟩
+    have h2 := P.initialPotential_feasible i hl 2 (by decide)
+    have h3 : P.initialPotential 3 = 0 := by
+      rw [initialPotential, dif_neg (by decide)]
+    have hz : P.initialPotential 2 = 0 := by
+      rw [initialPotential, dif_neg (by decide)]
+    have h0 : P.w i 2 = 0 := by simp [P,costs]
+    have hpos : 0 < P.w i 3 := by
+      simp [P,costs]
+      split <;> norm_num
+    have hsum : y i + y 3 = P.w i 3 := ht (i,3) hi
+    by_contra! h
+    linarith [h i,h 3]
+  constructor
+  · intro M hp ht
+    obtain ⟨v,h⟩ := increase M hp _ ht
+    exact lt_irrefl _ h
+  exact increase _ P.hungarian.perfect _ P.hungarian.state.tight
+
 private def singletonCost : Problem Bool where
   G := ⟨{false},{true}, by decide,by decide, {(false,true)},by decide⟩
   w _ _ := 3

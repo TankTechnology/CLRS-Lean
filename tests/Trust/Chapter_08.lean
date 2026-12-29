@@ -131,3 +131,27 @@ example :
         (CLRS.Probability.fintypeExpect fun a : Fin n → Fin m => CLRS.Chapter08.bucketSecondMoment a) =
           CLRS.Chapter08.expectedBucketQuadraticCost m n :=
   CLRS.Chapter08.expectedBucketQuadraticCost_eq_secondMoment
+
+-- §8.1
+#assert_axioms CLRS.Chapter08.comparisonSort_exists_run_robbins
+example :
+    ∀ {n : ℕ},
+      1 ≤ n →
+        ∀ {T : CLRS.Chapter08.SortTree n},
+          CLRS.Chapter08.CorrectSort T →
+            ∃ π, (CLRS.Chapter03.factorialLogMain n + 1 / (12 * ↑n + 1)) / Real.log 2 < ↑(T.runWithCost π).2 :=
+  CLRS.Chapter08.comparisonSort_exists_run_robbins
+
+-- §8.4
+#assert_axioms CLRS.Chapter08.collisionFamily_work_le
+example :
+    ∀ {Ω : Type} [Fintype Ω] [DecidableEq Ω] [Nonempty Ω] {m n : ℕ},
+      0 < m →
+        ∀ (assign : Ω → Fin n → Fin m),
+          CLRS.Chapter08.CollisionBound assign →
+            ∀ (rank : Ω → Fin n → ℕ),
+              (CLRS.Probability.fintypeExpect fun seed =>
+                  ↑(CLRS.Chapter08.bucketSortByRankWithCost m (fun i => ↑(assign seed i)) (rank seed)
+                        (List.finRange n)).2) ≤
+                2 * ↑m + 8 * ↑n + 2 * ↑n * (↑n - 1) / ↑m :=
+  CLRS.Chapter08.collisionFamily_work_le

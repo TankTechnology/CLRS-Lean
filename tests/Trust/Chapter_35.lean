@@ -96,3 +96,11 @@ example :
     ∀ (δ : ℝ) (t : ℕ) (xs : List ℕ),
       (CLRS.ApproxSubsetSum.approxListsWithCost δ t xs).value = CLRS.ApproxSubsetSum.approxLists δ t xs :=
   CLRS.ApproxSubsetSum.approxListsWithCost_value
+
+-- §35.4
+#assert_axioms CLRS.RandomizedLP.Conditional.choose_approx
+example :
+    ∀ {n : ℕ} (F : CLRS.RandomizedLP.Conditional.Formula n),
+      (∀ c ∈ F, CLRS.RandomizedLP.Is3CNFClause c) →
+        7 * Finset.card F ≤ 8 * CLRS.RandomizedLP.satisfiedCount F (CLRS.RandomizedLP.Conditional.choose F) :=
+  CLRS.RandomizedLP.Conditional.choose_approx

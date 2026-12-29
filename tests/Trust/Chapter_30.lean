@@ -74,3 +74,17 @@ example :
     ∀ {K : Type depthU1} [Monoid K] {k : ℕ} (omega : K),
       (CLRS.Chapter30.fftNetwork (k := k) omega).primitiveDepth = 2 * k :=
   CLRS.Chapter30.fftNetwork_primitiveDepth
+
+-- §30.3
+#assert_axioms CLRS.Chapter30.ConvolutionCircuit.product_spec
+example :
+    ∀ {K : Type*} [Field K] [CharZero K] {n : ℕ} {ω : K},
+      IsPrimitiveRoot ω (2 ^ CLRS.Chapter30.fftMultiplyExponent n) →
+        ∀ (p q : Polynomial K),
+          p.degree < ↑n →
+            q.degree < ↑n →
+              have stages := CLRS.Chapter30.fftMultiplyExponent n;
+              have c := CLRS.Chapter30.ConvolutionCircuit.build stages ω;
+              c.eval p q = p * q ∧
+                c.gates = 9 * stages * 2 ^ (stages - 1) + 2 * 2 ^ stages ∧ c.depth = 4 * stages + 2 :=
+  CLRS.Chapter30.ConvolutionCircuit.product_spec

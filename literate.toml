@@ -279,6 +279,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
 ]
 "CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analyzing_Algorithms" = [
   "CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analyzing_Algorithms.LineCost",
+  "CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analyzing_Algorithms.InsertionTrace",
 ]
 "CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analyzing_Algorithms.LineCost" = [
   "CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analyzing_Algorithms.LineCost.Definitions",
@@ -327,6 +328,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
 ]
 "CLRSLean.FourthEdition.Chapter_05.Section_05_4_Probabilistic_Analysis" = [
   "CLRSLean.FourthEdition.Chapter_05.Section_05_4_Probabilistic_Analysis.OnlineHiring",
+  "CLRSLean.FourthEdition.Chapter_05.Section_05_4_Probabilistic_Analysis.FiniteHiring",
 ]
 "CLRSLean.FourthEdition.Chapter_06" = [
   "CLRSLean.FourthEdition.Chapter_06.Section_06_1_Heaps",
@@ -342,6 +344,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.Insert",
   "CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.ActivePrefix",
   "CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.IndexedMin",
+  "CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.QueueTrace",
 ]
 "CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.Insert" = [
   "CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.Insert.Basic",
@@ -361,6 +364,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.Comparison_Probability",
   "CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.IndexedQuicksort",
   "CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.IndexedExpectation",
+  "CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.Multiplicity",
 ]
 "CLRSLean.FourthEdition.Chapter_08" = [
   "CLRSLean.FourthEdition.Chapter_08.Section_08_1_Lower_Bound_For_Sorting",
@@ -383,6 +387,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
 ]
 "CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time" = [
   "CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.Randomized_Select",
+  "CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.MeasuredSelect",
 ]
 "CLRSLean.FourthEdition.Chapter_10" = [
   "CLRSLean.FourthEdition.Chapter_10.Section_10_1_Simple_Array_Based_Data_Structures",
@@ -398,6 +403,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
 ]
 "CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing" = [
   "CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing.Construction",
+  "CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing.ExternalKeys",
 ]
 "CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing.Construction" = [
   "CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing.Construction.Lookup",
@@ -453,6 +459,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.EmptyStart",
   "CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.Optimality",
   "CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.Capacity",
+  "CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.IndexedEviction",
 ]
 "CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.Optimality" = [
   "CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.Optimality.Trace",
@@ -479,6 +486,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
 ]
 "CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables" = [
   "CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables.Section_16_4_Mutable_Array_Tables",
+  "CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables.ArrayTrace",
 ]
 "CLRSLean.FourthEdition.Chapter_17" = [
   "CLRSLean.FourthEdition.Chapter_17.Section_17_1_Dynamic_Order_Statistics",
@@ -495,6 +503,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.HeightBound",
   "CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.RunningTime",
   "CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.PageIO",
+  "CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.BinarySearch",
 ]
 "CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion" = [
   "CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.Invariant",
@@ -525,6 +534,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
 "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis" = [
   "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.CostedExecution",
   "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.InverseAckermann",
+  "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.ForestOutputs",
 ]
 "CLRSLean.FourthEdition.Chapter_20" = [
   "CLRSLean.FourthEdition.Chapter_20.Section_20_1_Representing_Graphs",
@@ -547,6 +557,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearSCC",
   "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearTranspose",
   "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearKosaraju",
+  "CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.Condensation",
 ]
 "CLRSLean.FourthEdition.Chapter_21" = [
   "CLRSLean.FourthEdition.Chapter_21.Section_21_1_Growing_Minimum_Spanning_Trees",
@@ -556,6 +567,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S1_UnionFindBridge",
   "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S2_StatefulKruskal",
   "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.S3_ExecutablePrim",
+  "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.SortedKruskal",
 ]
 "CLRSLean.FourthEdition.Chapter_22" = [
   "CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford",
@@ -566,6 +578,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
 ]
 "CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford" = [
   "CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford.SourceRelative",
+  "CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford.CertifiedFailure",
 ]
 "CLRSLean.FourthEdition.Chapter_22.Section_22_3_Dijkstra" = [
   "CLRSLean.FourthEdition.Chapter_22.Section_22_3_Dijkstra.SparseRows",
@@ -593,6 +606,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.S2_EK_Loop",
   "CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.S3_WorkAnalysis",
   "CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.S4_ExecutableBFS",
+  "CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.SparseExecution",
 ]
 "CLRSLean.FourthEdition.Chapter_26" = [
   "CLRSLean.FourthEdition.Chapter_26.Section_26_1_Multithreading_Model",
@@ -624,6 +638,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_25.Section_25_2_Stable_Marriage.S1_Preference_Model",
   "CLRSLean.FourthEdition.Chapter_25.Section_25_2_Stable_Marriage.S2_Gale_Shapley",
   "CLRSLean.FourthEdition.Chapter_25.Section_25_2_Stable_Marriage.S3_Optimality",
+  "CLRSLean.FourthEdition.Chapter_25.Section_25_2_Stable_Marriage.Queued",
 ]
 "CLRSLean.FourthEdition.Chapter_25.Section_25_1_Maximum_Bipartite_Matching" = [
   "CLRSLean.FourthEdition.Chapter_25.Section_25_1_Maximum_Bipartite_Matching.S1_Matching_API",
@@ -652,6 +667,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
 ]
 "CLRSLean.FourthEdition.Chapter_35.Section_35_4_Randomization_And_Linear_Programming" = [
   "CLRSLean.FourthEdition.Chapter_35.Section_35_4_Randomization_And_Linear_Programming.VertexCoverLP",
+  "CLRSLean.FourthEdition.Chapter_35.Section_35_4_Randomization_And_Linear_Programming.Conditional",
 ]
 "CLRSLean.FourthEdition.Chapter_35.Section_35_5_The_Subset_Sum_Problem" = [
   "CLRSLean.FourthEdition.Chapter_35.Section_35_5_The_Subset_Sum_Problem.Costed",
@@ -950,6 +966,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_30.Section_30_3_Efficient_FFT_Implementations.BitReversal",
   "CLRSLean.FourthEdition.Chapter_30.Section_30_3_Efficient_FFT_Implementations.IterativeFFT",
   "CLRSLean.FourthEdition.Chapter_30.Section_30_3_Efficient_FFT_Implementations.ParallelFFT",
+  "CLRSLean.FourthEdition.Chapter_30.Section_30_3_Efficient_FFT_Implementations.Convolution",
 ]
 "CLRSLean.FourthEdition.Chapter_29" = [
   "CLRSLean.FourthEdition.Chapter_29.Section_29_1_Standard_And_Slack_Forms",
@@ -967,6 +984,7 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.FourthEdition.Chapter_29.Section_29_2_Formulating_Problems_As_Linear_Programs.MaximumFlow",
   "CLRSLean.FourthEdition.Chapter_29.Section_29_2_Formulating_Problems_As_Linear_Programs.MinimumCostFlow",
   "CLRSLean.FourthEdition.Chapter_29.Section_29_2_Formulating_Problems_As_Linear_Programs.MulticommodityFlow",
+  "CLRSLean.FourthEdition.Chapter_29.Section_29_2_Formulating_Problems_As_Linear_Programs.NetFlow",
 ]
 "CLRSLean.FourthEdition.Chapter_29.Section_29_3_Duality" = [
   "CLRSLean.FourthEdition.Chapter_29.Section_29_3_Duality.Definitions",
@@ -2604,6 +2622,58 @@ description = "Machine-checked algorithms and proofs across the 35 chapters of C
   "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.HamiltonianCycle.ReductionMachine.Incidence.Scanner.Query",
   "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.HamiltonianCycle.ReductionMachine.Incidence.Scanner.Run",
   "CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.HamiltonianCycle.ReductionMachine.Incidence.Scanner.Runtime",
+]
+"CLRSLean.FourthEdition.Chapter_03.Section_03_3_Standard_Notations_And_Common_Functions" = [
+  "CLRSLean.FourthEdition.Chapter_03.Section_03_3_Standard_Notations_And_Common_Functions.FactorialBounds",
+]
+"CLRSLean.FourthEdition.Chapter_04.Section_04_2_Strassen_Algorithm" = [
+  "CLRSLean.FourthEdition.Chapter_04.Section_04_2_Strassen_Algorithm.PaddedExecution",
+]
+"CLRSLean.FourthEdition.Chapter_08.Section_08_1_Lower_Bound_For_Sorting" = [
+  "CLRSLean.FourthEdition.Chapter_08.Section_08_1_Lower_Bound_For_Sorting.RunBounds",
+]
+"CLRSLean.FourthEdition.Chapter_08.Section_08_4_Bucket_Sort" = [
+  "CLRSLean.FourthEdition.Chapter_08.Section_08_4_Bucket_Sort.CollisionFamily",
+]
+"CLRSLean.FourthEdition.Chapter_10.Section_10_1_Simple_Array_Based_Data_Structures" = [
+  "CLRSLean.FourthEdition.Chapter_10.Section_10_1_Simple_Array_Based_Data_Structures.StackTrace",
+]
+"CLRSLean.FourthEdition.Chapter_12.Section_12_3_Insertion_And_Deletion" = [
+  "CLRSLean.FourthEdition.Chapter_12.Section_12_3_Insertion_And_Deletion.ParentDeletion",
+]
+"CLRSLean.FourthEdition.Chapter_13.Section_13_2_Rotations" = [
+  "CLRSLean.FourthEdition.Chapter_13.Section_13_2_Rotations.RotationWrites",
+]
+"CLRSLean.FourthEdition.Chapter_14.Section_14_1_Rod_Cutting" = [
+  "CLRSLean.FourthEdition.Chapter_14.Section_14_1_Rod_Cutting.MemoTrace",
+]
+"CLRSLean.FourthEdition.Chapter_17.Section_17_2_Augmenting_Data_Structures" = [
+  "CLRSLean.FourthEdition.Chapter_17.Section_17_2_Augmenting_Data_Structures.CachedDeletion",
+]
+"CLRSLean.FourthEdition.Chapter_23.Section_23_2_Floyd_Warshall" = [
+  "CLRSLean.FourthEdition.Chapter_23.Section_23_2_Floyd_Warshall.Reconstruction",
+]
+"CLRSLean.FourthEdition.Chapter_26.Section_26_2_Parallel_Matrix_Multiplication" = [
+  "CLRSLean.FourthEdition.Chapter_26.Section_26_2_Parallel_Matrix_Multiplication.SevenProducts",
+]
+"CLRSLean.FourthEdition.Chapter_27.Section_27_2_Maintaining_A_Search_List" = [
+  "CLRSLean.FourthEdition.Chapter_27.Section_27_2_Maintaining_A_Search_List.Swaps",
+]
+"CLRSLean.FourthEdition.Chapter_28.Section_28_3_Symmetric_Positive_Definite" = [
+  "CLRSLean.FourthEdition.Chapter_28.Section_28_3_Symmetric_Positive_Definite.Counted",
+]
+"CLRSLean.FourthEdition.Chapter_32.Section_32_5_Suffix_Arrays" = [
+  "CLRSLean.FourthEdition.Chapter_32.Section_32_5_Suffix_Arrays.Index",
+]
+"CLRSLean.FourthEdition.Chapter_33.Section_33_1_Clustering" = [
+  "CLRSLean.FourthEdition.Chapter_33.Section_33_1_Clustering.Rational",
+]
+"CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs" = [
+  "CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs.CompilerBudget",
+]
+"CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.SparseExecution" = [
+  "CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.SparseExecution.EarlyStop",
+  "CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.SparseExecution.Indexed",
 ]
 [modules."CLRSLean.Chapter_02"]
 title = "Chapter 2. Getting Started"
@@ -8753,3 +8823,111 @@ title = "34.5. Decision-TSP verifier: unary tour certificates"
 
 [modules."CLRSLean.Chapter_34.Section_34_5_NP_Complete_Problems.TravelingSalesperson.VerifierMachine.WeightBitFields"]
 title = "34.5. Decision-TSP verifier: delimited binary weight fields"
+
+[modules."CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analyzing_Algorithms.InsertionTrace"]
+title = "2.2. Insertion loop events and line counts"
+
+[modules."CLRSLean.FourthEdition.Chapter_03.Section_03_3_Standard_Notations_And_Common_Functions.FactorialBounds"]
+title = "3.3. Finite factorial estimates"
+
+[modules."CLRSLean.FourthEdition.Chapter_04.Section_04_2_Strassen_Algorithm.PaddedExecution"]
+title = "4.2. Zero padding and scalar work"
+
+[modules."CLRSLean.FourthEdition.Chapter_05.Section_05_4_Probabilistic_Analysis.FiniteHiring"]
+title = "5.4. Exact finite hiring thresholds"
+
+[modules."CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.QueueTrace"]
+title = "6.5. Max-priority queue traces"
+
+[modules."CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.Multiplicity"]
+title = "7.3. Random pivots with repeated keys"
+
+[modules."CLRSLean.FourthEdition.Chapter_08.Section_08_1_Lower_Bound_For_Sorting.RunBounds"]
+title = "8.1. Reachable comparison paths"
+
+[modules."CLRSLean.FourthEdition.Chapter_08.Section_08_4_Bucket_Sort.CollisionFamily"]
+title = "8.4. Expected work under pairwise collision bounds"
+
+[modules."CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.MeasuredSelect"]
+title = "9.3. Counting recursive selection comparisons"
+
+[modules."CLRSLean.FourthEdition.Chapter_10.Section_10_1_Simple_Array_Based_Data_Structures.StackTrace"]
+title = "10.1. Bounded stack responses"
+
+[modules."CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing.ExternalKeys"]
+title = "11.5. Perfect hashing on external keys"
+
+[modules."CLRSLean.FourthEdition.Chapter_12.Section_12_3_Insertion_And_Deletion.ParentDeletion"]
+title = "12.3. Deletion with parent pointers"
+
+[modules."CLRSLean.FourthEdition.Chapter_13.Section_13_2_Rotations.RotationWrites"]
+title = "13.2. Replaying rotation writes"
+
+[modules."CLRSLean.FourthEdition.Chapter_14.Section_14_1_Rod_Cutting.MemoTrace"]
+title = "14.1. Memoized rod cutting and cache hits"
+
+[modules."CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.IndexedEviction"]
+title = "15.4. Indexed farthest-in-future eviction"
+
+[modules."CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables.ArrayTrace"]
+title = "16.4. Array contents and amortized cost"
+
+[modules."CLRSLean.FourthEdition.Chapter_17.Section_17_2_Augmenting_Data_Structures.CachedDeletion"]
+title = "17.2. Deletion with cached summaries"
+
+[modules."CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.BinarySearch"]
+title = "18.1. Binary search within a page"
+
+[modules."CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.ForestOutputs"]
+title = "19.4. Find responses and forest costs"
+
+[modules."CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.Condensation"]
+title = "20.5. Component identifiers and condensation order"
+
+[modules."CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.SortedKruskal"]
+title = "21.2. Kruskal from unsorted edges"
+
+[modules."CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford.CertifiedFailure"]
+title = "22.1. Negative-cycle witnesses from path labels"
+
+[modules."CLRSLean.FourthEdition.Chapter_23.Section_23_2_Floyd_Warshall.Reconstruction"]
+title = "23.2. Complete shortest-path reconstruction"
+
+[modules."CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.SparseExecution.Indexed"]
+title = "24.2. Indexed residual arcs and cancellation"
+
+[modules."CLRSLean.FourthEdition.Chapter_25.Section_25_2_Stable_Marriage.Queued"]
+title = "25.2. Deferred acceptance with a FIFO queue"
+
+[modules."CLRSLean.FourthEdition.Chapter_26.Section_26_2_Parallel_Matrix_Multiplication.SevenProducts"]
+title = "26.2. Seven parallel products"
+
+[modules."CLRSLean.FourthEdition.Chapter_27.Section_27_2_Maintaining_A_Search_List.Swaps"]
+title = "27.2. Scan costs and minimum adjacent exchanges"
+
+[modules."CLRSLean.FourthEdition.Chapter_28.Section_28_3_Symmetric_Positive_Definite.Counted"]
+title = "28.3. Counting Cholesky elimination"
+
+[modules."CLRSLean.FourthEdition.Chapter_29.Section_29_2_Formulating_Problems_As_Linear_Programs.NetFlow"]
+title = "29.2. Directed arcs and net flows"
+
+[modules."CLRSLean.FourthEdition.Chapter_30.Section_30_3_Efficient_FFT_Implementations.Convolution"]
+title = "30.3. Convolution circuit size and depth"
+
+[modules."CLRSLean.FourthEdition.Chapter_32.Section_32_5_Suffix_Arrays.Index"]
+title = "32.5. Queries on a reusable suffix index"
+
+[modules."CLRSLean.FourthEdition.Chapter_33.Section_33_1_Clustering.Rational"]
+title = "33.1. Lloyd iteration over rational points"
+
+[modules."CLRSLean.FourthEdition.Chapter_34.Section_34_4_NP_Completeness_Proofs.CompilerBudget"]
+title = "34.4. Polynomial budget for the encoded circuit"
+
+[modules."CLRSLean.FourthEdition.Chapter_35.Section_35_4_Randomization_And_Linear_Programming.Conditional"]
+title = "35.4. Deterministic conditional expectations"
+
+[modules."CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.SparseExecution"]
+title = "24.2. Residual representations for Edmonds–Karp"
+
+[modules."CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.SparseExecution.EarlyStop"]
+title = "24.2. Stopping at the first failed search"

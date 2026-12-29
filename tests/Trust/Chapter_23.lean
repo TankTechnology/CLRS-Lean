@@ -136,3 +136,14 @@ example :
       (hNC : G.NoNegCycle) (u v : V),
       (u, v) ∈ G.edges → G.johnsonPotential hNC v ≤ G.johnsonPotential hNC u + G.w u v :=
   CLRS.Chapter24.WeightedGraph.johnsonPotential_triangle
+
+-- §23.2
+#assert_axioms CLRS.Chapter24.WeightedGraph.fwReconstructPath_spec
+example :
+    ∀ {V : Type*} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph V),
+      G.NoNegCycle →
+        ∀ (i j : V),
+          (∃ p, G.IsWalkFrom i j p) →
+            G.IsWalkFrom i j (G.fwReconstructPath i j) ∧
+              ↑(CLRS.Chapter24.WeightedGraph.walkWeight G.w (G.fwReconstructPath i j)) = G.floydWarshall i j :=
+  CLRS.Chapter24.WeightedGraph.fwReconstructPath_spec

@@ -164,3 +164,29 @@ example :
           ∀ {p q : ℝ},
             CLRS.Chapter04.IsAkraBazziRoot branches p → CLRS.Chapter04.IsAkraBazziRoot branches q → p = q :=
   CLRS.Chapter04.akraBazziRoot_unique
+
+-- §4.2
+#assert_axioms CLRS.Chapter04.MatrixExecution.padded_strassen_correct
+example :
+    ∀ {n : ℕ} {R : Type*} [Ring R] (A B : Matrix (Fin n) (Fin n) R),
+      (CLRS.Chapter04.MatrixExecution.paddedRun (CLRS.Chapter04.MatrixExecution.strassenWithCost R) A B).value =
+        A * B :=
+  CLRS.Chapter04.MatrixExecution.padded_strassen_correct
+
+-- §4.2
+#assert_axioms CLRS.Chapter04.MatrixExecution.padded_strassen_bounds
+example :
+    ∀ {n : ℕ} {R : Type*} [Ring R] (A B : Matrix (Fin n) (Fin n) R),
+      (n : ℝ) ^ Real.logb 2 7 ≤
+          ↑(CLRS.Chapter04.MatrixExecution.paddedRun (CLRS.Chapter04.MatrixExecution.strassenWithCost R) A
+                B).work ∧
+        ↑(CLRS.Chapter04.MatrixExecution.paddedRun (CLRS.Chapter04.MatrixExecution.strassenWithCost R) A B).work ≤
+          49 * (n : ℝ) ^ Real.logb 2 7 :=
+  CLRS.Chapter04.MatrixExecution.padded_strassen_bounds
+
+-- §4.1
+#assert_axioms CLRS.Chapter04.MatrixExecution.padded_mul_correct
+example :
+    ∀ {n : ℕ} {R : Type*} [Ring R] (A B : Matrix (Fin n) (Fin n) R),
+      (CLRS.Chapter04.MatrixExecution.paddedRun (CLRS.Chapter04.MatrixExecution.mulWithCost R) A B).value = A * B :=
+  CLRS.Chapter04.MatrixExecution.padded_mul_correct

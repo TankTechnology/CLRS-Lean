@@ -90,3 +90,14 @@ example :
     ∀ {k : ℕ} {xs : List ℕ},
       k < xs.length → ∃ x, CLRS.Chapter09.recursiveMedianOfMediansSelect? k xs = Option.some x :=
   CLRS.Chapter09.recursiveMedianOfMediansSelect?_isSome_of_lt
+
+-- §9.3
+#assert_axioms CLRS.Chapter09.MeasuredSelect.select_correct
+example :
+    ∀ {k : ℕ} {xs : List ℕ},
+      k < xs.length →
+        ∃ x,
+          (CLRS.Chapter09.MeasuredSelect.select k xs).value = Option.some x ∧
+            CLRS.Chapter09.RankCertificate xs k x ∧
+              (CLRS.Chapter09.MeasuredSelect.select k xs).comparisons ≤ 200 * xs.length :=
+  CLRS.Chapter09.MeasuredSelect.select_correct

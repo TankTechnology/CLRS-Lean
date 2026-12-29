@@ -1,6 +1,7 @@
 import CLRSLean.Chapter_25
 import CLRSLean.FourthEdition.Chapter_23.Section_23_1_All_Pairs_Model
 import CLRSLean.FourthEdition.Chapter_23.Section_23_2_Floyd_Warshall
+import CLRSLean.FourthEdition.Chapter_23.Section_23_2_Floyd_Warshall.Reconstruction
 import CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm
 import CLRSLean.FourthEdition.Chapter_23.Section_23_2_Floyd_Warshall.NegativeCycle
 import CLRSLean.FourthEdition.Chapter_23.MatrixExecution.Reindex
@@ -36,6 +37,10 @@ self-edge. The cycle-safe initializer preserves those edges, and
 {lit}`cycleFloydWarshall_negative_iff` proves that a negative final diagonal
 is equivalent to a negative cycle, with no absence-of-negative-cycles premise.
 Under {lit}`NoNegCycle`, the corrected and legacy distance results agree.
+The strict-update predecessor table reconstructs a nonempty walk exactly for
+reachable pairs at vertex-count fuel. The proof covers zero-weight cycles
+and equal-length alternatives. The returned walk has the specified endpoints
+and its weight equals the stored distance.
 
 {lit}`MatrixExecution` stores each completed table, shares each previous
 phase once, and counts actual min-plus scans and table writes. Its Floyd

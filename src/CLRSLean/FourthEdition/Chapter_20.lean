@@ -12,6 +12,7 @@ import CLRSLean.FourthEdition.Chapter_20.Section_20_4_Topological_Sort
 import CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components
 import CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.MergeSortCongr
 import CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.LinearKosaraju
+import CLRSLean.FourthEdition.Chapter_20.Section_20_5_Strongly_Connected_Components.Condensation
 
 /-!
 # Chapter 20 — Elementary Graph Algorithms
@@ -84,6 +85,11 @@ counts exactly {lit}`5|V| + 3|E|` controller operations on that run. Its first
 pass alone gives a topological order on DAGs in {lit}`2|V| + |E|` operations.
 The model assumes primitive table access and updates, adjacency enumeration
 and constant-time stack pushes. It excludes the costs of representing sets.
+
+The condensation graph assigns each vertex its returned component, removes
+internal edges and coalesces duplicate crossings. A strict decrease in maximum
+DFS finish time proves acyclicity and yields a topological order. The lookup,
+filtering and sorting costs are separate from the two-pass controller count.
 
 See {lit}`docs/clrs-fourth-edition-map.csv` for the section-level mapping and
 {lit}`docs/migrations/clrs4.md` for compatibility and deprecation policy.

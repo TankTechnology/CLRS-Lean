@@ -37,21 +37,36 @@ example (T : Nat → ℝ) (hm : MonotoneAbs T) (h : ∀ i : Nat, T (2^i) = ↑(2
   · simp_rw [h]
     exact CLRS.Chapter03.isBigTheta_refl _
 
--- A missing size between powers destroys monotonicity.
-private noncomputable def hole (n : Nat) : ℝ := if n = 3 then 0 else n
+-- A cost supported on powers of two has arbitrarily large zeroes.
+private noncomputable def dyadicCost (n : Nat) : ℝ :=
+  if 2 ^ Nat.log 2 n = n then n else 0
 
-example : (∀ i : Nat, hole (2^i) = ↑(2^i : Nat)) ∧ ¬ MonotoneAbs hole := by
-  constructor
-  · intro i
-    have h : (2 : Nat)^i ≠ 3 := by
-      by_cases hi : i < 2
-      · interval_cases i <;> decide
-      · have h4 : (2 : Nat)^2 ≤ 2^i := Nat.pow_le_pow_right (by decide) (by omega)
-        omega
-    simp [hole, h]
+private theorem dyadicCost_zero {n : Nat} (h : ∀ i : Nat, 2 ^ i ≠ n) :
+    dyadicCost n = 0 := if_neg (h _)
+
+private theorem dyadicCost_odd (k : Nat) : dyadicCost (2 * k + 3) = 0 := by
+  apply dyadicCost_zero
+  intro i
+  cases i with
+  | zero => simp
+  | succ i => rw [pow_succ]; omega
+
+example : (∀ i : Nat, dyadicCost (2^i) = ↑(2^i : Nat)) ∧
+    (∀ n : Nat, (∀ i : Nat, 2^i ≠ n) → dyadicCost n = 0) ∧
+    ¬ MonotoneAbs dyadicCost ∧
+    ¬ CLRS.Chapter03.isBigTheta dyadicCost (fun n => (n : ℝ)) := by
+  refine ⟨fun i => ?_, fun _ => dyadicCost_zero, ?_, ?_⟩
+  · simp [dyadicCost, Nat.log_pow (by decide : 1 < 2)]
   · intro hm
     have h := hm (by decide : 2 ≤ 3)
-    norm_num [hole] at h
+    rw [show dyadicCost 3 = 0 from dyadicCost_odd 0,
+      show dyadicCost 2 = 2 from if_pos (by decide)] at h
+    norm_num at h
+  · intro h
+    obtain ⟨c,hc,k,hk⟩ := (CLRS.Chapter03.isBigOmega_iff _ _).mp h.2
+    have hn := hk (2*k+3) (by omega)
+    rw [dyadicCost_odd, abs_zero, abs_of_nonneg (Nat.cast_nonneg _)] at hn
+    exact (not_lt_of_ge hn) (by positivity)
 
 private def width (n : Nat) : Nat := if n = 0 then 0 else Nat.log 2 n + 1
 private noncomputable def toll (n : Nat) : ℝ := if n = 0 then 0 else 1

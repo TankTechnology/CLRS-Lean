@@ -7,6 +7,7 @@ import CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.S2_EK_Loop
 import CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.S3_WorkAnalysis
 import CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.S4_ExecutableBFS
 import CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.S5_SparseExecution
+import CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.SparseExecution
 import CLRSLean.FourthEdition.Chapter_24.Section_24_3_Bipartite_Matching
 import CLRSLean.FourthEdition.Chapter_24.Section_24_4_Push_Relabel
 import CLRSLean.FourthEdition.Chapter_24.Section_24_5_Relabel_To_Front
@@ -68,6 +69,13 @@ timeline; it does not identify it with the older classical-choice sequence.
 stops on the first unsuccessful search. The visited vertices form a minimum
 cut. The controller performs exactly one more search than augmentation and
 satisfies both work bounds above.
+
+The indexed variant builds positive arcs from capacity rows and assigns
+one vector slot to each directed support edge. It stores a reverse index
+per slot and writes two residuals per path edge. The value agrees with
+{lit}`executeEarly` under any complete shortest-path policy. Its own reachable
+side certifies the cut. Row probes, initialized records and update writes
+are counted separately from the search and address dictionary.
 
 {lit}`RelabelExecution.initializedFlow` constructs the source-saturated preflow,
 heights, excess cache, current-neighbor cursors, and internal-vertex list. Its

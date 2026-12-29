@@ -111,3 +111,12 @@ example :
     ∀ {α : Type depthU1} [LinearOrder α] (xs : List α),
       xs.length * (Nat.log 2 xs.length + 1) ≤ 16 * ((CLRS.Chapter27.pMergeSort xs).work + xs.length + 1) :=
   CLRS.Chapter27.pMergeSort_work_lower
+
+-- §26.2
+#assert_axioms CLRS.Chapter27.ParallelProduct.padded_spec
+example :
+    ∀ {n : ℕ} {R : Type*} [Ring R] (A B : Matrix (Fin n) (Fin n) R),
+      CLRS.Chapter27.ParallelProduct.padded A B =
+        { value := A * B, work := CLRS.Chapter27.ParallelProduct.work (Nat.clog 2 n),
+          span := CLRS.Chapter27.ParallelProduct.span (Nat.clog 2 n) } :=
+  CLRS.Chapter27.ParallelProduct.padded_spec
