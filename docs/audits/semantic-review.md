@@ -14,9 +14,10 @@ Run these commands in the project root with the pinned Lean toolchain.
 
 ```sh
 python3 scripts/check_repository.py
-lake build CLRSLean
+lake build CLRSLean CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.DijkstraCore
 python3 scripts/check_v1_trust_gate.py
 lake env python3 scripts/check_lean_tests.py --review --prebuilt
+lake env python3 scripts/check_contract_uses.py --jobs 4 --report /tmp/clrs-contract-uses.csv
 python3 scripts/check_lean_tests.py --all
 ```
 
@@ -45,7 +46,13 @@ alone says nothing about how strong the assumptions are.
 
 Run `python3 scripts/check_section_reviews.py` to reconcile the [section review ledger](../plans/whole-book-lean-quality/sections.csv) with the edition map, named declarations, chapter trust checks and typed contracts. Each theorem-bearing section records a representative claim, its scope and a test file. The [results](../plans/whole-book-lean-quality/results.md) distinguish these reviews from typed contracts and identify the expository and supplementary entries.
 
-For each contract the repository check looks for the theorem name in its regression after stripping comments, strings and lines with inspection commands. Matching a short name is a lexical safeguard. Lean checks the typed example and the regression separately. Reviewers still need to compare the theorem's hypotheses and conclusion with the intended claim.
+The [section check](../../scripts/check_section_reviews.py) compares the main-text section IDs in the edition map, selected inventory and live registry. It requires all [original](../plans/section-proof-contracts/baseline.csv) and [planned](../plans/section-proof-contracts/candidates.csv) triples of contract ID, section and declaration. Additional contracts in covered sections are welcome. A new ID in another section cannot compensate for a missing triple.
+
+The fast repository check looks for an explicit result type in the chapter trust file and a theorem use in the regression. It strips comments, strings and inspection commands, and requires a distinguishing namespace for shared names such as `RKExecution.execute_correct` and `DFAExecution.execute_correct`. This is a lexical check.
+
+For a release, run the [proof dependency check](../../scripts/check_contract_uses.py) above in the built Lake environment. It names each anonymous example as a private theorem in a temporary copy of its regression file. Lean elaborates the copy and reports constants from the local proof bodies. The CSV gives the original example line and a path to the fully qualified theorem, possibly via a local helper. A theorem mentioned only by an unused helper or an inspection command fails this check. The original regression files still run independently.
+
+Reviewers should compare the hypotheses, conclusion and modeled costs with the intended claim. A path in a proof term establishes an actual reference. It cannot establish that the reference is logically necessary or that the chosen inputs test every important case.
 
 ## Interpreting the signals
 

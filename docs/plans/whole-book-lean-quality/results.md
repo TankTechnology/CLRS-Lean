@@ -15,7 +15,9 @@ The [six-phase plan](plan.md) covers the scope in the [edition map](../../clrs-f
 
 The review also established the [sharp deterministic elevator ratio](../../../src/CLRSLean/FourthEdition/Chapter_27/Section_27_1_Waiting_For_Elevator.lean) for positive ride time below the stair time. The [KMP execution](../../../src/CLRSLean/FourthEdition/Chapter_32/Section_32_4_Knuth_Morris_Pratt/Execution.lean) reuses one computed prefix table, returns all matching shifts and bounds preprocessing plus scan control steps by 2m + 2n + 1. The charge excludes list length traversals, indexing, appends, allocation, symbol equality internals and output construction for nonempty patterns. The [Floyd–Warshall path result](../../../src/CLRSLean/FourthEdition/Chapter_23/Section_23_2_Floyd_Warshall.lean) returns an empty list for unreachable queries. Its weight theorem requires a nonempty recovered path and absence of negative cycles.
 
-## What the checks cover
+## What the checks covered at this milestone
+
+The [subsequent section audit](../section-proof-contracts/results.md) extended this baseline from 43 to 135 sections and from 57 to 174 contracts.
 
 | Metric | Before | After |
 | --- | ---: | ---: |
@@ -25,6 +27,6 @@ The review also established the [sharp deterministic elevator ratio](../../../sr
 | Contracts with linked regressions | 20 of 34 | 57 of 57 |
 | Reviewed semantic signals | 50 | 50 |
 
-The 135 section reviews and 57 [typed contracts](../../literate/proof-contracts.csv) serve different purposes. A review cites Lean evidence and explains the model. A contract also pins a public statement through a typed example, an axiom check and a linked regression. Several contracts can exercise different conclusions in one section. The axiom audit additionally covers private and generated project theorems.
+The 135 section reviews and 57 [original contracts](../section-proof-contracts/baseline.csv) serve different purposes. A review cites Lean evidence and explains the model. A contract also pins a public statement through a typed example, an axiom check and a linked regression. Several contracts can exercise different conclusions in one section. The axiom audit additionally covers private and generated project theorems.
 
 The [repository check](../../../scripts/check_repository.py) now enforces complete section IDs, reviewed evidence, original contract ownership, chapter coverage and linked regression use. The [verification commands](plan.md#final-acceptance) rebuild the library and check the actual proofs. A successful metadata check alone cannot establish the intended mathematical meaning of an informal description.

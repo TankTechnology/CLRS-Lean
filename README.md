@@ -19,11 +19,13 @@ verification, and remaining model boundaries. This is a proof-library milestone,
 not a claim that every textbook statement or implementation has been formalized.
 See the [scope](docs/scope.md).
 
-The [annotated proof contracts](docs/literate/proof-contracts.csv) connect
-selected claims to Lean declarations, assumptions, cost models and typed
-tests. The book's Proof Status page links every selected theorem to its
-proof and marks additional chapter checks separately. The named selection
-uses the earlier chapter counts and descriptions as its starting point.
+The [174 proof contracts](docs/literate/proof-contracts.csv) cover all
+[135 theorem-bearing sections](docs/plans/section-proof-contracts/results.md).
+Each connects a claim and its assumptions to a Lean declaration, a cost model,
+a typed test and a regression. The book's Proof Status page links every
+selected theorem to its proof and marks additional chapter checks separately.
+The named selection uses the earlier chapter counts and descriptions as its
+starting point.
 See [how the selection was made](docs/scope.md#named-theorem-inventory).
 The [semantic review guide](docs/audits/semantic-review.md) explains how to
 check statements against the returned values, costs and boundary examples.

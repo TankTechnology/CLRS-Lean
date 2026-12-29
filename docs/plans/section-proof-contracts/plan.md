@@ -2,11 +2,11 @@
 
 **Planning baseline** `43a3a83bb79c300ec0562a059a659eace9e3418b` on `codex/whole-book-reader-audit`.
 
-**Goal** Cover all 135 theorem-bearing sections of Chapters 2–35. Retain the 57 existing contracts and add the [117 proposed contracts](candidates.csv) in six batches. Every candidate is pending implementation. This plan leaves the live contract count unchanged.
+**Completed in six batches.** The [results](results.md) cover all 135 theorem-bearing sections of Chapters 2–35. The [live registry](../../literate/proof-contracts.csv) retains all 57 original contracts and includes all [117 planned additions](candidates.csv). The worklist below records the original scope and acceptance criteria.
 
-## Why 92 sections remain
+## Why the baseline left 92 sections uncovered
 
-The [previous review](../whole-book-lean-quality/results.md) examined one representative result per section. Its contract milestone covered every theorem-bearing **chapter**. The [live registry](../../literate/proof-contracts.csv) has 57 entries in 43 distinct sections because several sections have multiple contracts. The 92 sections outside that set already own 1,032 of the 1,689 [selected theorems](../../clrs-theorems.csv).
+The [previous review](../whole-book-lean-quality/results.md) examined one representative result per section. Its contract milestone covered every theorem-bearing **chapter**. The [baseline](baseline.csv) contained 57 entries in 43 distinct sections because several sections had multiple contracts. The 92 sections outside that set already owned 1,032 of the 1,689 [selected theorems](../../clrs-theorems.csv).
 
 A contract connects a precise claim to a specific theorem, an explicit type in a chapter trust test, an axiom check and an independent regression. Reviewing a theorem or compiling its name alone leaves these connections untested.
 
@@ -21,7 +21,7 @@ Use the [edition map](../../clrs-fourth-edition-map.csv) to obtain the main-text
 
 ## Evidence already checked
 
-Lean resolved all 117 distinct names as theorems through the fourth-edition import, returned source locations and passed the project's transitive axiom check on each. Of these, 108 match the inventory, seven more already occur in chapter trust files and two come from the shared [Chapter 23 matrix implementation](../../../src/CLRSLean/FourthEdition/Chapter_23/MatrixExecution/Reindex.lean). A trial semantic scan including both extra names examined 1,855 declarations and reproduced the same 50 reviewed signals. These checks used the local build cache. They establish candidate availability. The new typed examples and regression cases still have to be written or verified.
+Lean resolved all 117 distinct names as theorems through the fourth-edition import, returned source locations and passed the project's transitive axiom check on each. Of these, 108 match the inventory, seven more already occur in chapter trust files and two come from the shared [Chapter 23 matrix implementation](../../../src/CLRSLean/FourthEdition/Chapter_23/MatrixExecution/Reindex.lean). A trial semantic scan including both extra names examined 1,855 declarations and reproduced the same 50 reviewed signals. These checks used the local build cache. They establish candidate availability. The [completion checks](results.md#verification) additionally cover the typed examples and the regression proof bodies.
 
 | Baseline action | Primary | Companion | Total |
 | --- | ---: | ---: | ---: |
@@ -76,10 +76,10 @@ Start with the coverage check and the §2.1 pilot. Then prepare disjoint chapter
 
 ### Before batch 1
 
-1. Extend [section validation](../../../scripts/check_section_reviews.py) and [contract validation](../../../scripts/proof_contracts.py) to calculate missing, unexpected and misassigned section IDs. The current chapter check and floor of 48 IDs can pass with many sections absent. Capture the 57 original triples at the planning baseline so that a removed or moved contract cannot be hidden by a replacement.
+1. Extend [section validation](../../../scripts/check_section_reviews.py) and [contract validation](../../../scripts/proof_contracts.py) to calculate missing, unexpected and misassigned section IDs. The earlier chapter check and floor of 48 IDs could pass with many sections absent. Capture the 57 original triples at the planning baseline so that a removed or moved contract cannot be hidden by a replacement.
 2. Use the candidate list as expected work. Derive completion by joining `proposed_id`, `section` and the fully qualified `declaration` to validated live rows. Keep the existing registry as the source of claims and test links. Reject collisions, wrong owners and extra section IDs. During integration require the baseline plus each completed batch. At close require exact section-set equality, all planned triples and all original triples. Permit additional valid contracts in covered sections.
 3. Add negative fixtures to [section tests](../../../scripts/test_check_section_reviews.py) and [contract tests](../../../scripts/test_proof_index.py). Delete a section's last contract while adding an unrelated one elsewhere. Move a shared declaration, omit a companion, swap same-named theorems, and replace a proof use with a comment, `#check` or a similar identifier. Each case must fail for the intended reason.
-4. Pilot §2.1. Reuse the [duplicate-key test](../../../tests/Chapter_02_DuplicateOrder.lean). Keep the existing sortedness axiom check and add the permutation check. The two example types below and the negative length example were checked in a temporary Lean file. They are not installed in the live trust file.
+4. Pilot §2.1. Reuse the [duplicate-key test](../../../tests/Chapter_02_DuplicateOrder.lean). Keep the existing sortedness axiom check and add the permutation check. The two example types below and the negative length example were checked in a temporary Lean file. The [chapter trust file](../../../tests/Trust/Chapter_02.lean) now pins the two results, and the standalone test checks the length counterexample.
 
 ```lean
 open CLRS.Chapter02
@@ -154,6 +154,7 @@ python3 scripts/check_section_reviews.py
 lake build CLRSLean CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.DijkstraCore
 python3 scripts/check_v1_trust_gate.py
 lake env python3 scripts/check_lean_tests.py --review --prebuilt
+lake env python3 scripts/check_contract_uses.py --jobs 4 --report /tmp/clrs-contract-uses.csv
 lake env python3 scripts/check_lean_tests.py --all --prebuilt
 python3 scripts/check_semantics.py --report /tmp/clrs-contract-semantics.csv
 git diff --check 43a3a83bb79c300ec0562a059a659eace9e3418b HEAD
