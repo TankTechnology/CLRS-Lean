@@ -221,17 +221,17 @@ theorem parallelLoop_span_le_log (n w : ℕ) :
   · rw [if_neg hn]
     exact Nat.add_le_add_left (parallelLoopDepth_le_log n) w
 
-example : parallelLoopDepth 0 = 0 := by native_decide
+example : parallelLoopDepth 0 = 0 := by decide +kernel
 
-example : parallelLoopDepth 1 = 0 := by native_decide
+example : parallelLoopDepth 1 = 0 := by decide +kernel
 
-example : parallelLoopDepth 2 = 1 := by native_decide
+example : parallelLoopDepth 2 = 1 := by decide +kernel
 
-example : parallelLoopDepth 3 = 2 := by native_decide
+example : parallelLoopDepth 3 = 2 := by decide +kernel
 
-example : parallelLoopDepth 8 = 3 := by native_decide
+example : parallelLoopDepth 8 = 3 := by decide +kernel
 
-example : parallelLoopDepth 9 = 4 := by native_decide
+example : parallelLoopDepth 9 = 4 := by decide +kernel
 
 example : (parallelLoopTree 9 3).span ≤ 3 + Nat.log 2 9 + 1 :=
   parallelLoop_span_le_log 9 3

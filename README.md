@@ -52,10 +52,12 @@ Moved and third-edition-only groups are counted separately in
 [`docs/clrs-online-material.csv`](docs/clrs-online-material.csv); the two ledgers
 are disjoint.
 
-The Lean build checks proofs. The repository scan rejects `sorry`, `admit`
-and project axioms. The [trust tests](tests/Trust) check the Chapter 1
-import and restrict selected declarations to three standard axioms
-(`propext`, `Classical.choice`, `Quot.sound`). The table below is generated from
+The Lean build checks proofs. The repository scan rejects `sorry`, `admit`,
+project axioms and `native_decide` in library sources. The
+[trust gate](scripts/check_v1_trust_gate.py) checks every project theorem,
+including private and generated proofs and modules outside the root import,
+against three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The [chapter tests](tests/Trust) also pin selected interfaces. The table below is generated from
 [`docs/clrs-proof-progress.csv`](docs/clrs-proof-progress.csv) by
 `scripts/gen_readme_table.py`:
 
@@ -212,6 +214,10 @@ Build the Lean library:
 ```bash
 lake build CLRSLean
 ```
+
+Check transitive axiom dependencies across the project and run the chapter
+tests with `python3 scripts/check_v1_trust_gate.py`. Use `--all-theorems`
+for the library audit alone.
 
 Running many agents or worktrees in parallel? Provision isolated, pre-built
 worktrees with `scripts/setup-worktree.sh` so each skips the Mathlib download —

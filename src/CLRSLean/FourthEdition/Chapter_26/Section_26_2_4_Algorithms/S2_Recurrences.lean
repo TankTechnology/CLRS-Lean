@@ -52,7 +52,7 @@ theorem pMatMulWork_unfold {n : ℕ} (hn : 2 ≤ n) :
 theorem pMatMulWork_pow_two (k : ℕ) :
     pMatMulWork (2 ^ k) + 4 ^ k = 2 * 8 ^ k := by
   induction k with
-  | zero => native_decide
+  | zero => rw [pMatMulWork]; norm_num
   | succ k ih =>
       rw [pMatMulWork_unfold (two_le_two_pow_succ k), pow_two_succ_eq,
         two_pow_succ_mul]
@@ -75,7 +75,7 @@ theorem pMatMulSpan_unfold {n : ℕ} (hn : 2 ≤ n) :
 /-- Exact span on powers of two: `T∞(2ᵏ) = k + 1` (span `Θ(log n)`). -/
 theorem pMatMulSpan_pow_two (k : ℕ) : pMatMulSpan (2 ^ k) = k + 1 := by
   induction k with
-  | zero => native_decide
+  | zero => rw [pMatMulSpan]; norm_num
   | succ k ih =>
       rw [pMatMulSpan_unfold (two_le_two_pow_succ k), pow_two_succ_eq, ih]
 

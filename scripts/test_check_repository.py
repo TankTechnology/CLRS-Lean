@@ -1,4 +1,7 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import check_repository
 from check_repository import strip_markdown_fenced_code
@@ -13,6 +16,22 @@ class StripMarkdownFencedCodeTest(unittest.TestCase):
         self.assertIn("[real](real.md)", stripped)
         self.assertNotIn("[example](missing.md)", stripped)
         self.assertEqual(text.count("\n"), stripped.count("\n"))
+
+
+class LeanTrustPolicyTest(unittest.TestCase):
+    def test_native_evaluation_is_excluded_from_library_proofs(self) -> None:
+        with TemporaryDirectory() as directory, patch.object(check_repository, "ROOT", Path(directory)):
+            source = Path(directory) / "src" / "CLRSLean.lean"
+            tests = Path(directory) / "tests" / "Smoke.lean"
+            source.parent.mkdir()
+            tests.parent.mkdir()
+            tests.write_text("example : True := by native_decide\n", encoding="utf-8")
+            source.write_text('-- native_decide\n#check "native_decide"\n', encoding="utf-8")
+            check_repository.check_lean_placeholders()
+            with source.open("a", encoding="utf-8") as handle:
+                handle.write("example : True := by native_decide\n")
+            with self.assertRaisesRegex(SystemExit, "src/CLRSLean.lean:3: native_decide"):
+                check_repository.check_lean_placeholders()
 
 
 class GeneratedDocumentationCheckTest(unittest.TestCase):

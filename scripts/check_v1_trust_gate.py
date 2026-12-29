@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Elaborate the per-chapter v1 flagship trust surfaces.
+"""Audit every project theorem and elaborate the v1 chapter trust files.
 
-The default invocation requires Chapters 1 through 35 and online geometry.
-During staged development, ``--chapters LOW-HIGH`` checks one contiguous band.
-Ranges containing Chapter 33 also check the separate online geometry surface.
+Use ``--all-theorems`` for the project audit alone, or ``--chapters LOW-HIGH``
+for chapter tests alone. Ranges containing Chapter 33 include online geometry.
 """
 
 from __future__ import annotations
@@ -13,6 +12,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TRUST_DIR = Path("tests") / "Trust"
 CHAPTER_NAME_RE = re.compile(r"Chapter_(\d{2})\.lean")
 CHAPTER_RANGE_RE = re.compile(r"(\d+)-(\d+)")
+MODULE_COMPONENT_RE = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 
 CommandRunner = Callable[[list[str], Path], int]
 
@@ -70,38 +71,66 @@ def _run_command(command: list[str], root: Path) -> int:
     return subprocess.run(command, cwd=root, check=False).returncode
 
 
+def project_audit_source(root: Path) -> str:
+    """Import every source explicitly, including files outside the root import closure."""
+    src = root / "src"
+    modules = []
+    for path in src.rglob("*.lean"):
+        parts = path.relative_to(src).with_suffix("").parts
+        if parts[0] != "CLRSLean" or not all(MODULE_COMPONENT_RE.fullmatch(p) for p in parts):
+            raise TrustGateError(f"cannot audit source as a CLRSLean module: {path.relative_to(root)}")
+        modules.append(".".join(parts))
+    if "CLRSLean" not in modules or "CLRSLean.Audit.Axioms" not in modules:
+        raise TrustGateError("project audit requires CLRSLean and CLRSLean.Audit.Axioms in src/")
+
+    # Ordinary imports load private declarations too. Limit the heartbeat
+    # override to this one command, whose work grows with the entire library.
+    imports = "".join(f"import {module}\n" for module in sorted(modules))
+    return f"{imports}\nset_option maxHeartbeats 0 in\n#assert_project_axioms {len(modules)}\n"
+
+
 def run_audits(
     root: Path,
     chapter_files: Sequence[Path],
     *,
+    all_theorems: bool = True,
     command_runner: CommandRunner = _run_command,
 ) -> None:
-    """Build the audit command, test it, and elaborate each chapter file."""
+    """Check the audit commands, requested project scan and chapter tests."""
     axiom_audit = root / TRUST_DIR / "AxiomAudit.lean"
     if not axiom_audit.is_file():
         raise TrustGateError(f"missing command audit: {axiom_audit.relative_to(root)}")
 
-    relative_chapters = [path.relative_to(root) for path in chapter_files]
-    commands = [
-        ["lake", "build", "CLRSLean.Audit.Axioms"],
-        ["lake", "env", "lean", str(axiom_audit.relative_to(root))],
-        *[["lake", "env", "lean", str(path)] for path in relative_chapters],
-    ]
-    for command in commands:
+    def run(command: list[str]) -> None:
         print(f"==> {shlex.join(command)}", flush=True)
         returncode = command_runner(command, root)
         if returncode != 0:
             target = command[-1]
             raise TrustGateError(f"trust command failed for {target} with exit {returncode}")
 
+    run(["lake", "build", "CLRSLean.Audit.Axioms"])
+    run(["lake", "env", "lean", str(axiom_audit.relative_to(root))])
+    if all_theorems:
+        with tempfile.TemporaryDirectory(dir=root, prefix="clrs_axioms_") as tmp:
+            audit = Path(tmp) / "ProjectAxioms.lean"
+            audit.write_text(project_audit_source(root), encoding="utf-8")
+            run(["lake", "lean", str(audit.relative_to(root))])
+    for path in chapter_files:
+        run(["lake", "env", "lean", str(path.relative_to(root))])
+
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
         "--chapters",
-        default="1-35",
         metavar="LOW-HIGH",
-        help="inclusive chapter band to check (default: 1-35)",
+        help="only check this inclusive chapter band",
+    )
+    group.add_argument(
+        "--all-theorems",
+        action="store_true",
+        help="only run the project-wide axiom audit",
     )
     return parser.parse_args(argv)
 
@@ -109,13 +138,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        low, high = parse_chapter_range(args.chapters)
-        chapter_files = validate_chapter_files(ROOT, low, high)
-        run_audits(ROOT, chapter_files)
+        low, high = parse_chapter_range(args.chapters) if args.chapters is not None else (1, 35)
+        chapter_files = [] if args.all_theorems else validate_chapter_files(ROOT, low, high)
+        run_audits(ROOT, chapter_files, all_theorems=args.chapters is None)
     except TrustGateError as error:
         print(f"v1 trust gate failed: {error}", file=sys.stderr)
         return 1
-    print(f"V1 trust gate passed for Chapters {low:02d}-{high:02d}.")
+    if chapter_files:
+        print(f"Chapter trust tests passed for Chapters {low:02d}-{high:02d}.")
     return 0
 
 

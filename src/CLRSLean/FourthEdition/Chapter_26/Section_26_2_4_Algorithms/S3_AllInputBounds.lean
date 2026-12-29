@@ -17,7 +17,8 @@ theorem pMatMulWork_le (n : ℕ) : pMatMulWork n + n * n ≤ 2 * n * n * n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
       by_cases hn : n ≤ 1
-      · interval_cases n <;> native_decide
+      · rw [pMatMulWork, if_pos hn]
+        interval_cases n <;> norm_num
       · obtain ⟨m, rfl | rfl⟩ : ∃ m, n = 2 * m ∨ n = 2 * m + 1 :=
           ⟨n / 2, by omega⟩
         · have hdiv : 2 * m / 2 = m := by omega
@@ -34,7 +35,8 @@ theorem pMatMulSpan_le (n : ℕ) : pMatMulSpan n ≤ Nat.log 2 n + 1 := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
       by_cases hn : n ≤ 1
-      · interval_cases n <;> native_decide
+      · rw [pMatMulSpan, if_pos hn]
+        omega
       · rw [pMatMulSpan_unfold (by omega)]
         have ihm := ih (n / 2) (by omega)
         have hlog := Nat.log_div_base 2 n
