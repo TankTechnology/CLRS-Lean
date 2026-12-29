@@ -10,7 +10,7 @@ relaxation dynamic program.  It then proves that the relaxation values are exact
 shortest-path distances after {lit}`|V| - 1` rounds when the graph has no
 negative-weight cycle reachable from the chosen source. The global
 {lit}`NoNegCycle` hypothesis remains sufficient for the original interface.
-The companion {lit}`SourceRelative` module provides a failure result, stored
+The [source-relative execution](CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford/SourceRelative/) provides a failure result, stored
 distances and path witnesses, and counts edge visits including the final scan.
 The original {lit}`bellmanFordWork` formula covers relaxation rounds only.
 

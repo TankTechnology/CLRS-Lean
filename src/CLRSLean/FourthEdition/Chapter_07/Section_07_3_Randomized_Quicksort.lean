@@ -45,6 +45,8 @@ Notation conventions:
 - {lit}`harmonic n` : {lit}`H_n`, the {lit}`n`-th harmonic number in {lit}`Q`
 - {lit}`expectedComparisons n` : {lit}`T(n)`, expected number of comparisons
   for randomized quicksort on {lit}`n` distinct elements
+* [Quicksort on an array segment](CLRSLean/FourthEdition/Chapter_07/Section_07_3_Randomized_Quicksort/IndexedQuicksort/)
+* [Fresh pivot choices and expected comparisons](CLRSLean/FourthEdition/Chapter_07/Section_07_3_Randomized_Quicksort/IndexedExpectation/)
 -/
 
 namespace CLRS

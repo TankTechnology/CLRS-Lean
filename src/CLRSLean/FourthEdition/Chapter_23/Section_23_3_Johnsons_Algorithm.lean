@@ -10,8 +10,8 @@ graph with no negative-weight cycles.  It works in three stages:
 
 1. **Potential via Bellman-Ford**: add a new source vertex `s` with zero-weight
    edges to every vertex, run Bellman-Ford from `s`, and set `h(v) = delta(s, v)`.
-   This construction assumes global {lit}`NoNegCycle`; it does not return a
-   negative-cycle failure or implement an abort branch.
+   The potential theorem assumes {lit}`NoNegCycle`. The
+   [sparse execution](CLRSLean/FourthEdition/Chapter_23/Section_23_3_Johnsons_Algorithm/Sparse/) detects failure before reweighting.
 
 2. **Reweighting**: define a new weight function `w^(u,v) = w(u,v) + h(u) - h(v)`.
    By the triangle inequality of shortest paths, `w^ >= 0` for every edge,
@@ -40,9 +40,9 @@ Main results:
   a concrete queue or stored distance table.
 - Theorem `johnsonCost_le`: the `2·|V|·(|V| + |E|)·(log₂|V| + 1)` O-bound corollary.
 
-The section is **complete**: the augmented-graph potential construction,
-triangle inequality, reweighting nonnegativity, end-to-end Johnson
-correctness, and the running-time bound are all proved.
+The indexed execution counts the augmented Bellman–Ford edge visits,
+all sparse Dijkstra runs and distance restoration. It shares one adjacency
+representation across sources and assumes primitive real arithmetic.
 -/
 
 namespace CLRS
