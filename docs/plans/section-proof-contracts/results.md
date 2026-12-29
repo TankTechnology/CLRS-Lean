@@ -120,3 +120,7 @@ does not identify the budget with a measured implementation trace. Likewise,
 §33.1 checks one nonincreasing Lloyd iteration without asserting global
 optimality. The assumptions and cost fields in the registry specify these
 limits per result.
+
+The [theorem-level review plan](../theorem-contract-depth/plan.md) separates
+the selected inventory from supplemental results and lists proposed contracts
+and further proof work for each chapter.
