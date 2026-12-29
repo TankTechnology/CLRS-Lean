@@ -93,3 +93,27 @@ example {a b : ℕ} (h : Nat.Coprime a b) : ∃ x y : ℤ, 1 = x * (a : ℤ) + y
 
 end Chapter31
 end CLRS
+
+namespace CLRS.Chapter31
+
+-- Pin the domains of the public arithmetic identities.
+example (a : ℕ) : ∃! q : ℕ, ∃! r : ℕ, a = q * 1 + r ∧ r < 1 :=
+  division_theorem a 1 (by decide)
+
+example (a n : ℕ) [NeZero n] (h : Nat.Coprime a n) :
+    ∃ x : ℕ, a * x ≡ 1 [MOD n] :=
+  exists_mul_inverse_mod h
+
+example : ¬ ∃ x : ℕ, 4 * x ≡ 3 [MOD 6] := by
+  rw [modular_linear_solvable]
+  decide
+
+example (a b : ℕ) : ∃ x : ℕ, x ≡ a [MOD 3] ∧ x ≡ b [MOD 5] ∧
+    ∀ y : ℕ, y ≡ a [MOD 3] → y ≡ b [MOD 5] → x ≡ y [MOD 3 * 5] :=
+  chinese_remainder (by decide)
+
+example (a n : ℕ) (hn : 1 < n) (h : Nat.Coprime a n) :
+    a ^ Nat.totient n ≡ 1 [MOD n] :=
+  euler_theorem hn h
+
+end CLRS.Chapter31

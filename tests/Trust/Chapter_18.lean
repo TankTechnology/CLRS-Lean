@@ -39,3 +39,12 @@ example (t x : Nat) (ht : 2 ≤ t) {tr : CLRS.Chapter18.BTree}
     keyBag r.tree = (keyBag tr).erase x ∧ WellFormedUnique t r.tree ∧
     r.counts.total ≤ 8 * diskAccessBound t (totalKeys tr) :=
   CLRS.Chapter18.BTree.PageIO.deleteRootIO_correct t x ht hwf
+
+#assert_axioms CLRS.Chapter18.BTree.PageIO.deleteFused_correct
+
+open CLRS.Chapter18.BTree in
+example (t x : Nat) (ht : 2 ≤ t) {tr : CLRS.Chapter18.BTree} (hw : WellFormed t tr) :
+    let z := PageIO.deleteFused t x tr
+    keyBag z.tree = (keyBag tr).erase x ∧ WellFormed t z.tree ∧
+    z.counts.total ≤ 6 * heightOf tr + 4 :=
+  CLRS.Chapter18.BTree.PageIO.deleteFused_correct t x ht hw

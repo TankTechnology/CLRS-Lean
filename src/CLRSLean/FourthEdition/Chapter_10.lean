@@ -28,8 +28,8 @@ with the fourth-edition §10.1 array-backed stack and queue interface
 {lit}`ArrayStack.Valid` bounds the top by capacity; {lit}`ArrayQueue.Valid`
 requires positive capacity and in-range head/tail. Empty constructors and
 successful-operation preservation are proved. Queue operations reject invalid
-raw states, including zero capacity. General FIFO is proved for functional
-queues; the circular-array layer provides valid transitions and local round trips.
+raw states, including zero capacity. The circular array refines the bounded list FIFO
+for any mixed trace, preserving replies and final contents through rejection.
 
 Linked search has failure-completeness and first-match/minimal-index contracts.
 {lit}`listDeleteAll` removes every equal value, not one identity-bearing node.

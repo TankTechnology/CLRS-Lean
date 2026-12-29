@@ -5,9 +5,11 @@ import CLRSLean.FourthEdition.Chapter_22.Section_22_1_Bellman_Ford
 # 22.2. Single-source shortest paths in directed acyclic graphs
 
 This section proves a single relaxation pass correct given a supplied,
-complete, duplicate-free topological vertex order. It does not construct that
-weighted order from Chapter 20's unweighted topological sorter. Under the
-ordering hypothesis, every edge runs forward and one pass gives exact distances.
+complete, duplicate-free topological vertex order. The companion
+[counted DAG execution](CLRSLean/FourthEdition/Chapter_22/Section_22_2_SSSP_In_DAGs/Counted/)
+constructs the order internally using Chapter 20's counted DFS finish stack,
+then proves the sparse run agrees with this pass. The combined charge is
+{lit}`4n + 2|E| + 1` for the two traversals and label initialization.
 
 The section reuses the Chapter 22.1 weighted-graph model wholesale: the
 {lit}`WeightedGraph` structure, {lit}`walkWeight`, {lit}`IsWalkFrom`, and the

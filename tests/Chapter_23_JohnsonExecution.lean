@@ -174,3 +174,7 @@ example : empty.sparseJohnson emptyRows = (some #v[], 0) := by
 
 end JohnsonExecutionTests
 #check CLRS.Chapter24.WeightedGraph.sparseJohnson_eq_none_iff
+
+open JohnsonExecutionTests in
+example : (negative.sparseJohnson negativeRows).1 ≠ none := by
+  exact fun h => (sparseJohnson_eq_none_iff _ _).mp h negative_noNegCycle

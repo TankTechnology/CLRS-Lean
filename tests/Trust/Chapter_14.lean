@@ -90,3 +90,15 @@ example {α : Type} [DecidableEq α] (xs ys : List α) :
 #assert_axioms CLRS.Chapter15.OBST.Execution.execute_candidateVisits_bounds
 #check CLRS.Chapter15.OBST.Execution.executePlan_cost
 #assert_axioms CLRS.Chapter15.OBST.Execution.executePlan_cost
+
+#assert_axioms CLRS.Chapter15.LCSTraceback.execute_correct
+#assert_axioms CLRS.Chapter15.LCSTraceback.execute_eq_reconstruct
+
+example {α : Type} [DecidableEq α] (xs ys : List α) :
+    let r := CLRS.Chapter15.LCSTraceback.execute xs ys
+    CLRS.Chapter15.IsCommonSubsequence xs ys r.seq ∧
+    r.seq.length = CLRS.Chapter15.lcsLengthTabulated xs ys ∧
+    (∀ zs, CLRS.Chapter15.IsCommonSubsequence xs ys zs → zs.length ≤ r.seq.length) ∧
+    r.cells = (xs.length + 1) * (ys.length + 1) ∧
+    r.moves + r.seq.length ≤ xs.length + ys.length :=
+  CLRS.Chapter15.LCSTraceback.execute_correct xs ys

@@ -50,3 +50,10 @@ example : execute (⟨Fin.elim0,Fin.elim0⟩ : CLRS.ApproxVertexCover.Graph (Fin
     ∅ (fun _ => 0) (by simp) = ∅ := by
   ext v
   exact Fin.elim0 v
+
+-- Three distinct literals can involve only two variables. Such a clause
+-- lies outside the uniform 7/8 expectation theorem.
+example : ¬ Is3CNFClause ({(0, true), (0, false), (1, true)} : Finset (Literal 2)) := by
+  intro h
+  exact h.2 (l₁ := (0, true)) (l₂ := (0, false))
+    (by decide) (by decide) (by decide) rfl

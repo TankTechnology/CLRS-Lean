@@ -66,3 +66,25 @@ private def twoMetric (u v : Fin 2) : Nat := if u=v then 0 else 1
 example : tourCostTo twoMetric 0 (graphTour twoMetric 0) ≤ 4 := by
   have h := graphTour_two_approx twoMetric 0 (by decide) (by decide) (by decide) twoTour_valid
   simpa [TourCost,Fin.sum_univ_two,twoMetric,twoTour] using h
+
+-- Both initial picks have the same gain. Whichever is picked, both sets are
+-- necessary, and the charging theorem counts each just once.
+example : let F : Finset (Finset Nat) := {{0}, {1}}
+    let U : Finset Nat := {0, 1}
+    ∀ h : ∀ x ∈ U, ∃ S ∈ F, x ∈ S,
+      (greedySetCover F U h).card = 2 ∧ greedyCost F U h = 2 := by
+  intro F U h
+  have he : greedySetCover F U h = F := by
+    refine Finset.Subset.antisymm (greedySetCover_subset F h) ?_
+    intro S hS
+    have hcontains (x : Nat) (hx : x ∈ U) : {x} ∈ greedySetCover F U h := by
+      obtain ⟨Y, hY, hxY⟩ := greedySetCover_covers F h x hx
+      have hYF := greedySetCover_subset F h hY
+      simp only [F, mem_insert, mem_singleton] at hYF
+      rcases hYF with rfl | rfl <;> simp only [mem_singleton] at hxY <;> rwa [hxY]
+    simp only [F, mem_insert, mem_singleton] at hS
+    rcases hS with rfl | rfl
+    · exact hcontains 0 (by decide)
+    · exact hcontains 1 (by decide)
+  rw [← greedySetCover_card_eq_cost, he]
+  norm_num [F]

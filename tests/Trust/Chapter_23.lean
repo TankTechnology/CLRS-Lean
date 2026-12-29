@@ -50,3 +50,5 @@ example {V : Type} [Fintype V] [DecidableEq V] (G : CLRS.Chapter24.WeightedGraph
 example {n : ℕ} (G : CLRS.Chapter24.WeightedGraph (Fin n)) (rows : G.SparseRows) :
     (G.sparseJohnson rows).1 = none ↔ ¬ G.NoNegCycle :=
   CLRS.Chapter24.WeightedGraph.sparseJohnson_eq_none_iff G rows
+
+#assert_axioms CLRS.Chapter24.WeightedGraph.fwReconstructPath_of_unreachable

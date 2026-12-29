@@ -33,3 +33,8 @@ example :
 #assert_axioms CLRS.Chapter21.LinkedList.WeightedExecution.execute_find_output
 #check CLRS.Chapter21.LinkedList.WeightedExecution.execute_find_representative
 #assert_axioms CLRS.Chapter21.LinkedList.WeightedExecution.execute_find_representative
+
+open CLRS.Chapter21.Analysis in
+example (n : Nat) (ops : List (Costed.Operation n)) (hnm : n ≤ ops.length) :
+    (Costed.run (Costed.Machine.initial n) ops).cost ≤ 18 * ops.length * inverseAckermann n :=
+  CLRS.Chapter21.Analysis.Ackermann.run_cost_le_inverseAckermann_of_universe_le_ops n ops hnm

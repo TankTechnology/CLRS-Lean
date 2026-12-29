@@ -26,3 +26,8 @@ example : Nat.gcd 4 6 * Nat.lcm 4 6 = 4 * 6 :=
 #assert_axioms CLRS.Chapter31.MillerRabinExecution.run_count_le
 #assert_axioms CLRS.Chapter31.MillerRabinExecution.accepted_card
 #assert_axioms CLRS.Chapter31.MillerRabinExecution.uniform_error_le
+
+example (a b : Nat) :
+    CLRS.Chapter31.euclidWithCount a b =
+      (CLRS.Chapter31.euclid a b, CLRS.Chapter31.euclidDivisions b a) :=
+  CLRS.Chapter31.euclidWithCount_spec a b

@@ -30,7 +30,7 @@ Main results:
   (Theorem 27.1, lower bound): no deterministic strategy beats `2 - r/p`.
 - Definition `Elevator.cost` and `Elevator.optCost`: the elevator instance.
 - Theorem `Elevator.elevator_two_competitive`: the "wait `S - E` then take the
-  stairs" strategy is `2`-competitive.
+  stairs" strategy is {lit}`2`-competitive for {lit}`E ≤ S` (nonnegative wait).
 - Theorem `Elevator.elevator_lower_bound`: no deterministic wait beats `2 - E/S`.
 - Lemma `Elevator.elevator_worst_case_ratio`: when the elevator comes late the
   cost is exactly `(2 - E/S) * S`, the competitive ratio stated in CLRS §27.1.
@@ -280,8 +280,8 @@ def optCost (E S t : ℝ) : ℝ :=
 set_option linter.unusedVariables false in
 /--
 **Elevator corollary of Theorem 27.1.**  With elevator ride time `E ≥ 0` and
-stairs time `S > 0`, the strategy that waits `S - E` seconds and then takes the
-stairs is `2`-competitive: whatever the arrival time `t ≥ 0`, it pays at most
+stairs time {lit}`S > 0`, the formula for waiting {lit}`S - E` seconds before taking the
+stairs satisfies the following bound (a legal wait requires {lit}`E ≤ S`). It pays at most
 twice the optimal offline cost.
 -/
 theorem elevator_two_competitive (E S : ℝ) (hE : 0 ≤ E) (hS : 0 < S) :
@@ -315,8 +315,8 @@ theorem elevator_two_competitive (E S : ℝ) (hE : 0 ≤ E) (hS : 0 < S) :
 **Worst-case cost ratio.**  When the elevator comes after the wait time, the
 "wait `S - E` then take the stairs" strategy pays exactly `(2 - E/S) * S`, so
 its competitive ratio on that input is `2 - E/S`, matching the value stated in
-CLRS §27.1.  For `0 < E < S` the ratio lies strictly between 1 and 2 (the
-second conjunct).
+CLRS §27.1.  The second conjunct gives the strict upper bound of two.
+See {lit}`elevator_sharp_threshold` below for the complete threshold guarantee.
 -/
 lemma elevator_worst_case_ratio (E S : ℝ) (hE : 0 < E) (hS : 0 < S) :
     (S - E) + S = (2 - E / S) * S ∧ (2 - E / S) < 2 := by
@@ -331,7 +331,7 @@ lemma elevator_worst_case_ratio (E S : ℝ) (hE : 0 < E) (hS : 0 < S) :
 `0 < E < S`, no deterministic wait threshold `w` beats competitive ratio
 `2 - E/S`: for every `w ≥ 0` there is an arrival time `t ≥ 0` on which the
 strategy pays at least `(2 - E/S)` times the optimal offline cost.  Combined
-with `elevator_two_competitive`, the "wait `S - E` then stairs" strategy is
+with {lit}`elevator_sharp_threshold` below, the "wait {lit}`S - E` then stairs" strategy is
 exactly optimal.
 -/
 theorem elevator_lower_bound (E S : ℝ) (hE : 0 < E) (hS : 0 < S) (hES : E < S)
@@ -385,6 +385,31 @@ theorem elevator_lower_bound (E S : ℝ) (hE : 0 < E) (hS : 0 < S) (hES : E < S)
         field_simp [ne_of_gt hS]
       rw [hmain]
       exact (by nlinarith [hle] : 2 * S - E ≤ w + S)
+
+/-- For a positive elevator time strictly below the stair time, the legal
+    threshold satisfies the sharp ratio bound on every arrival and attains
+    it for a late arrival. The offline cost is always strictly positive. -/
+theorem elevator_sharp_threshold (E S : ℝ) (hE : 0 < E) (hES : E < S) :
+    0 ≤ S - E ∧
+    (∀ t : ℝ, 0 ≤ t → 0 < optCost E S t ∧
+      cost E S (S - E) t ≤ (2 - E / S) * optCost E S t) ∧
+    (∃ t : ℝ, 0 ≤ t ∧ 0 < optCost E S t ∧
+      cost E S (S - E) t = (2 - E / S) * optCost E S t) := by
+  have hS := hE.trans hES
+  have hratio : 1 ≤ 2 - E / S := by linarith [(div_lt_one hS).mpr hES]
+  have hopt (t : ℝ) (ht : 0 ≤ t) : 0 < optCost E S t :=
+    lt_min (add_pos_of_nonneg_of_pos ht hE) hS
+  have hlate (t : ℝ) (ht : S - E < t) :
+      cost E S (S - E) t = (2 - E / S) * optCost E S t := by
+    rw [cost, if_neg (not_le.mpr ht), optCost, min_eq_right (by linarith)]
+    exact (elevator_worst_case_ratio E S hE hS).1
+  refine ⟨sub_nonneg.mpr hES.le, ?_, S, hS.le, hopt S hS.le, hlate S (by linarith)⟩
+  intro t ht
+  refine ⟨hopt t ht, ?_⟩
+  rcases le_or_gt t (S - E) with hearly | h
+  · rw [cost, if_pos hearly, optCost, min_eq_left (by linarith)]
+    exact le_mul_of_one_le_left (add_nonneg ht hE.le) hratio
+  · exact (hlate t h).le
 
 end Elevator
 

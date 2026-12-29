@@ -43,3 +43,26 @@ example : (g.sparseDijkstra rows 0).2 ≤ 40 := by
   exact (g.sparseDijkstra_cost_le rows 0).trans (by decide)
 
 end SparseDijkstraTests
+
+namespace TiedDijkstraTests
+
+def graph : WeightedGraph (Fin 4) where
+  edges := {(0,1), (0,2), (1,2), (2,1)}
+  w _ _ := 0
+
+def rows : graph.SparseRows where
+  data := #v[[2,1], [2], [1], []]
+  mem := by decide
+  nodup := by decide
+
+example (v : Fin 4) (hv : v = 1 ∨ v = 2) : (graph.sparseDijkstra rows 0).1 v = 0 := by
+  have hnn : graph.Nonneg := by simp [Nonneg, graph]
+  have h := graph.sparseDijkstra_correct rows hnn 0 v
+  apply le_antisymm
+  · have he : graph.Adj 0 v := by rcases hv with rfl | rfl <;> decide
+    simpa [graph, walkWeight] using h.1 [0,v] ⟨by simp [he], rfl, rfl⟩
+  · rcases h.2 with he | ⟨p,hp,he⟩
+    · rw [he]; exact le_top
+    · rw [← he]; exact_mod_cast graph.walkWeight_nonneg hnn hp.chain
+
+end TiedDijkstraTests

@@ -124,3 +124,10 @@ theorem gapNotTendstoZero :
 end FixedStep
 
 #check CLRS.GradientDescent.objectiveGap_tendsto_zero
+
+-- For the very same objective and starting point, a horizon-specific step works.
+open FixedStep in
+example : Tendsto (fun K : ℕ => huber (avgIterate (1 / Real.sqrt K) (-1 : ℝ) huber K) -
+    huber 0) atTop (nhds 0) :=
+  objectiveGap_tendsto_zero _ huberConvex (fun y => (huberDerivative y).differentiableAt)
+    huberBound huberMin

@@ -18,8 +18,9 @@ Section 27.1 (Waiting for an elevator) is formalized natively in
 rent-or-buy (ski rental) problem — the cost of the deterministic
 rent-`a`-days-then-buy strategy, the optimal offline cost, Theorem 27.1 (any
 strategy with `a * r < p ≤ (a + 1) * r` is `2`-competitive), and the elevator
-corollary whose wait-`S - E`-then-take-the-stairs strategy is `2`-competitive
-with worst-case ratio `2 - E/S`.
+corollary for {lit}`0 < E < S`. The legal wait {lit}`S - E` has sharp competitive
+ratio {lit}`2 - E/S` by {lit}`Elevator.elevator_sharp_threshold` and
+{lit}`Elevator.elevator_lower_bound`.
 
 Section 27.2 (Maintaining a search list) is formalized natively in
 `CLRSLean.FourthEdition.Chapter_27.Section_27_2_Maintaining_A_Search_List`:

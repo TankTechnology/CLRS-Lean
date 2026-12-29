@@ -27,3 +27,12 @@ example :
 #assert_axioms CLRS.Chapter10.arrayDequeue_valid_input
 #assert_axioms CLRS.Chapter10.listSearch_eq_none_iff
 #assert_axioms CLRS.Chapter10.listSearch_eq_some_iff_firstIndex
+
+#assert_axioms CLRS.Chapter10.ArrayQueue.trace_correct
+
+open CLRS.Chapter10.ArrayQueue in
+example {α : Type} {q : CLRS.Chapter10.ArrayQueue α} (h : q.Valid) (ops : List (Request α)) :
+    let out := trace step q ops
+    out.2.Valid ∧ out.2.capacity = q.capacity ∧
+      (out.1, out.2.contents) = trace (listStep q.capacity) q.contents ops :=
+  CLRS.Chapter10.ArrayQueue.trace_correct h ops

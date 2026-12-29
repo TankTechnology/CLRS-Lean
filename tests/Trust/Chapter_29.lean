@@ -14,3 +14,11 @@ import CLRSLean.FourthEdition.Chapter_29
 example {m n : ℕ} (P : CLRS.Chapter29.StandardLP m n) (x : Fin n → ℝ) :
     P.objective x = P.c ⬝ᵥ x := by
   rfl
+
+example {m n : ℕ} (P : CLRS.Chapter29.StandardLP m n)
+    {x : Fin n → ℝ} {y : Fin m → ℝ}
+    (hx : P.IsFeasible x) (hy : P.IsDualFeasible y) :
+    P.ComplementarySlackness x y ↔ P.IsOptimal x ∧ P.IsDualOptimal y :=
+  CLRS.Chapter29.StandardLP.complementarySlackness_iff_optimal P hx hy
+
+#assert_axioms CLRS.Chapter29.StandardLP.existsUnique_slackExtension_iff

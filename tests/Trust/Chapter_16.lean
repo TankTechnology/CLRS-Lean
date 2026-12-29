@@ -26,3 +26,7 @@ example : CLRS.Chapter17.multiPop [1, 2, 3] 2 = [3] := by
 #assert_axioms CLRS.Chapter17.StackExecution.execute_work_le
 #check CLRS.Chapter17.StackExecution.execute_outputs_length
 #assert_axioms CLRS.Chapter17.StackExecution.execute_outputs_length
+
+open CLRS.Chapter17 in
+example (ops : List TableOp) : traceCost ops { num := 0, size := 0 } ≤ 3 * (ops.length : ℚ) :=
+  CLRS.Chapter17.trace_totalCost_le_three_mul ops

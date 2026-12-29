@@ -33,3 +33,10 @@ example : CLRS.Chapter09.selectByRank? 2 [5, 2, 4, 1, 3] = some 3 := by
 example (k : Nat) (xs : List Nat) :
     CLRS.Chapter09.PositionSelect.expectedComparisons k xs ≤ 8 * xs.length :=
   CLRS.Chapter09.PositionSelect.expectedComparisons_linear k xs
+
+#assert_axioms CLRS.Chapter09.PositionSelect.trace_scans
+
+open CLRS.Chapter09.PositionSelect in
+example (k : Nat) (xs : List Nat) :
+    ((program xs.length k xs).expectation (fun o => o.scanned) : ℝ) ≤ 4 * xs.length :=
+  CLRS.Chapter09.PositionSelect.trace_scans k xs

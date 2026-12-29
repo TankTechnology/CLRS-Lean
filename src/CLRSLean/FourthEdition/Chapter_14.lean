@@ -33,7 +33,9 @@ executions with correctness and actual event counters:
 * [Section 14.4 — Longest common subsequence](CLRSLean/FourthEdition/Chapter_14/Section_14_4_Longest_Common_Subsequence/):
   rolling-row length computation equal to the recursive specification, with
   exactly `(m+1)(n+1)` visited cells and a returned row of length `n+1`.
-  Legacy reconstruction still uses the recursive oracle and has no such time bound.
+  Stored-choice reconstruction visits the same number of cells and returns
+  an optimal witness in at most {lit}`m+n` traceback moves including output conses.
+  The legacy recursive reconstruction has no such time bound.
 * [Section 14.5 — Optimal binary search trees](CLRSLean/FourthEdition/Chapter_14/Section_14_5_Optimal_Binary_Search_Trees/):
   stored cost/weight/root rows, cached weight updates, and reconstruction from
   stored roots, for nonnegative integer weights (not general real probabilities).

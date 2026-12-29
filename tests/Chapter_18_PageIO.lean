@@ -53,3 +53,8 @@ end CLRS.Chapter18.BTree.PageIO
 
 #check CLRS.Chapter18.BTree.PageIO.insertRootIO_correct
 #check CLRS.Chapter18.BTree.PageIO.deleteRootIO_correct
+
+open CLRS.Chapter18.BTree in
+example (x : Nat) {tr : CLRS.Chapter18.BTree} (h : WellFormedUnique 2 tr)
+    (hx : x ∉ keyBag tr) : keyBag (PageIO.deleteRootIO 2 x tr).tree = keyBag tr := by
+  rw [(PageIO.deleteRootIO_correct 2 x le_rfl h).1, Multiset.erase_of_notMem hx]

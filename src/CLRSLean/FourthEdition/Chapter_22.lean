@@ -7,6 +7,7 @@ import CLRSLean.FourthEdition.Chapter_22.Section_22_4_Difference_Constraints
 import CLRSLean.FourthEdition.Chapter_22.Section_22_5_Shortest_Path_Properties
 import CLRSLean.FourthEdition.Chapter_22.Section_22_5_Shortest_Path_Properties.PredecessorTree
 import CLRSLean.FourthEdition.Chapter_22.Section_22_3_Dijkstra.Sparse
+import CLRSLean.FourthEdition.Chapter_22.Section_22_2_SSSP_In_DAGs.Counted
 
 /-!
 # Chapter 22 — Single-Source Shortest Paths
@@ -37,9 +38,14 @@ fails exactly when the source can reach a negative cycle. On success,
 {lit}`bellmanFord` gives exact distances and {lit}`bellmanFordPaths` reads simple
 paths from saved labels. Synchronous vector rounds and the final check visit
 {lit}`|V|·|E|` edges in total. This count excludes allocation, indexing setup
-and path reversal. DAG shortest paths
-require a supplied complete topological order. The original Dijkstra loop and its
-separate binary-heap budget remain available.
+and path reversal.
+
+{lit}`countedDAG` uses the Chapter 20 DFS finish stack to compute a complete
+topological order on an acyclic input. The same certified adjacency rows
+drive DFS and relaxation. The returned work is {lit}`4n + 2|E| + 1` including
+initialization. Negative weights and unreachable targets are allowed. The
+reference {lit}`dagRelax` accepts a supplied order. The original Dijkstra
+loop and its separate binary-heap budget remain available.
 
 {lit}`sparseDijkstra` executes with indexed adjacency rows and a tournament
 queue. It returns exact distances for nonnegative weights and charges at most

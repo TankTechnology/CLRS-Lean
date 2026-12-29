@@ -95,3 +95,16 @@ example {a : Array Nat} {lo n : Nat} (fuel : Nat) (hf : n ≤ fuel)
     (hb : lo + n ≤ a.size) (hd : (segment a lo n).Nodup) :
     (program fuel a lo n).mean (fun o => o.comparisons) = expectedComparisons n :=
   CLRS.Chapter07.Indexed.program_mean_comparisons fuel hf hb hd
+
+#assert_axioms CLRS.Probability.Choices.weight_pos
+#assert_axioms CLRS.Probability.Choices.weight_sum
+#assert_axioms CLRS.Probability.Choices.replay
+#assert_axioms CLRS.Probability.Choices.outcome_record
+#assert_axioms CLRS.Probability.Choices.expectation_eq_mean
+#assert_axioms CLRS.Chapter07.Indexed.trace_comparisons
+
+open CLRS.Chapter07.Indexed in
+example {a : Array Nat} {lo n : Nat} (fuel : Nat) (hf : n ≤ fuel)
+    (hb : lo + n ≤ a.size) (hd : (segment a lo n).Nodup) :
+    (program fuel a lo n).expectation (fun o => o.comparisons) = expectedComparisons n :=
+  CLRS.Chapter07.Indexed.trace_comparisons fuel hf hb hd
