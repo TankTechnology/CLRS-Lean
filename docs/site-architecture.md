@@ -49,7 +49,7 @@ a reusable artifact:
 | Images, CSS, JavaScript, or non-rendering documentation | `assets` | Restore verified pages and synchronize static assets |
 | Website assembly or presentation scripts | `presentation` | Restore raw Verso HTML and rerun website assembly |
 | `literate.toml` rendering configuration | `render` | Restore compiled inputs and renderer, render four shards, assemble and validate |
-| Lean source, dependencies, renderer patches, unknown inputs, or unavailable compatible artifacts | `full` | Compile Lean, render four shards, assemble and validate |
+| Lean source, experiment data, dependencies, renderer patches, unknown inputs, or unavailable compatible artifacts | `full` | Compile Lean, verify experiment exports, render four shards, assemble and validate |
 
 The asset path preserves proof-page HTML byte-for-byte. Deleted owned assets are
 removed. All refresh paths retain the reader checks and Chromium smoke tests.
@@ -108,6 +108,17 @@ Lean literate source
 -> one GitHub Pages deployment
 ```
 
+## Algorithm experiments
+
+The [experiment catalog](experiments/README.md) has a separate Lean import
+root. Full builds compare the checked-in evidence and recorded examples to
+fresh Lean output before rendering. Changes to the experiment CSV or JSON
+files require this check. The site generator writes the catalog and one
+page per entry under `experiments/` and inserts links into the relevant
+sections before composing the chapters. Only experiment pages load the
+replay script and styles. Both full builds and refreshed sites run
+`scripts/smoke_experiments.py` alongside the reader checks.
+
 ## Local Preview
 
 Build and preview the same optimized site that GitHub Pages publishes. Local
@@ -116,6 +127,7 @@ concurrency is capped at four jobs:
 ```bash
 python3 scripts/apply_verso_patch.py
 lake build :literate
+python3 scripts/check_experiments.py --lean
 python3 scripts/prepare_literate_module_map.py \
   .lake/build/literate .lake/build/literate-module-map --prune-orphans
 python3 scripts/plan_literate_shards.py \

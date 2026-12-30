@@ -187,6 +187,10 @@ def prepare_site(
                                      section_companions(ROOT, reader_sections))
     (destination / 'reader-implementation-coverage.json').write_text(
         json.dumps(implementation.coverage, indent=2) + '\n', encoding='utf-8')
+    experiment_count = 0
+    if config == DEFAULT_CONFIG.resolve():
+        from scripts.experiment_pages import prepare_experiments
+        experiment_count = prepare_experiments(destination, base_url)
     composition = compose_chapter_pages(destination, order_children)
     present_book(destination)
     if config == DEFAULT_CONFIG.resolve():
@@ -225,7 +229,7 @@ def prepare_site(
     )
 
     return SitePreparationResult(
-        html_pages=len(html_files),
+        html_pages=len(html_files) + experiment_count,
         optimized_pages=optimized_pages,
         sitemap_urls=len(sitemap_urls),
         inlined_chapters=composition.chapters,

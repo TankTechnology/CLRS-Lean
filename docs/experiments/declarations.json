@@ -1,0 +1,1002 @@
+{
+  "CLRS.ActivitySelection.greedySelectIterativeCost": {
+    "end": 128,
+    "entries": [],
+    "line": 123,
+    "module": "CLRSLean.FourthEdition.Chapter_15.Section_15_1_Activity_Selection.Iterative",
+    "sha256": "45f0007e774d0140ef30f10dbd64ac5d40e988c02f24e84e235d9343ff49d893",
+    "typeHash": 2260365352
+  },
+  "CLRS.ActivitySelection.greedySelectIterativeCost_result": {
+    "end": 136,
+    "entries": [
+      "CLRS.ActivitySelection.greedySelectIterativeCost"
+    ],
+    "line": 130,
+    "module": "CLRSLean.FourthEdition.Chapter_15.Section_15_1_Activity_Selection.Iterative",
+    "sha256": "f61609e01ddc5487e68db69e4fe9acd76634c30802924fca969b17e15ab966ec",
+    "typeHash": 3881924173
+  },
+  "CLRS.ActivitySelection.greedySelectIterativeCost_steps": {
+    "end": 147,
+    "entries": [
+      "CLRS.ActivitySelection.greedySelectIterativeCost"
+    ],
+    "line": 138,
+    "module": "CLRSLean.FourthEdition.Chapter_15.Section_15_1_Activity_Selection.Iterative",
+    "sha256": "9b96bc19ea53489a397dc493e15c4ad65aae9431c4e1b9fcde123b3c3f3161a6",
+    "typeHash": 3435559278
+  },
+  "CLRS.Caching.Belady.IndexedEviction.execute": {
+    "end": 259,
+    "entries": [],
+    "line": 256,
+    "module": "CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.IndexedEviction",
+    "sha256": "110d7c5fbcad93900f573657ec682e6481fd0c31904f159d47ce86dd33c8df04",
+    "typeHash": 3372691557
+  },
+  "CLRS.Caching.Belady.IndexedEviction.execute_correct": {
+    "end": 269,
+    "entries": [
+      "CLRS.Caching.Belady.IndexedEviction.execute"
+    ],
+    "line": 261,
+    "module": "CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.IndexedEviction",
+    "sha256": "f963ba8b3a4ff4e42d21da71b211312db2afd641de26f6b2553180c34dd751b9",
+    "typeHash": 1300369987
+  },
+  "CLRS.Caching.Belady.IndexedEviction.execute_optimal": {
+    "end": 275,
+    "entries": [
+      "CLRS.Caching.Belady.IndexedEviction.execute"
+    ],
+    "line": 271,
+    "module": "CLRSLean.FourthEdition.Chapter_15.Section_15_4_Offline_Caching.IndexedEviction",
+    "sha256": "1f8ad37fd4aa730629414c4d9d76915ded5c6ee6a359b62f293ea5bd6cc71fd3",
+    "typeHash": 1624070792
+  },
+  "CLRS.Chapter02.InsertionTrace.run": {
+    "end": 89,
+    "entries": [],
+    "line": 87,
+    "module": "CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analyzing_Algorithms.InsertionTrace",
+    "sha256": "5be1eac7b19a8a9fa29f878c4c824a3bcc72a62302cd6086d506c4cdba300f89",
+    "typeHash": 2104875291
+  },
+  "CLRS.Chapter02.InsertionTrace.run_comparisons_le": {
+    "end": 41,
+    "entries": [
+      "CLRS.Chapter02.InsertionTrace.run"
+    ],
+    "line": 33,
+    "module": "CLRSLean.Experiments.CatalogSorting",
+    "sha256": "167e180e98c9242cbba376a440ecca8a52668dda3bcd8c54651734f6df5ee62b",
+    "typeHash": 1849187841
+  },
+  "CLRS.Chapter02.InsertionTrace.run_correct": {
+    "end": 113,
+    "entries": [
+      "CLRS.Chapter02.InsertionTrace.run"
+    ],
+    "line": 107,
+    "module": "CLRSLean.FourthEdition.Chapter_02.Section_02_2_Analyzing_Algorithms.InsertionTrace",
+    "sha256": "a49d74f3d2632d8afcd2872dcf3a6a9ac583e2d141f89b50d74a84fe9463b891",
+    "typeHash": 1679900969
+  },
+  "CLRS.Chapter02.mergeSortWithCost": {
+    "end": 49,
+    "entries": [],
+    "line": 25,
+    "module": "CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Definitions",
+    "sha256": "498ae38d4e20a49cea36f10fd96b5b6a72966d923b0d79b422031ff88440fa89",
+    "typeHash": 1207004828
+  },
+  "CLRS.Chapter02.mergeSortWithCost_comparisons_le_work": {
+    "end": 161,
+    "entries": [
+      "CLRS.Chapter02.mergeSortWithCost"
+    ],
+    "line": 122,
+    "module": "CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Cost",
+    "sha256": "14be2756b2e2cf82b7fe970faf19513ded01c364727d71530985862788d82123",
+    "typeHash": 3790271279
+  },
+  "CLRS.Chapter02.mergeSortWithCost_correct": {
+    "end": 99,
+    "entries": [
+      "CLRS.Chapter02.mergeSortWithCost"
+    ],
+    "line": 95,
+    "module": "CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Correctness",
+    "sha256": "da1cc5b1cdf377a05cad7f47d4e06ae32ebfd9a24602c0f9fe0dedf2e21e9177",
+    "typeHash": 1777446439
+  },
+  "CLRS.Chapter06.QueueTrace.run": {
+    "end": 283,
+    "entries": [],
+    "line": 277,
+    "module": "CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.QueueTrace",
+    "sha256": "9c3b9efcec0f43013f133e4ef68e78d0ef3e4d58b968ccdc27f8fa48f2f415ba",
+    "typeHash": 2923823219
+  },
+  "CLRS.Chapter06.QueueTrace.run_correct": {
+    "end": 319,
+    "entries": [
+      "CLRS.Chapter06.QueueTrace.run"
+    ],
+    "line": 307,
+    "module": "CLRSLean.FourthEdition.Chapter_06.Section_06_5_Priority_Queues.QueueTrace",
+    "sha256": "a4c718e998abaaa72d52d81e5d44d3bff6f49e1ae619f9c6c3777934fbbb18cb",
+    "typeHash": 2103878611
+  },
+  "CLRS.Chapter06.arrayBuildMaxHeapWithCost": {
+    "end": 116,
+    "entries": [],
+    "line": 114,
+    "module": "CLRSLean.FourthEdition.Chapter_06.Section_06_4_Heapsort.CostedExecution",
+    "sha256": "880048e784cb1d7be6f0a622bba5058d19ee2c3c6da48902d0f728fd57e85254",
+    "typeHash": 3899069628
+  },
+  "CLRS.Chapter06.arrayBuildMaxHeapWithCost_correct": {
+    "end": 132,
+    "entries": [
+      "CLRS.Chapter06.arrayBuildMaxHeapWithCost"
+    ],
+    "line": 124,
+    "module": "CLRSLean.FourthEdition.Chapter_06.Section_06_4_Heapsort.CostedExecution",
+    "sha256": "0bcd85be4251790e59a7fc6d62011619dbfab3c99727e21c4ad3152b8576f15b",
+    "typeHash": 1504583925
+  },
+  "CLRS.Chapter06.arrayBuildMaxHeapWithCost_cost_le_linear": {
+    "end": 637,
+    "entries": [
+      "CLRS.Chapter06.arrayBuildMaxHeapWithCost"
+    ],
+    "line": 632,
+    "module": "CLRSLean.FourthEdition.Chapter_06.Section_06_4_Heapsort.CostedExecution",
+    "sha256": "affd7a24db85c10e96191940c2032c6451e08acf3e4b9e1347903f058b0eada0",
+    "typeHash": 3748035593
+  },
+  "CLRS.Chapter06.arrayHeapSortInPlaceWithCost": {
+    "end": 251,
+    "entries": [],
+    "line": 246,
+    "module": "CLRSLean.FourthEdition.Chapter_06.Section_06_4_Heapsort.CostedExecution",
+    "sha256": "7d3afc86d747e61bc1f988115998c264ae163406991a25183d94ee62cbc95032",
+    "typeHash": 3899069628
+  },
+  "CLRS.Chapter06.arrayHeapSortInPlaceWithCost_correct_and_log_cost": {
+    "end": 749,
+    "entries": [
+      "CLRS.Chapter06.arrayHeapSortInPlaceWithCost"
+    ],
+    "line": 742,
+    "module": "CLRSLean.FourthEdition.Chapter_06.Section_06_4_Heapsort.CostedExecution",
+    "sha256": "4150c35bb5ce1e012133902f950e65a487fafe9c252fa97fae10c5f648109d2b",
+    "typeHash": 74922245
+  },
+  "CLRS.Chapter06.arrayHeapSortInPlaceWithCost_cost_le_log": {
+    "end": 740,
+    "entries": [
+      "CLRS.Chapter06.arrayHeapSortInPlaceWithCost"
+    ],
+    "line": 708,
+    "module": "CLRSLean.FourthEdition.Chapter_06.Section_06_4_Heapsort.CostedExecution",
+    "sha256": "d9259658910b416612cec7d8b25d490f025fb8e06616d75507b29c62b3b832b5",
+    "typeHash": 1152903827
+  },
+  "CLRS.Chapter07.Indexed.sort": {
+    "end": 177,
+    "entries": [],
+    "line": 174,
+    "module": "CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.IndexedQuicksort",
+    "sha256": "622e7815e5af9634d2fe7812ab15bb790408543af38d91337e61ce4096907b95",
+    "typeHash": 3800189927
+  },
+  "CLRS.Chapter07.Indexed.sort_correct": {
+    "end": 291,
+    "entries": [
+      "CLRS.Chapter07.Indexed.sort"
+    ],
+    "line": 289,
+    "module": "CLRSLean.FourthEdition.Chapter_07.Section_07_3_Randomized_Quicksort.IndexedQuicksort",
+    "sha256": "44e106494f5a6baec7b96558c81eb23e85a70c479ece79e39971c72da57b9dcd",
+    "typeHash": 2614743499
+  },
+  "CLRS.Chapter07.lomutoPartition": {
+    "end": 45,
+    "entries": [],
+    "line": 41,
+    "module": "CLRSLean.FourthEdition.Chapter_07.Section_07_1_Description_Of_Quicksort.IndexedPartition",
+    "sha256": "b50899a013286b7ba4cd0ba8f618760a41c955ec2fc39517f6271c454de970ba",
+    "typeHash": 3697916902
+  },
+  "CLRS.Chapter07.lomutoPartition_correct": {
+    "end": 170,
+    "entries": [
+      "CLRS.Chapter07.lomutoPartition"
+    ],
+    "line": 160,
+    "module": "CLRSLean.FourthEdition.Chapter_07.Section_07_1_Description_Of_Quicksort.IndexedPartition",
+    "sha256": "a1c9f2c4556090efdcb31f24f8d8907c1b2d08c6ccc1c81fd456a3007552f611",
+    "typeHash": 1245387996
+  },
+  "CLRS.Chapter08.CountingExecution.execute": {
+    "end": 180,
+    "entries": [],
+    "line": 174,
+    "module": "CLRSLean.FourthEdition.Chapter_08.Section_08_2_Counting_Sort.Execution",
+    "sha256": "724e971d99d3f1307167300611428b22d884236f3e79e2ecc764a058ebf454e9",
+    "typeHash": 1947785964
+  },
+  "CLRS.Chapter08.CountingExecution.execute_correct": {
+    "end": 57,
+    "entries": [
+      "CLRS.Chapter08.CountingExecution.execute"
+    ],
+    "line": 49,
+    "module": "CLRSLean.Experiments.CatalogSorting",
+    "sha256": "e76157aef154aed96ac9eb08a08d93df6578aa08814485f665c70c6ee2e7c282",
+    "typeHash": 1067542063
+  },
+  "CLRS.Chapter08.CountingExecution.execute_indexedWork": {
+    "end": 227,
+    "entries": [
+      "CLRS.Chapter08.CountingExecution.execute"
+    ],
+    "line": 220,
+    "module": "CLRSLean.FourthEdition.Chapter_08.Section_08_2_Counting_Sort.Execution",
+    "sha256": "db888ab42a53c39decdbc5e4dfbedb213fc3eb3cb94844c0bab02b8382b926b6",
+    "typeHash": 1863338155
+  },
+  "CLRS.Chapter08.bucketSortByRankWithCost": {
+    "end": 668,
+    "entries": [],
+    "line": 664,
+    "module": "CLRSLean.FourthEdition.Chapter_08.Section_08_4_Bucket_Sort",
+    "sha256": "8328494be7525bb407497d0d28fd5834a4d0f46a9a46777a5c5d85d32c1e9367",
+    "typeHash": 2802864112
+  },
+  "CLRS.Chapter08.bucketSortByRankWithCost_correct": {
+    "end": 78,
+    "entries": [
+      "CLRS.Chapter08.bucketSortByRankWithCost"
+    ],
+    "line": 69,
+    "module": "CLRSLean.Experiments.CatalogSorting",
+    "sha256": "2ebfb5cc92bf22fe99cc951b100148b248c97ffad4d5af49d1cd7c187a8886ac",
+    "typeHash": 1519347948
+  },
+  "CLRS.Chapter08.bucketSortByRankWithCost_work_le": {
+    "end": 696,
+    "entries": [
+      "CLRS.Chapter08.bucketSortByRankWithCost"
+    ],
+    "line": 675,
+    "module": "CLRSLean.FourthEdition.Chapter_08.Section_08_4_Bucket_Sort",
+    "sha256": "7f10c93b6218e2d796297a2312cc3dae2f407a76e3e5ea5c80d0102ffcba14db",
+    "typeHash": 2386175612
+  },
+  "CLRS.Chapter08.radixSortByWithIndexedWork": {
+    "end": 732,
+    "entries": [],
+    "line": 729,
+    "module": "CLRSLean.FourthEdition.Chapter_08.Section_08_3_Radix_Sort",
+    "sha256": "9dcab91a6242714aa97e40b7c75c8e4827bda887852a5ea87dbd386726b0eb5f",
+    "typeHash": 270955670
+  },
+  "CLRS.Chapter08.radixSortByWithIndexedWork_correct": {
+    "end": 67,
+    "entries": [
+      "CLRS.Chapter08.radixSortByWithIndexedWork"
+    ],
+    "line": 59,
+    "module": "CLRSLean.Experiments.CatalogSorting",
+    "sha256": "37b5b5fb988b0d39ffc70ce5bc447f245268a3231653d9aebd57f39afe795e51",
+    "typeHash": 3425314358
+  },
+  "CLRS.Chapter08.radixSortByWithIndexedWork_cost_eq": {
+    "end": 802,
+    "entries": [
+      "CLRS.Chapter08.radixSortByWithIndexedWork"
+    ],
+    "line": 793,
+    "module": "CLRSLean.FourthEdition.Chapter_08.Section_08_3_Radix_Sort",
+    "sha256": "83f32f9a379c49d636089cb316b84b0f5042c78f9eacd8d4372ef24a23bc068e",
+    "typeHash": 2389905205
+  },
+  "CLRS.Chapter09.MeasuredSelect.select": {
+    "end": 253,
+    "entries": [],
+    "line": 251,
+    "module": "CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.MeasuredSelect",
+    "sha256": "a442fc2030f8bedd57bb9cd92b90f7a2b880cc6c11f3d376fa93b9c6e1aed7a3",
+    "typeHash": 3266162970
+  },
+  "CLRS.Chapter09.MeasuredSelect.select_comparisons_le": {
+    "end": 361,
+    "entries": [
+      "CLRS.Chapter09.MeasuredSelect.select"
+    ],
+    "line": 358,
+    "module": "CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.MeasuredSelect",
+    "sha256": "1b7390e17777acc894079481306b60f0bba3ed2fbeff79fed39317295f688cd0",
+    "typeHash": 1345110199
+  },
+  "CLRS.Chapter09.MeasuredSelect.select_correct": {
+    "end": 369,
+    "entries": [
+      "CLRS.Chapter09.MeasuredSelect.select"
+    ],
+    "line": 363,
+    "module": "CLRSLean.FourthEdition.Chapter_09.Section_09_3_Selection_In_Worst_Case_Linear_Time.MeasuredSelect",
+    "sha256": "a49cbecc2680dacf4d2b4e01705757346508dff5c50c66530bcb517eeb87fe97",
+    "typeHash": 1809839330
+  },
+  "CLRS.Chapter09.PositionSelect.select": {
+    "end": 88,
+    "entries": [],
+    "line": 86,
+    "module": "CLRSLean.FourthEdition.Chapter_09.Section_09_2_Selection_In_Expected_Linear_Time.PositionSelect",
+    "sha256": "e0de650bc30af1507e8c6b30e3390a45d0334f87a25fa07eba1cb1d82f398c47",
+    "typeHash": 2326369566
+  },
+  "CLRS.Chapter09.PositionSelect.select_comparisons_le": {
+    "end": 61,
+    "entries": [
+      "CLRS.Chapter09.PositionSelect.select"
+    ],
+    "line": 58,
+    "module": "CLRSLean.Experiments.CatalogSelection",
+    "sha256": "32d02902b249d5641647b0f56af269e945435270526d0cc4307289cb12bd2c1d",
+    "typeHash": 3352135415
+  },
+  "CLRS.Chapter09.PositionSelect.select_correct": {
+    "end": 157,
+    "entries": [
+      "CLRS.Chapter09.PositionSelect.select"
+    ],
+    "line": 155,
+    "module": "CLRSLean.FourthEdition.Chapter_09.Section_09_2_Selection_In_Expected_Linear_Time.PositionSelect",
+    "sha256": "b80f10a88f303dd35ac6cc54ec8b9a987b4dcd4204a608a611dd38f1ce15040a",
+    "typeHash": 2656514415
+  },
+  "CLRS.Chapter09.minMax?": {
+    "end": 78,
+    "entries": [],
+    "line": 65,
+    "module": "CLRSLean.FourthEdition.Chapter_09.Section_09_1_Minimum_And_Maximum",
+    "sha256": "866835bc2d551f53aa36c5218efc21c405e2c972e2fd36fc33e129c9d8c5781d",
+    "typeHash": 745913180
+  },
+  "CLRS.Chapter09.minMax?_comparisons_le": {
+    "end": 268,
+    "entries": [
+      "CLRS.Chapter09.minMax?"
+    ],
+    "line": 237,
+    "module": "CLRSLean.FourthEdition.Chapter_09.Section_09_1_Minimum_And_Maximum",
+    "sha256": "a13101c71a3f5fab83185deb451d2fba27462ad4514b95ef0559a6acca79a91d",
+    "typeHash": 1756301415
+  },
+  "CLRS.Chapter09.minMax?_correct": {
+    "end": 211,
+    "entries": [
+      "CLRS.Chapter09.minMax?"
+    ],
+    "line": 183,
+    "module": "CLRSLean.FourthEdition.Chapter_09.Section_09_1_Minimum_And_Maximum",
+    "sha256": "3f3fcd485b4e02ad24e64487983d83a8e0b3107aa96fecf05e07e4cd8997734d",
+    "typeHash": 3359387608
+  },
+  "CLRS.Chapter10.ArrayQueue.trace": {
+    "end": 485,
+    "entries": [],
+    "line": 478,
+    "module": "CLRSLean.FourthEdition.Chapter_10.Section_10_1_Simple_Array_Based_Data_Structures",
+    "sha256": "ae5ed48bbdf0c238a1856027d277051237491b531b6fcd54753a521adbc03660",
+    "typeHash": 1867981203
+  },
+  "CLRS.Chapter10.ArrayQueue.trace_correct": {
+    "end": 499,
+    "entries": [
+      "CLRS.Chapter10.ArrayQueue.trace"
+    ],
+    "line": 487,
+    "module": "CLRSLean.FourthEdition.Chapter_10.Section_10_1_Simple_Array_Based_Data_Structures",
+    "sha256": "ecdd144e8334de31785d3cb57227ce2557cbb7758c52707473c606f2b3b84a84",
+    "typeHash": 3233888274
+  },
+  "CLRS.Chapter11.ExternalKeys.build_lookup": {
+    "end": 330,
+    "entries": [
+      "CLRS.Chapter11.ExternalKeys.lookup"
+    ],
+    "line": 306,
+    "module": "CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing.ExternalKeys",
+    "sha256": "743e81f09ac858f7a26382f38375298def2c16492acf9c5f83ac56d3f6436cef",
+    "typeHash": 3720144613
+  },
+  "CLRS.Chapter11.ExternalKeys.lookup": {
+    "end": 295,
+    "entries": [],
+    "line": 289,
+    "module": "CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing.ExternalKeys",
+    "sha256": "54e6a8870a78372e798fae55d3180e33226b6b097d274d8b995bfe302b1c189a",
+    "typeHash": 2412964235
+  },
+  "CLRS.Chapter11.ExternalKeys.lookup_cost": {
+    "end": 304,
+    "entries": [
+      "CLRS.Chapter11.ExternalKeys.lookup"
+    ],
+    "line": 297,
+    "module": "CLRSLean.FourthEdition.Chapter_11.Section_11_5_Perfect_Hashing.ExternalKeys",
+    "sha256": "5c88c124a6da32eae4362f17088d9eaeff51914926f41d01f088cc907a1e686f",
+    "typeHash": 2211396973
+  },
+  "CLRS.Chapter12.BSTree.deleteViaTransplant": {
+    "end": 1553,
+    "entries": [],
+    "line": 1535,
+    "module": "CLRSLean.FourthEdition.Chapter_12.Section_12_1_Binary_Search_Trees",
+    "sha256": "26e0676c3ccec6b455ba3382f94bd48c3a4eeeaf380032caa352a9a5ca9e2aec",
+    "typeHash": 2002090081
+  },
+  "CLRS.Chapter12.BSTree.deleteViaTransplant_eq_delete": {
+    "end": 1584,
+    "entries": [
+      "CLRS.Chapter12.BSTree.deleteViaTransplant"
+    ],
+    "line": 1581,
+    "module": "CLRSLean.FourthEdition.Chapter_12.Section_12_1_Binary_Search_Trees",
+    "sha256": "0338c794e2fa2500d44f4e5c4343382a761ef661b16d2d243f53e9808f895425",
+    "typeHash": 3404166641
+  },
+  "CLRS.Chapter12.BSTree.search": {
+    "end": 199,
+    "entries": [],
+    "line": 190,
+    "module": "CLRSLean.FourthEdition.Chapter_12.Section_12_1_Binary_Search_Trees",
+    "sha256": "8e10407e60e5ff7c82e5117080f510bc95ac64884c0be2555d5c29787f24753f",
+    "typeHash": 385081483
+  },
+  "CLRS.Chapter12.BSTree.search_eq_true_iff": {
+    "end": 301,
+    "entries": [
+      "CLRS.Chapter12.BSTree.search"
+    ],
+    "line": 282,
+    "module": "CLRSLean.FourthEdition.Chapter_12.Section_12_1_Binary_Search_Trees",
+    "sha256": "40ed79a1816ef5674ecc4575a44fc8390d3700f4c0fe05a228163ebf688115f0",
+    "typeHash": 3705870614
+  },
+  "CLRS.Chapter13.RBTree.deleteCounted": {
+    "end": 171,
+    "entries": [],
+    "line": 171,
+    "module": "CLRSLean.FourthEdition.Chapter_13.Section_13_4_Deletion.UpdateExecution",
+    "sha256": "08b41f5db6c1054585f1e79016b1384dc4ef64c1bf0a0aa7d266e4080e87a580",
+    "typeHash": 301094318
+  },
+  "CLRS.Chapter13.RBTree.deleteCounted_correct": {
+    "end": 232,
+    "entries": [
+      "CLRS.Chapter13.RBTree.deleteCounted"
+    ],
+    "line": 225,
+    "module": "CLRSLean.FourthEdition.Chapter_13.Section_13_4_Deletion.UpdateExecution",
+    "sha256": "42b60dff02d91c41c3b75916499efbc4863c5286acfad5aa13dbcd32407369db",
+    "typeHash": 768767959
+  },
+  "CLRS.Chapter13.RBTree.insertCounted": {
+    "end": 61,
+    "entries": [],
+    "line": 60,
+    "module": "CLRSLean.FourthEdition.Chapter_13.Section_13_4_Deletion.UpdateExecution",
+    "sha256": "47c43f89f3d1d6b86f7e8c36c7b278fc32f0adcf5bdc6f6015ac80ca7f7f819d",
+    "typeHash": 301094318
+  },
+  "CLRS.Chapter13.RBTree.insertCounted_correct": {
+    "end": 223,
+    "entries": [
+      "CLRS.Chapter13.RBTree.insertCounted"
+    ],
+    "line": 216,
+    "module": "CLRSLean.FourthEdition.Chapter_13.Section_13_4_Deletion.UpdateExecution",
+    "sha256": "104762677626fa65706f21e70284de4bc23e14dc5485ac2574ecb59e2d339892",
+    "typeHash": 1755296044
+  },
+  "CLRS.Chapter15.LCSTabulation.execute": {
+    "end": 81,
+    "entries": [],
+    "line": 75,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_4_Longest_Common_Subsequence.Tabulation",
+    "sha256": "14226ee5b811ceff1d569de14340bbf2d93240658d1741e085984dd3c37930dd",
+    "typeHash": 748311468
+  },
+  "CLRS.Chapter15.LCSTabulation.execute_cells": {
+    "end": 96,
+    "entries": [
+      "CLRS.Chapter15.LCSTabulation.execute"
+    ],
+    "line": 89,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_4_Longest_Common_Subsequence.Tabulation",
+    "sha256": "15946951256eb5043c05589a3b4ca12e80482f913854904494404364fa9cc851",
+    "typeHash": 1274454997
+  },
+  "CLRS.Chapter15.LCSTabulation.execute_row": {
+    "end": 87,
+    "entries": [
+      "CLRS.Chapter15.LCSTabulation.execute"
+    ],
+    "line": 83,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_4_Longest_Common_Subsequence.Tabulation",
+    "sha256": "d78d2162bcac0a79b0ccfaaf6da5f9f1b33b39b1968eeeb54cc7fa71108abe86",
+    "typeHash": 4139999295
+  },
+  "CLRS.Chapter15.MatrixChainExecution.execute": {
+    "end": 34,
+    "entries": [],
+    "line": 32,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_2_Matrix_Chain_Multiplication.Execution",
+    "sha256": "ab8f04de663f37d8d226b225305cda242e958dfdc28d4f5f37a77a5b5ec8977b",
+    "typeHash": 2666011488
+  },
+  "CLRS.Chapter15.MatrixChainExecution.execute_candidateVisits_closed": {
+    "end": 245,
+    "entries": [
+      "CLRS.Chapter15.MatrixChainExecution.execute"
+    ],
+    "line": 241,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_2_Matrix_Chain_Multiplication.Execution",
+    "sha256": "ae294eeadbc86815e9c0c019f10dfb90c2f25e58e6a8f4344292eba28dcd480e",
+    "typeHash": 1542931505
+  },
+  "CLRS.Chapter15.MatrixChainExecution.execute_cost": {
+    "end": 94,
+    "entries": [
+      "CLRS.Chapter15.MatrixChainExecution.execute"
+    ],
+    "line": 90,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_2_Matrix_Chain_Multiplication.Execution",
+    "sha256": "b689d00b66d3efdd2a2e0c5d84d1cc78ada233e2432f5905d91600d0263ac173",
+    "typeHash": 3944114771
+  },
+  "CLRS.Chapter15.OBST.Execution.execute": {
+    "end": 38,
+    "entries": [],
+    "line": 36,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_5_Optimal_Binary_Search_Trees.Execution",
+    "sha256": "b8f1d7229e0e84af73a656849322dbf3d7afc7ffb0fc894cfed4e100f3f97fec",
+    "typeHash": 43399331
+  },
+  "CLRS.Chapter15.OBST.Execution.execute_candidateVisits_closed": {
+    "end": 264,
+    "entries": [
+      "CLRS.Chapter15.OBST.Execution.execute"
+    ],
+    "line": 260,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_5_Optimal_Binary_Search_Trees.Execution",
+    "sha256": "8959fa096cb1705aae7bd6e57b99b562b97494776475d2298bb2b9546a2156bf",
+    "typeHash": 2490414140
+  },
+  "CLRS.Chapter15.OBST.Execution.execute_cost": {
+    "end": 115,
+    "entries": [
+      "CLRS.Chapter15.OBST.Execution.execute"
+    ],
+    "line": 112,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_5_Optimal_Binary_Search_Trees.Execution",
+    "sha256": "233572b84e73c351e5e0d0009e18ffa9056ce1ed2811de453a38b39d0b1ddba1",
+    "typeHash": 3912765665
+  },
+  "CLRS.Chapter15.RodExecution.execute": {
+    "end": 60,
+    "entries": [],
+    "line": 53,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_1_Rod_Cutting.Execution",
+    "sha256": "171d7f5ae3bbe438eb8f9117b260f104496ee269f1403cad01d5c93fbd51c776",
+    "typeHash": 2299235616
+  },
+  "CLRS.Chapter15.RodExecution.execute_candidates": {
+    "end": 79,
+    "entries": [
+      "CLRS.Chapter15.RodExecution.execute"
+    ],
+    "line": 74,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_1_Rod_Cutting.Execution",
+    "sha256": "414b28747594ab547fe8e06abd20e5b19e051980fb67ef4a01c2b5df419fd836",
+    "typeHash": 2830285022
+  },
+  "CLRS.Chapter15.RodExecution.execute_entry": {
+    "end": 72,
+    "entries": [
+      "CLRS.Chapter15.RodExecution.execute"
+    ],
+    "line": 69,
+    "module": "CLRSLean.FourthEdition.Chapter_14.Section_14_1_Rod_Cutting.Execution",
+    "sha256": "0a23a7d3833eb00627142f0180f83917766aa3fc81020230bfb5fba4c1d1e21a",
+    "typeHash": 837788737
+  },
+  "CLRS.Chapter17.ArrayTable.execute": {
+    "end": 54,
+    "entries": [],
+    "line": 43,
+    "module": "CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables.ArrayTrace",
+    "sha256": "1ba0cc87800f480ef311490a0de15c1de1d29ae5b4b9c85cddfb4404581b5bc0",
+    "typeHash": 793412741
+  },
+  "CLRS.Chapter17.ArrayTable.execute_bound": {
+    "end": 104,
+    "entries": [
+      "CLRS.Chapter17.ArrayTable.execute"
+    ],
+    "line": 101,
+    "module": "CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables.ArrayTrace",
+    "sha256": "a5d2fada52bca3380d710569293a183deec302515494fc2ea09472e5df848241",
+    "typeHash": 1136898742
+  },
+  "CLRS.Chapter17.ArrayTable.execute_correct": {
+    "end": 99,
+    "entries": [
+      "CLRS.Chapter17.ArrayTable.execute"
+    ],
+    "line": 76,
+    "module": "CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables.ArrayTrace",
+    "sha256": "637af85841ddc2410a231d7717c8a26decbb201fafa3e366af2c81e0e609c8df",
+    "typeHash": 1099850960
+  },
+  "CLRS.Chapter17.StackExecution.execute": {
+    "end": 97,
+    "entries": [],
+    "line": 90,
+    "module": "CLRSLean.FourthEdition.Chapter_16.Section_16_1_Amortized_Framework.Section_16_2_Stack_And_Counter.StackExecution",
+    "sha256": "d7b32018dcf7f97293397def548d143692cc408e1b319ff76b386a4664250a28",
+    "typeHash": 1612359626
+  },
+  "CLRS.Chapter17.StackExecution.execute_empty_work_le": {
+    "end": 156,
+    "entries": [
+      "CLRS.Chapter17.StackExecution.execute"
+    ],
+    "line": 154,
+    "module": "CLRSLean.FourthEdition.Chapter_16.Section_16_1_Amortized_Framework.Section_16_2_Stack_And_Counter.StackExecution",
+    "sha256": "1ce39195eaecaaaf92d53eb47f259d7f828ccb0ecc49876a775f379d13ffa0e5",
+    "typeHash": 292536480
+  },
+  "CLRS.Chapter17.StackExecution.execute_refines": {
+    "end": 34,
+    "entries": [
+      "CLRS.Chapter17.StackExecution.execute"
+    ],
+    "line": 27,
+    "module": "CLRSLean.Experiments.CatalogStack",
+    "sha256": "3b671248324f9dea5b2b7490969163a59dcb06eb490fa696d4eb50d09c4c72ab",
+    "typeHash": 2500805858
+  },
+  "CLRS.Chapter18.BTree.BinarySearch.execute": {
+    "end": 101,
+    "entries": [],
+    "line": 90,
+    "module": "CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.BinarySearch",
+    "sha256": "d387d14cae77d7df4ef0a64f07a7f65d13414fd8bd6ba5e4b21c587aec674323",
+    "typeHash": 525884703
+  },
+  "CLRS.Chapter18.BTree.BinarySearch.execute_correct": {
+    "end": 179,
+    "entries": [
+      "CLRS.Chapter18.BTree.BinarySearch.execute"
+    ],
+    "line": 166,
+    "module": "CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.BinarySearch",
+    "sha256": "a4d0c814666b911ecdb6d4ef55e1078a8b6af37b508bba87bd8f5f94d5f6f5e4",
+    "typeHash": 2238755984
+  },
+  "CLRS.Chapter18.BTree.PageIO.deleteFused": {
+    "end": 121,
+    "entries": [],
+    "line": 118,
+    "module": "CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.Fused",
+    "sha256": "196170d66ed7568d2b72f1b283682ee3391f02fc3ec2a56aaed4fc59a484a6f3",
+    "typeHash": 2669991702
+  },
+  "CLRS.Chapter18.BTree.PageIO.deleteFused_correct": {
+    "end": 341,
+    "entries": [
+      "CLRS.Chapter18.BTree.PageIO.deleteFused"
+    ],
+    "line": 328,
+    "module": "CLRSLean.FourthEdition.Chapter_18.Section_18_3_B_Tree_Deletion.FusedBounds",
+    "sha256": "4d3f8459c19416c385c6d9869819cc45c3258d5f54b0f89c7ad99c57a78a0cea",
+    "typeHash": 1259002552
+  },
+  "CLRS.Chapter18.BTree.PageIO.insertRootIO": {
+    "end": 54,
+    "entries": [],
+    "line": 49,
+    "module": "CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.PageIO.Insertion",
+    "sha256": "3f1de0191b4ea07f298e25cf833e8fef623e290d8523938dffd431be459e8dd9",
+    "typeHash": 2669991702
+  },
+  "CLRS.Chapter18.BTree.PageIO.insertRootIO_correct": {
+    "end": 51,
+    "entries": [
+      "CLRS.Chapter18.BTree.PageIO.insertRootIO"
+    ],
+    "line": 39,
+    "module": "CLRSLean.FourthEdition.Chapter_18.Section_18_1_B_Tree_Model.PageIO",
+    "sha256": "d2b166669c82b0922827fafc9b71d5a2e977e9580d56f818dd435296a9975429",
+    "typeHash": 1426200278
+  },
+  "CLRS.Chapter21.Analysis.Costed.Observed.execute": {
+    "end": 42,
+    "entries": [],
+    "line": 37,
+    "module": "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.ForestOutputs",
+    "sha256": "8bece6c65c1841960ed15cd9158a7c1c964ad93e5bbc3dde9f4089edd3660daf",
+    "typeHash": 2344708332
+  },
+  "CLRS.Chapter21.Analysis.Costed.Observed.execute_bound": {
+    "end": 80,
+    "entries": [
+      "CLRS.Chapter21.Analysis.Costed.Observed.execute"
+    ],
+    "line": 75,
+    "module": "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.ForestOutputs",
+    "sha256": "83a862546df259af4fc120076543a3690283262f9db2eb3113ee5c96cf26d2be",
+    "typeHash": 2366562011
+  },
+  "CLRS.Chapter21.Analysis.Costed.Observed.execute_refines_spec": {
+    "end": 21,
+    "entries": [
+      "CLRS.Chapter21.Analysis.Costed.Observed.execute"
+    ],
+    "line": 16,
+    "module": "CLRSLean.Experiments.CatalogUnion",
+    "sha256": "86ddd1cd6f5ec2c0ffc37cd6ab4bfcc3c89fdf787df56202cf48677cc2dbe52b",
+    "typeHash": 2769230100
+  },
+  "CLRS.Chapter21.LinkedList.WeightedExecution.execute": {
+    "end": 205,
+    "entries": [],
+    "line": 197,
+    "module": "CLRSLean.FourthEdition.Chapter_19.Section_19_2_Linked_List_Representation.WeightedExecution",
+    "sha256": "b70e06bfdd4a0d20d241e01dd97b58f033ecc7454f6eabcf06685305a1052930",
+    "typeHash": 1332505434
+  },
+  "CLRS.Chapter21.LinkedList.WeightedExecution.execute_refines_spec": {
+    "end": 284,
+    "entries": [
+      "CLRS.Chapter21.LinkedList.WeightedExecution.execute"
+    ],
+    "line": 278,
+    "module": "CLRSLean.FourthEdition.Chapter_19.Section_19_2_Linked_List_Representation.WeightedExecution",
+    "sha256": "f09300aeb639e060c730cc2119e9d130cc78af34a108c546c502b9506cac6ca9",
+    "typeHash": 2927377324
+  },
+  "CLRS.Chapter21.LinkedList.WeightedExecution.execute_singleton_charged_le": {
+    "end": 336,
+    "entries": [
+      "CLRS.Chapter21.LinkedList.WeightedExecution.execute"
+    ],
+    "line": 332,
+    "module": "CLRSLean.FourthEdition.Chapter_19.Section_19_2_Linked_List_Representation.WeightedExecution",
+    "sha256": "998c557dde6ddaabc0843dd1b36d0a2d15aac65b830b1f3d22e1b21f203de3f8",
+    "typeHash": 924188824
+  },
+  "CLRS.Experiments.Dictionary.compare": {
+    "end": 40,
+    "entries": [],
+    "line": 38,
+    "module": "CLRSLean.Experiments.Dictionary",
+    "sha256": "bf2ae447aab30a14add6df7735114298c12e4887ae975e9562d390266a7416a7",
+    "typeHash": 954209039
+  },
+  "CLRS.Experiments.Dictionary.compare_bound": {
+    "end": 80,
+    "entries": [
+      "CLRS.Experiments.Dictionary.compare"
+    ],
+    "line": 71,
+    "module": "CLRSLean.Experiments.Dictionary",
+    "sha256": "f4ef54d1cf46acc6f18e2b2da6f23743494456f13068d0c1bc88f814c87fce3d",
+    "typeHash": 17853568
+  },
+  "CLRS.Experiments.Dictionary.compare_correct": {
+    "end": 69,
+    "entries": [
+      "CLRS.Experiments.Dictionary.compare"
+    ],
+    "line": 59,
+    "module": "CLRSLean.Experiments.Dictionary",
+    "sha256": "e010a3d741fb6936480b7ffe802ab27faeb0a402ff12ca3fb948281f15a5be76",
+    "typeHash": 970341244
+  },
+  "CLRS.Experiments.Graph.bellmanFordRun": {
+    "end": 145,
+    "entries": [],
+    "line": 143,
+    "module": "CLRSLean.Experiments.Graph.BellmanFord",
+    "sha256": "6f57859fc1cfb42fa288624342334f600e44e3359449b762ddfd518a961b8071",
+    "typeHash": 1721643808
+  },
+  "CLRS.Experiments.Graph.bellmanFordRun_correct": {
+    "end": 166,
+    "entries": [
+      "CLRS.Experiments.Graph.bellmanFordRun"
+    ],
+    "line": 151,
+    "module": "CLRSLean.Experiments.Graph.BellmanFord",
+    "sha256": "c358352162dc2a6732ef3bbd9d2a3128e7a7721826c6d1dd1bef60980025fe48",
+    "typeHash": 4292170004
+  },
+  "CLRS.Experiments.Graph.bellmanFordRun_count": {
+    "end": 149,
+    "entries": [
+      "CLRS.Experiments.Graph.bellmanFordRun"
+    ],
+    "line": 147,
+    "module": "CLRSLean.Experiments.Graph.BellmanFord",
+    "sha256": "90b0fb713cb7e81484f3dbfee6e77e62c7450004a28ac10eba2aee44633d6749",
+    "typeHash": 1378027444
+  },
+  "CLRS.Experiments.Graph.dijkstra": {
+    "end": 159,
+    "entries": [],
+    "line": 155,
+    "module": "CLRSLean.Experiments.Graph.Dijkstra",
+    "sha256": "b37864d7b4432c4fc1de42021922027d98a686600a7e49d9f821d3819c3ea9e3",
+    "typeHash": 1005982806
+  },
+  "CLRS.Experiments.Graph.dijkstra_correct": {
+    "end": 178,
+    "entries": [
+      "CLRS.Experiments.Graph.dijkstra"
+    ],
+    "line": 161,
+    "module": "CLRSLean.Experiments.Graph.Dijkstra",
+    "sha256": "0e541462a83838091385b7501034dd843611ab11da19be6c3dfddb4aa641818c",
+    "typeHash": 116034075
+  },
+  "CLRS.Experiments.Graph.dijkstra_count": {
+    "end": 184,
+    "entries": [
+      "CLRS.Experiments.Graph.dijkstra"
+    ],
+    "line": 181,
+    "module": "CLRSLean.Experiments.Graph.Dijkstra",
+    "sha256": "55272bcb08ba8509751eace41800ea20c538170c9b8b107ad8dfda0e177770db",
+    "typeHash": 129269151
+  },
+  "CLRS.Experiments.Graph.johnsonRun": {
+    "end": 130,
+    "entries": [],
+    "line": 124,
+    "module": "CLRSLean.Experiments.Graph.Johnson",
+    "sha256": "f9d98cfecdf4d51f84d1d6b7a208819470fabd904143429d62325b0a5683d111",
+    "typeHash": 2420176284
+  },
+  "CLRS.Experiments.Graph.johnsonRun_correct": {
+    "end": 151,
+    "entries": [
+      "CLRS.Experiments.Graph.johnsonRun"
+    ],
+    "line": 141,
+    "module": "CLRSLean.Experiments.Graph.Johnson",
+    "sha256": "765c56919e77c5b3138f6da8c89e74fce0f3202bb8138a817e7fab6e81db7163",
+    "typeHash": 2229144496
+  },
+  "CLRS.Experiments.Graph.johnsonRun_count": {
+    "end": 139,
+    "entries": [
+      "CLRS.Experiments.Graph.johnsonRun"
+    ],
+    "line": 132,
+    "module": "CLRSLean.Experiments.Graph.Johnson",
+    "sha256": "1f84afb0f4c1d390f4e1bf7a2332f12b6ba3dc71addac60054e1e134b87846d1",
+    "typeHash": 1502156853
+  },
+  "CLRS.HuffmanV2.heapHuffmanOfFreqsWithCost": {
+    "end": 253,
+    "entries": [],
+    "line": 246,
+    "module": "CLRSLean.FourthEdition.Chapter_15.Section_15_3_Huffman_Codes.HeapExecution.Cost",
+    "sha256": "b0ea40f19be68bd272ed50c699d4045e07195c574161f0c832e260d612a4bd97",
+    "typeHash": 3149608718
+  },
+  "CLRS.HuffmanV2.heapHuffmanOfFreqs_correct": {
+    "end": 43,
+    "entries": [
+      "CLRS.HuffmanV2.heapHuffmanOfFreqsWithCost"
+    ],
+    "line": 19,
+    "module": "CLRSLean.FourthEdition.Chapter_15.Section_15_3_Huffman_Codes.HeapExecution",
+    "sha256": "2144b93316ec6968136539a4838d2ee08f869c56d4be02d8fe65c5881ca55202",
+    "typeHash": 2948567308
+  },
+  "CLRS.HuffmanV2.heapHuffmanOfFreqs_work_le_nlogn": {
+    "end": 286,
+    "entries": [
+      "CLRS.HuffmanV2.heapHuffmanOfFreqsWithCost"
+    ],
+    "line": 260,
+    "module": "CLRSLean.FourthEdition.Chapter_15.Section_15_3_Huffman_Codes.HeapExecution.Cost",
+    "sha256": "01ad628fa6738a59ccfdb2c9fc963b592e14e6cd4800e90b7bb831583184730e",
+    "typeHash": 3143158646
+  },
+  "CLRS.KMeans.Rational.run": {
+    "end": 46,
+    "entries": [],
+    "line": 44,
+    "module": "CLRSLean.FourthEdition.Chapter_33.Section_33_1_Clustering.Rational",
+    "sha256": "6a0d87ff43a2ae6574b7614e36d716b3bb2456eb4244b06f056dfe04178270c2",
+    "typeHash": 594985710
+  },
+  "CLRS.KMeans.Rational.run_cost_le": {
+    "end": 72,
+    "entries": [
+      "CLRS.KMeans.Rational.run"
+    ],
+    "line": 67,
+    "module": "CLRSLean.FourthEdition.Chapter_33.Section_33_1_Clustering.Rational",
+    "sha256": "f7356eb0781e369bfd07cd4c6dab17da8e3552c15da99874c10f7ccd6be08e04",
+    "typeHash": 2397468072
+  },
+  "CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute": {
+    "end": 98,
+    "entries": [],
+    "line": 93,
+    "module": "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.ArrayPrim.Indexed",
+    "sha256": "4d09b9a4dc15c3eb7e47bf7ffdac1ae3f4b0c470aa2a32246284040c64fad296",
+    "typeHash": 4069996106
+  },
+  "CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute_cost_le": {
+    "end": 140,
+    "entries": [
+      "CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute"
+    ],
+    "line": 127,
+    "module": "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.ArrayPrim.Indexed",
+    "sha256": "a8bcb2cf61f1e641e7b1497061a555fc3efd238593b700a7b5db298db257c97c",
+    "typeHash": 2817547766
+  },
+  "CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute_minimum_spanning_tree": {
+    "end": 205,
+    "entries": [
+      "CLRS.MST.ExecutablePrim.ArrayPrim.Indexed.execute"
+    ],
+    "line": 197,
+    "module": "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.ArrayPrim.Indexed",
+    "sha256": "0e6ff3723f796de859dad41e8e06736b949ae464bd0d41970d32e63d3719124a",
+    "typeHash": 881376686
+  },
+  "CLRS.MST.StatefulKruskal.runUnsorted": {
+    "end": 215,
+    "entries": [],
+    "line": 212,
+    "module": "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.SortedKruskal",
+    "sha256": "7257833f5b1b3dfafd9174e97a9281d730fad68a09551a979bd90bb73e2e9546",
+    "typeHash": 2139293933
+  },
+  "CLRS.MST.StatefulKruskal.runUnsorted_mst": {
+    "end": 239,
+    "entries": [
+      "CLRS.MST.StatefulKruskal.runUnsorted"
+    ],
+    "line": 217,
+    "module": "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.SortedKruskal",
+    "sha256": "07ee3e9df7257dff418cd53cfc28b68419483cacc483defd11c7fdc5a390207a",
+    "typeHash": 648272550
+  },
+  "CLRS.MST.StatefulKruskal.runUnsorted_work": {
+    "end": 248,
+    "entries": [
+      "CLRS.MST.StatefulKruskal.runUnsorted"
+    ],
+    "line": 241,
+    "module": "CLRSLean.FourthEdition.Chapter_21.Section_21_2_Kruskal_And_Prim.SortedKruskal",
+    "sha256": "4743278893563ce294a44bae40708ccf12a58f5fd7945fb67a914ba4eacfc253",
+    "typeHash": 2345699942
+  }
+}

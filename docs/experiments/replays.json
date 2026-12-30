@@ -1,0 +1,2543 @@
+[
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "2",
+              "5"
+            ],
+            "label": "Insert 2",
+            "note": "Key comparisons · 1   Shifts · 1"
+          },
+          {
+            "cells": [
+              "2",
+              "4",
+              "5"
+            ],
+            "label": "Insert 4",
+            "note": "Key comparisons · 2   Shifts · 1"
+          },
+          {
+            "cells": [
+              "2",
+              "4",
+              "5",
+              "6"
+            ],
+            "label": "Insert 6",
+            "note": "Key comparisons · 1   Shifts · 0"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "4",
+              "5",
+              "6"
+            ],
+            "label": "Insert 1",
+            "note": "Key comparisons · 4   Shifts · 4"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ],
+            "label": "Insert 3",
+            "note": "Key comparisons · 4   Shifts · 3"
+          }
+        ],
+        "input": "[5, 2, 4, 6, 1, 3]",
+        "metric": {
+          "count": 12,
+          "exact": false,
+          "formula": "n(n − 1) / 2",
+          "limit": 15,
+          "unit": "key comparisons"
+        },
+        "name": "Mixed keys",
+        "output": "[1, 2, 3, 4, 5, 6]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "1",
+              "2"
+            ],
+            "label": "Insert 2",
+            "note": "Key comparisons · 1   Shifts · 0"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "3"
+            ],
+            "label": "Insert 3",
+            "note": "Key comparisons · 1   Shifts · 0"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "label": "Insert 4",
+            "note": "Key comparisons · 1   Shifts · 0"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "label": "Insert 5",
+            "note": "Key comparisons · 1   Shifts · 0"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ],
+            "label": "Insert 6",
+            "note": "Key comparisons · 1   Shifts · 0"
+          }
+        ],
+        "input": "[1, 2, 3, 4, 5, 6]",
+        "metric": {
+          "count": 5,
+          "exact": false,
+          "formula": "n(n − 1) / 2",
+          "limit": 15,
+          "unit": "key comparisons"
+        },
+        "name": "Already sorted",
+        "output": "[1, 2, 3, 4, 5, 6]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "5",
+              "6"
+            ],
+            "label": "Insert 5",
+            "note": "Key comparisons · 1   Shifts · 1"
+          },
+          {
+            "cells": [
+              "4",
+              "5",
+              "6"
+            ],
+            "label": "Insert 4",
+            "note": "Key comparisons · 2   Shifts · 2"
+          },
+          {
+            "cells": [
+              "3",
+              "4",
+              "5",
+              "6"
+            ],
+            "label": "Insert 3",
+            "note": "Key comparisons · 3   Shifts · 3"
+          },
+          {
+            "cells": [
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ],
+            "label": "Insert 2",
+            "note": "Key comparisons · 4   Shifts · 4"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ],
+            "label": "Insert 1",
+            "note": "Key comparisons · 5   Shifts · 5"
+          }
+        ],
+        "input": "[6, 5, 4, 3, 2, 1]",
+        "metric": {
+          "count": 15,
+          "exact": false,
+          "formula": "n(n − 1) / 2",
+          "limit": 15,
+          "unit": "key comparisons"
+        },
+        "name": "Descending",
+        "output": "[1, 2, 3, 4, 5, 6]"
+      }
+    ],
+    "id": "insertion-sort",
+    "invariant": "After each insertion the prefix is sorted. A shift moves a larger key one position right.",
+    "question": "How many keys move when the next key arrives?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "2",
+              "5"
+            ],
+            "label": "Merge 2 keys",
+            "note": "Completed subarray in recursive return order"
+          },
+          {
+            "cells": [
+              "4",
+              "7"
+            ],
+            "label": "Merge 2 keys",
+            "note": "Completed subarray in recursive return order"
+          },
+          {
+            "cells": [
+              "2",
+              "4",
+              "5",
+              "7"
+            ],
+            "label": "Merge 4 keys",
+            "note": "Completed subarray in recursive return order"
+          },
+          {
+            "cells": [
+              "1",
+              "3"
+            ],
+            "label": "Merge 2 keys",
+            "note": "Completed subarray in recursive return order"
+          },
+          {
+            "cells": [
+              "2",
+              "6"
+            ],
+            "label": "Merge 2 keys",
+            "note": "Completed subarray in recursive return order"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "6"
+            ],
+            "label": "Merge 4 keys",
+            "note": "Completed subarray in recursive return order"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ],
+            "label": "Merge 8 keys",
+            "note": "Completed subarray in recursive return order"
+          }
+        ],
+        "input": "[5, 2, 4, 7, 1, 3, 2, 6]",
+        "metric": {
+          "count": 17,
+          "exact": false,
+          "formula": "leaves + merge writes",
+          "limit": 32,
+          "unit": "key comparisons"
+        },
+        "name": "Eight keys",
+        "output": "[1, 2, 2, 3, 4, 5, 6, 7]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "4",
+              "7"
+            ],
+            "label": "Merge 2 keys",
+            "note": "Completed subarray in recursive return order"
+          },
+          {
+            "cells": [
+              "1",
+              "8"
+            ],
+            "label": "Merge 2 keys",
+            "note": "Completed subarray in recursive return order"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "8"
+            ],
+            "label": "Merge 3 keys",
+            "note": "Completed subarray in recursive return order"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "4",
+              "7",
+              "8"
+            ],
+            "label": "Merge 5 keys",
+            "note": "Completed subarray in recursive return order"
+          }
+        ],
+        "input": "[7, 4, 2, 8, 1]",
+        "metric": {
+          "count": 8,
+          "exact": false,
+          "formula": "leaves + merge writes",
+          "limit": 17,
+          "unit": "key comparisons"
+        },
+        "name": "Uneven split",
+        "output": "[1, 2, 4, 7, 8]"
+      }
+    ],
+    "id": "merge-sort",
+    "invariant": "Every merge preserves the keys and returns them in order. A singleton contributes one leaf.",
+    "question": "Which two halves finish before their parent?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "8",
+              "7",
+              "5",
+              "4",
+              "1",
+              "3"
+            ],
+            "label": "Build the max-heap",
+            "note": "Active on the left · 6   Sorted on the right · 0"
+          },
+          {
+            "cells": [
+              "7",
+              "4",
+              "5",
+              "3",
+              "1",
+              "8"
+            ],
+            "label": "Extract maximum · 1",
+            "note": "Active on the left · 5   Sorted on the right · 1"
+          },
+          {
+            "cells": [
+              "5",
+              "4",
+              "1",
+              "3",
+              "7",
+              "8"
+            ],
+            "label": "Extract maximum · 2",
+            "note": "Active on the left · 4   Sorted on the right · 2"
+          },
+          {
+            "cells": [
+              "4",
+              "3",
+              "1",
+              "5",
+              "7",
+              "8"
+            ],
+            "label": "Extract maximum · 3",
+            "note": "Active on the left · 3   Sorted on the right · 3"
+          },
+          {
+            "cells": [
+              "3",
+              "1",
+              "4",
+              "5",
+              "7",
+              "8"
+            ],
+            "label": "Extract maximum · 4",
+            "note": "Active on the left · 2   Sorted on the right · 4"
+          },
+          {
+            "cells": [
+              "1",
+              "3",
+              "4",
+              "5",
+              "7",
+              "8"
+            ],
+            "label": "Extract maximum · 5",
+            "note": "Active on the left · 1   Sorted on the right · 5"
+          }
+        ],
+        "input": "[1, 8, 5, 4, 7, 3]",
+        "metric": {
+          "count": 20,
+          "exact": false,
+          "formula": "n ⌊log₂ n⌋ + 5n",
+          "limit": 42,
+          "unit": "control steps"
+        },
+        "name": "Incomplete last level",
+        "output": "[1, 3, 4, 5, 7, 8]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "9",
+              "5",
+              "9",
+              "1",
+              "2"
+            ],
+            "label": "Build the max-heap",
+            "note": "Active on the left · 5   Sorted on the right · 0"
+          },
+          {
+            "cells": [
+              "9",
+              "5",
+              "2",
+              "1",
+              "9"
+            ],
+            "label": "Extract maximum · 1",
+            "note": "Active on the left · 4   Sorted on the right · 1"
+          },
+          {
+            "cells": [
+              "5",
+              "1",
+              "2",
+              "9",
+              "9"
+            ],
+            "label": "Extract maximum · 2",
+            "note": "Active on the left · 3   Sorted on the right · 2"
+          },
+          {
+            "cells": [
+              "2",
+              "1",
+              "5",
+              "9",
+              "9"
+            ],
+            "label": "Extract maximum · 3",
+            "note": "Active on the left · 2   Sorted on the right · 3"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "5",
+              "9",
+              "9"
+            ],
+            "label": "Extract maximum · 4",
+            "note": "Active on the left · 1   Sorted on the right · 4"
+          }
+        ],
+        "input": "[9, 2, 9, 1, 5]",
+        "metric": {
+          "count": 13,
+          "exact": false,
+          "formula": "n ⌊log₂ n⌋ + 5n",
+          "limit": 35,
+          "unit": "control steps"
+        },
+        "name": "Repeated maxima",
+        "output": "[1, 2, 5, 9, 9]"
+      }
+    ],
+    "id": "heap-sort",
+    "invariant": "The active prefix is a max-heap. Each extraction grows the sorted suffix by one.",
+    "question": "Where does the next maximum belong?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "[0]",
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "label": "Draw 1 from 5 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "[0]",
+              "1",
+              "2",
+              "3"
+            ],
+            "label": "Draw 2 from 4 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "[0]",
+              "1",
+              "2"
+            ],
+            "label": "Draw 3 from 3 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "[0]",
+              "1"
+            ],
+            "label": "Draw 4 from 2 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          }
+        ],
+        "input": "[1, 2, 3, 4, 5]",
+        "metric": {
+          "count": 10,
+          "exact": false,
+          "formula": "n(n − 1) / 2",
+          "limit": 10,
+          "unit": "key comparisons"
+        },
+        "name": "First offset",
+        "output": "[1, 2, 3, 4, 5] · 8 swaps"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "[0]",
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "label": "Draw 1 from 5 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "0",
+              "[1]",
+              "2",
+              "3"
+            ],
+            "label": "Draw 2 from 4 positions",
+            "note": "Choose offset 1 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "[0]",
+              "1"
+            ],
+            "label": "Draw 3 from 2 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          }
+        ],
+        "input": "[1, 2, 3, 4, 5]",
+        "metric": {
+          "count": 8,
+          "exact": false,
+          "formula": "n(n − 1) / 2",
+          "limit": 10,
+          "unit": "key comparisons"
+        },
+        "name": "Vary the offset",
+        "output": "[1, 2, 3, 4, 5] · 7 swaps"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "[0]",
+              "1",
+              "2",
+              "3"
+            ],
+            "label": "Draw 1 from 4 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "0",
+              "[1]",
+              "2"
+            ],
+            "label": "Draw 2 from 3 positions",
+            "note": "Choose offset 1 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "[0]",
+              "1"
+            ],
+            "label": "Draw 3 from 2 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          }
+        ],
+        "input": "[3, 3, 3, 3]",
+        "metric": {
+          "count": 6,
+          "exact": false,
+          "formula": "n(n − 1) / 2",
+          "limit": 6,
+          "unit": "key comparisons"
+        },
+        "name": "All equal",
+        "output": "[3, 3, 3, 3] · 12 swaps"
+      }
+    ],
+    "id": "quick-sort",
+    "invariant": "Each draw picks a valid offset. The partition puts keys at most the pivot on the left. These are fixed schedules.",
+    "question": "What changes when a recursive call draws a different pivot?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Bucket sizes after 0 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            "label": "Bucket sizes after 1 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "0",
+              "1"
+            ],
+            "label": "Bucket sizes after 2 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "0",
+              "2",
+              "0",
+              "1"
+            ],
+            "label": "Bucket sizes after 3 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "0",
+              "2",
+              "1",
+              "1"
+            ],
+            "label": "Bucket sizes after 4 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "1",
+              "1"
+            ],
+            "label": "Bucket sizes after 5 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "2",
+              "1"
+            ],
+            "label": "Bucket sizes after 6 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "1",
+              "2",
+              "2",
+              "3"
+            ],
+            "label": "Emit buckets",
+            "note": "6 output writes"
+          }
+        ],
+        "input": "[2, 0, 2, 1, 3, 1] · maximum key 3",
+        "metric": {
+          "count": 44,
+          "exact": true,
+          "formula": "6n + 2(k + 1)",
+          "limit": 44,
+          "unit": "indexed operations"
+        },
+        "name": "Repeated keys",
+        "output": "[0, 1, 1, 2, 2, 3]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Bucket sizes after 0 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Bucket sizes after 1 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "1",
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            "label": "Bucket sizes after 2 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "2",
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            "label": "Bucket sizes after 3 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "2",
+              "0",
+              "0",
+              "2",
+              "0"
+            ],
+            "label": "Bucket sizes after 4 inputs",
+            "note": "Scan from right to left. The first bucket holds key 0."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "3",
+              "3"
+            ],
+            "label": "Emit buckets",
+            "note": "4 output writes"
+          }
+        ],
+        "input": "[3, 0, 3, 0] · maximum key 4",
+        "metric": {
+          "count": 34,
+          "exact": true,
+          "formula": "6n + 2(k + 1)",
+          "limit": 34,
+          "unit": "indexed operations"
+        },
+        "name": "Unused buckets",
+        "output": "[0, 0, 3, 3]"
+      }
+    ],
+    "id": "counting-sort",
+    "invariant": "Bucket i holds the occurrences of i in the processed suffix. Emitting buckets preserves ties.",
+    "question": "Which bucket grows next?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "[0]",
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "label": "Draw 1 from 5 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "[0]",
+              "1",
+              "2",
+              "3"
+            ],
+            "label": "Draw 2 from 4 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          }
+        ],
+        "input": "[9, 2, 4, 2, 1] · rank 1 (zero-based)",
+        "metric": {
+          "count": 13,
+          "exact": false,
+          "formula": "n(n + 1) per schedule",
+          "limit": 30,
+          "unit": "binary comparisons"
+        },
+        "name": "First offset",
+        "output": "2 · 9 keys inspected"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "[0]",
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "label": "Draw 1 from 5 positions",
+            "note": "Choose offset 0 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "0",
+              "[1]",
+              "2",
+              "3"
+            ],
+            "label": "Draw 2 from 4 positions",
+            "note": "Choose offset 1 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "[2]"
+            ],
+            "label": "Draw 3 from 3 positions",
+            "note": "Choose offset 2 in the current subproblem. Offsets start at zero."
+          },
+          {
+            "cells": [
+              "0",
+              "[1]"
+            ],
+            "label": "Draw 4 from 2 positions",
+            "note": "Choose offset 1 in the current subproblem. Offsets start at zero."
+          }
+        ],
+        "input": "[9, 2, 4, 2, 1] · rank 1 (zero-based)",
+        "metric": {
+          "count": 21,
+          "exact": false,
+          "formula": "n(n + 1) per schedule",
+          "limit": 30,
+          "unit": "binary comparisons"
+        },
+        "name": "Vary the offset",
+        "output": "2 · 14 keys inspected"
+      }
+    ],
+    "id": "randomized-select",
+    "invariant": "Only the selected strict side continues. The 8n expectation assumes fresh uniform draws and does not bound every schedule.",
+    "question": "Can two schedules find the same rank at different costs?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "27",
+              "1",
+              "24"
+            ],
+            "label": "Pivot 27 · rank 51",
+            "note": "Smaller, equal, larger · 141 comparisons including pivot selection"
+          },
+          {
+            "cells": [
+              "12",
+              "1",
+              "11"
+            ],
+            "label": "Pivot 40 · rank 23",
+            "note": "Smaller, equal, larger · 59 comparisons including pivot selection"
+          },
+          {
+            "cells": [
+              "5",
+              "1",
+              "5"
+            ],
+            "label": "Pivot 46 · rank 10",
+            "note": "Smaller, equal, larger · 27 comparisons including pivot selection"
+          },
+          {
+            "cells": [
+              "2",
+              "1",
+              "2"
+            ],
+            "label": "Pivot 49 · rank 4",
+            "note": "Smaller, equal, larger · 12 comparisons including pivot selection"
+          },
+          {
+            "cells": [
+              "1",
+              "1",
+              "0"
+            ],
+            "label": "Pivot 51 · rank 1",
+            "note": "Smaller, equal, larger · 4 comparisons including pivot selection"
+          }
+        ],
+        "input": "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51] · rank 51 (zero-based)",
+        "metric": {
+          "count": 243,
+          "exact": false,
+          "formula": "60n",
+          "limit": 3120,
+          "unit": "binary comparisons"
+        },
+        "name": "52 increasing keys",
+        "output": "51"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "52",
+              "0"
+            ],
+            "label": "Pivot 9 · rank 17",
+            "note": "Smaller, equal, larger · 173 comparisons including pivot selection"
+          }
+        ],
+        "input": "[9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9] · rank 17 (zero-based)",
+        "metric": {
+          "count": 173,
+          "exact": false,
+          "formula": "60n",
+          "limit": 3120,
+          "unit": "binary comparisons"
+        },
+        "name": "52 equal keys",
+        "output": "9"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "27",
+              "1",
+              "24"
+            ],
+            "label": "Pivot 27 · rank 52",
+            "note": "Smaller, equal, larger · 141 comparisons including pivot selection"
+          },
+          {
+            "cells": [
+              "12",
+              "1",
+              "11"
+            ],
+            "label": "Pivot 40 · rank 24",
+            "note": "Smaller, equal, larger · 59 comparisons including pivot selection"
+          },
+          {
+            "cells": [
+              "5",
+              "1",
+              "5"
+            ],
+            "label": "Pivot 46 · rank 11",
+            "note": "Smaller, equal, larger · 27 comparisons including pivot selection"
+          },
+          {
+            "cells": [
+              "2",
+              "1",
+              "2"
+            ],
+            "label": "Pivot 49 · rank 5",
+            "note": "Smaller, equal, larger · 12 comparisons including pivot selection"
+          },
+          {
+            "cells": [
+              "1",
+              "1",
+              "0"
+            ],
+            "label": "Pivot 51 · rank 2",
+            "note": "Smaller, equal, larger · 4 comparisons including pivot selection"
+          },
+          {
+            "cells": [],
+            "label": "Pivot No such rank · rank 0",
+            "note": "Smaller, equal, larger · 0 comparisons including pivot selection"
+          }
+        ],
+        "input": "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51] · rank 52 (zero-based)",
+        "metric": {
+          "count": 243,
+          "exact": false,
+          "formula": "60n",
+          "limit": 3120,
+          "unit": "binary comparisons"
+        },
+        "name": "Rank outside the list",
+        "output": "No such rank"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "2",
+              "1",
+              "2"
+            ],
+            "label": "Pivot 4 · rank 1",
+            "note": "Smaller, equal, larger · 16 comparisons including pivot selection"
+          },
+          {
+            "cells": [
+              "1",
+              "1",
+              "0"
+            ],
+            "label": "Pivot 3 · rank 1",
+            "note": "Smaller, equal, larger · 4 comparisons including pivot selection"
+          }
+        ],
+        "input": "[8, 1, 8, 3, 4] · rank 1 (zero-based)",
+        "metric": {
+          "count": 20,
+          "exact": false,
+          "formula": "60n",
+          "limit": 300,
+          "unit": "binary comparisons"
+        },
+        "name": "Duplicate keys",
+        "output": "3"
+      }
+    ],
+    "id": "select",
+    "invariant": "An equal block ends the search for every rank inside it. Counts include the recursive median computation.",
+    "question": "How much work goes into choosing the pivot?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "4"
+            ],
+            "label": "Insert 4",
+            "note": "Updated · frames up 0, down 0"
+          },
+          {
+            "cells": [
+              "9",
+              "4"
+            ],
+            "label": "Insert 9",
+            "note": "Updated · frames up 1, down 0"
+          },
+          {
+            "cells": [
+              "9",
+              "4",
+              "2"
+            ],
+            "label": "Insert 2",
+            "note": "Updated · frames up 1, down 0"
+          },
+          {
+            "cells": [
+              "9",
+              "4",
+              "8"
+            ],
+            "label": "Increase index 2 to 8",
+            "note": "Updated · frames up 1, down 0"
+          },
+          {
+            "cells": [
+              "9",
+              "4",
+              "8"
+            ],
+            "label": "Maximum",
+            "note": "Returned 9 · frames up 0, down 0"
+          },
+          {
+            "cells": [
+              "8",
+              "4"
+            ],
+            "label": "Extract maximum",
+            "note": "Returned 9 · frames up 0, down 1"
+          }
+        ],
+        "input": "Insert 4 → Insert 9 → Insert 2 → Increase index 2 to 8 → Maximum → Extract maximum",
+        "metric": {
+          "count": 4,
+          "exact": false,
+          "formula": "sum of command allowances",
+          "limit": 9,
+          "unit": "heap repair frames"
+        },
+        "name": "Mixed commands",
+        "output": "[8, 4]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [],
+            "label": "Extract maximum",
+            "note": "Rejected · frames up 0, down 0"
+          },
+          {
+            "cells": [
+              "6"
+            ],
+            "label": "Insert 6",
+            "note": "Updated · frames up 0, down 0"
+          },
+          {
+            "cells": [
+              "6",
+              "5"
+            ],
+            "label": "Insert 5",
+            "note": "Updated · frames up 1, down 0"
+          },
+          {
+            "cells": [
+              "6",
+              "5"
+            ],
+            "label": "Increase index 1 to 1",
+            "note": "Rejected · frames up 0, down 0"
+          },
+          {
+            "cells": [
+              "6",
+              "5"
+            ],
+            "label": "Delete index 3",
+            "note": "Rejected · frames up 0, down 0"
+          },
+          {
+            "cells": [
+              "6",
+              "5"
+            ],
+            "label": "Maximum",
+            "note": "Returned 6 · frames up 0, down 0"
+          }
+        ],
+        "input": "Extract maximum → Insert 6 → Insert 5 → Increase index 1 to 1 → Delete index 3 → Maximum",
+        "metric": {
+          "count": 1,
+          "exact": false,
+          "formula": "sum of command allowances",
+          "limit": 9,
+          "unit": "heap repair frames"
+        },
+        "name": "Rejected commands",
+        "output": "[6, 5]"
+      }
+    ],
+    "id": "priority-queue",
+    "invariant": "Every accepted update preserves the max-heap. A rejected command leaves the active keys unchanged.",
+    "question": "What happens when a command is invalid?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "5"
+            ],
+            "label": "Push 5",
+            "note": "Removed [] · top at the left"
+          },
+          {
+            "cells": [
+              "2",
+              "5"
+            ],
+            "label": "Push 2",
+            "note": "Removed [] · top at the left"
+          },
+          {
+            "cells": [
+              "9",
+              "2",
+              "5"
+            ],
+            "label": "Push 9",
+            "note": "Removed [] · top at the left"
+          },
+          {
+            "cells": [],
+            "label": "Pop up to 100",
+            "note": "Removed [9, 2, 5] · top at the left"
+          }
+        ],
+        "input": "Push 5 → Push 2 → Push 9 → Pop up to 100",
+        "metric": {
+          "count": 10,
+          "exact": false,
+          "formula": "3 × commands",
+          "limit": 12,
+          "unit": "commands and cell operations"
+        },
+        "name": "Drain the stack",
+        "output": "[]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [],
+            "label": "Pop",
+            "note": "Removed [] · top at the left"
+          },
+          {
+            "cells": [
+              "7"
+            ],
+            "label": "Push 7",
+            "note": "Removed [] · top at the left"
+          },
+          {
+            "cells": [
+              "8",
+              "7"
+            ],
+            "label": "Push 8",
+            "note": "Removed [] · top at the left"
+          },
+          {
+            "cells": [
+              "7"
+            ],
+            "label": "Pop up to 1",
+            "note": "Removed [8] · top at the left"
+          },
+          {
+            "cells": [
+              "9",
+              "7"
+            ],
+            "label": "Push 9",
+            "note": "Removed [] · top at the left"
+          },
+          {
+            "cells": [
+              "7"
+            ],
+            "label": "Pop",
+            "note": "Removed [9] · top at the left"
+          }
+        ],
+        "input": "Pop → Push 7 → Push 8 → Pop up to 1 → Push 9 → Pop",
+        "metric": {
+          "count": 11,
+          "exact": false,
+          "formula": "3 × commands",
+          "limit": 18,
+          "unit": "commands and cell operations"
+        },
+        "name": "Interleaved",
+        "output": "[7]"
+      }
+    ],
+    "id": "stack",
+    "invariant": "Starting empty, the total number of cells removed cannot exceed the number pushed.",
+    "question": "What does a very large multipop actually cost?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "5"
+            ],
+            "label": "Root",
+            "note": "Follow child 0 · comparisons 1"
+          },
+          {
+            "cells": [
+              "2"
+            ],
+            "label": "Leaf",
+            "note": "Match · comparisons 2"
+          }
+        ],
+        "input": "Root [5] · leaves [2], [7] · query 2",
+        "metric": {
+          "count": 3,
+          "exact": false,
+          "formula": "3 × pages for degree 2",
+          "limit": 6,
+          "unit": "key comparisons"
+        },
+        "name": "Search for 2",
+        "output": "Found · 2 logical pages"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "5"
+            ],
+            "label": "Root",
+            "note": "Follow child 1 · comparisons 2"
+          },
+          {
+            "cells": [
+              "7"
+            ],
+            "label": "Leaf",
+            "note": "Match · comparisons 2"
+          }
+        ],
+        "input": "Root [5] · leaves [2], [7] · query 7",
+        "metric": {
+          "count": 4,
+          "exact": false,
+          "formula": "3 × pages for degree 2",
+          "limit": 6,
+          "unit": "key comparisons"
+        },
+        "name": "Search for 7",
+        "output": "Found · 2 logical pages"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "5"
+            ],
+            "label": "Root",
+            "note": "Follow child 0 · comparisons 1"
+          },
+          {
+            "cells": [
+              "2"
+            ],
+            "label": "Leaf",
+            "note": "Absent · comparisons 1"
+          }
+        ],
+        "input": "Root [5] · leaves [2], [7] · query 1",
+        "metric": {
+          "count": 2,
+          "exact": false,
+          "formula": "3 × pages for degree 2",
+          "limit": 6,
+          "unit": "key comparisons"
+        },
+        "name": "Search for 1",
+        "output": "Absent · 2 logical pages"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "5"
+            ],
+            "label": "Root",
+            "note": "Match · comparisons 2"
+          }
+        ],
+        "input": "Root [5] · leaves [2], [7] · query 5",
+        "metric": {
+          "count": 2,
+          "exact": false,
+          "formula": "3 × pages for degree 2",
+          "limit": 3,
+          "unit": "key comparisons"
+        },
+        "name": "Search for 5",
+        "output": "Found · 1 logical pages"
+      }
+    ],
+    "id": "btree-search",
+    "invariant": "A binary probe finds the first greater separator. On a miss its position identifies the only possible child.",
+    "question": "Do two paths of equal depth require the same number of comparisons?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Suffix []",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          },
+          {
+            "cells": [
+              "1",
+              "1",
+              "0",
+              "0"
+            ],
+            "label": "Suffix [4]",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          },
+          {
+            "cells": [
+              "1",
+              "1",
+              "1",
+              "0"
+            ],
+            "label": "Suffix [3, 4]",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          },
+          {
+            "cells": [
+              "2",
+              "1",
+              "1",
+              "0"
+            ],
+            "label": "Suffix [2, 3, 4]",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          },
+          {
+            "cells": [
+              "2",
+              "1",
+              "1",
+              "0"
+            ],
+            "label": "Suffix [1, 2, 3, 4]",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          }
+        ],
+        "input": "[1, 2, 3, 4] and [2, 4, 3]",
+        "metric": {
+          "count": 20,
+          "exact": true,
+          "formula": "(m + 1)(n + 1)",
+          "limit": 20,
+          "unit": "table cells"
+        },
+        "name": "A tie",
+        "output": "Length 2"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Suffix []",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Suffix [1]",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Suffix [1, 1]",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Suffix [1, 1, 1]",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          }
+        ],
+        "input": "[1, 1, 1] and [2, 2]",
+        "metric": {
+          "count": 12,
+          "exact": true,
+          "formula": "(m + 1)(n + 1)",
+          "limit": 12,
+          "unit": "table cells"
+        },
+        "name": "No match",
+        "output": "Length 0"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Suffix []",
+            "note": "One value for each suffix of the second input. The last cell is the empty suffix."
+          }
+        ],
+        "input": "[] and [1, 2, 3]",
+        "metric": {
+          "count": 4,
+          "exact": true,
+          "formula": "(m + 1)(n + 1)",
+          "limit": 4,
+          "unit": "table cells"
+        },
+        "name": "Empty input",
+        "output": "Length 0"
+      }
+    ],
+    "id": "lcs",
+    "invariant": "Each cell stores the LCS length of two suffixes. Read the first cell of the last computed row.",
+    "question": "How can one stored row give the optimal subsequence length?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "1"
+            ],
+            "label": "Length 1",
+            "note": "Best revenues for lengths 0 through 1 · first cuts tried 1"
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "5"
+            ],
+            "label": "Length 2",
+            "note": "Best revenues for lengths 0 through 2 · first cuts tried 2"
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "5",
+              "8"
+            ],
+            "label": "Length 3",
+            "note": "Best revenues for lengths 0 through 3 · first cuts tried 3"
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "5",
+              "8",
+              "10"
+            ],
+            "label": "Length 4",
+            "note": "Best revenues for lengths 0 through 4 · first cuts tried 4"
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "5",
+              "8",
+              "10",
+              "13"
+            ],
+            "label": "Length 5",
+            "note": "Best revenues for lengths 0 through 5 · first cuts tried 5"
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "5",
+              "8",
+              "10",
+              "13",
+              "17"
+            ],
+            "label": "Length 6",
+            "note": "Best revenues for lengths 0 through 6 · first cuts tried 6"
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "5",
+              "8",
+              "10",
+              "13",
+              "17",
+              "18"
+            ],
+            "label": "Length 7",
+            "note": "Best revenues for lengths 0 through 7 · first cuts tried 7"
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "5",
+              "8",
+              "10",
+              "13",
+              "17",
+              "18",
+              "22"
+            ],
+            "label": "Length 8",
+            "note": "Best revenues for lengths 0 through 8 · first cuts tried 8"
+          }
+        ],
+        "input": "Prices for lengths 1…8 · [1, 5, 8, 9, 10, 17, 17, 20]",
+        "metric": {
+          "count": 36,
+          "exact": true,
+          "formula": "1 + … + n",
+          "limit": 36,
+          "unit": "candidate visits"
+        },
+        "name": "Mixed prices",
+        "output": "Revenue 22"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "3"
+            ],
+            "label": "Length 1",
+            "note": "Best revenues for lengths 0 through 1 · first cuts tried 1"
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "6"
+            ],
+            "label": "Length 2",
+            "note": "Best revenues for lengths 0 through 2 · first cuts tried 2"
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "6",
+              "9"
+            ],
+            "label": "Length 3",
+            "note": "Best revenues for lengths 0 through 3 · first cuts tried 3"
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "6",
+              "9",
+              "12"
+            ],
+            "label": "Length 4",
+            "note": "Best revenues for lengths 0 through 4 · first cuts tried 4"
+          }
+        ],
+        "input": "Prices for lengths 1…4 · [3, 3, 3, 3]",
+        "metric": {
+          "count": 10,
+          "exact": true,
+          "formula": "1 + … + n",
+          "limit": 10,
+          "unit": "candidate visits"
+        },
+        "name": "Constant prices",
+        "output": "Revenue 12"
+      }
+    ],
+    "id": "rod-cutting",
+    "invariant": "Each entry maximizes revenue over all first cuts using optimal revenues at smaller lengths.",
+    "question": "When is the whole rod worth less than its pieces?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "8"
+            ],
+            "label": "Request 8",
+            "note": "Resident pages after request 1 · capacity 2"
+          },
+          {
+            "cells": [
+              "8",
+              "3"
+            ],
+            "label": "Request 3",
+            "note": "Resident pages after request 2 · capacity 2"
+          },
+          {
+            "cells": [
+              "8",
+              "3"
+            ],
+            "label": "Request 8",
+            "note": "Resident pages after request 3 · capacity 2"
+          },
+          {
+            "cells": [
+              "8",
+              "1"
+            ],
+            "label": "Request 1",
+            "note": "Resident pages after request 4 · capacity 2"
+          }
+        ],
+        "input": "[8, 3, 8, 1]",
+        "metric": {
+          "count": 15,
+          "exact": false,
+          "formula": "5 × requests",
+          "limit": 20,
+          "unit": "index and priority operations"
+        },
+        "name": "A repeated request",
+        "output": "3 misses"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "Request 1",
+            "note": "Resident pages after request 1 · capacity 2"
+          },
+          {
+            "cells": [
+              "1",
+              "2"
+            ],
+            "label": "Request 2",
+            "note": "Resident pages after request 2 · capacity 2"
+          },
+          {
+            "cells": [
+              "1",
+              "3"
+            ],
+            "label": "Request 3",
+            "note": "Resident pages after request 3 · capacity 2"
+          },
+          {
+            "cells": [
+              "1",
+              "3"
+            ],
+            "label": "Request 1",
+            "note": "Resident pages after request 4 · capacity 2"
+          },
+          {
+            "cells": [
+              "2",
+              "3"
+            ],
+            "label": "Request 2",
+            "note": "Resident pages after request 5 · capacity 2"
+          },
+          {
+            "cells": [
+              "2",
+              "3"
+            ],
+            "label": "Request 3",
+            "note": "Resident pages after request 6 · capacity 2"
+          },
+          {
+            "cells": [
+              "1",
+              "3"
+            ],
+            "label": "Request 1",
+            "note": "Resident pages after request 7 · capacity 2"
+          }
+        ],
+        "input": "[1, 2, 3, 1, 2, 3, 1]",
+        "metric": {
+          "count": 29,
+          "exact": false,
+          "formula": "5 × requests",
+          "limit": 35,
+          "unit": "index and priority operations"
+        },
+        "name": "Look ahead",
+        "output": "5 misses"
+      }
+    ],
+    "id": "offline-cache",
+    "invariant": "The backward index reveals the next request. Evicting a page used farthest in the future minimizes misses.",
+    "question": "Which resident should leave on a full miss?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 2",
+              "B-tree 3"
+            ],
+            "label": "Erase 99",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 2",
+              "B-tree 4"
+            ],
+            "label": "Insert 4",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 4",
+              "B-tree 4"
+            ],
+            "label": "Insert 2",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 4",
+              "B-tree 4"
+            ],
+            "label": "Insert 6",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 6",
+              "B-tree 10"
+            ],
+            "label": "Insert 8",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 4",
+              "B-tree 1"
+            ],
+            "label": "Insert 4",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 2",
+              "Red-black 2",
+              "B-tree 1"
+            ],
+            "label": "Contains 4? · present",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 6",
+              "Red-black 5",
+              "B-tree 8"
+            ],
+            "label": "Erase 4",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 4",
+              "Red-black 2",
+              "B-tree 2"
+            ],
+            "label": "Contains 4? · absent",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 2",
+              "Red-black 2",
+              "B-tree 2"
+            ],
+            "label": "Contains 8? · present",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 4",
+              "Red-black 5",
+              "B-tree 9"
+            ],
+            "label": "Erase 6",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 3",
+              "Red-black 5",
+              "B-tree 3"
+            ],
+            "label": "Erase 2",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 2",
+              "Red-black 1",
+              "B-tree 1"
+            ],
+            "label": "Contains 8? · present",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 2",
+              "Red-black 3",
+              "B-tree 3"
+            ],
+            "label": "Erase 8",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 0",
+              "B-tree 1"
+            ],
+            "label": "Contains 8? · absent",
+            "note": "This command only. Each column uses its own unit of work."
+          }
+        ],
+        "input": "One shared bucket · degree 2 · 15 commands from empty",
+        "metric": {
+          "count": 47,
+          "exact": false,
+          "formula": "n(4 ⌊log₂(n + 1)⌋ + 2)",
+          "limit": 270,
+          "unit": "red-black steps"
+        },
+        "name": "All keys collide",
+        "output": "Query results in order · yes, no, yes, yes, no"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 2",
+              "B-tree 4"
+            ],
+            "label": "Insert 2",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 4",
+              "B-tree 4"
+            ],
+            "label": "Insert 1",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 1",
+              "Red-black 4",
+              "B-tree 4"
+            ],
+            "label": "Insert 4",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 3",
+              "Red-black 6",
+              "B-tree 3"
+            ],
+            "label": "Erase 6",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 3",
+              "Red-black 1",
+              "B-tree 1"
+            ],
+            "label": "Contains 2? · present",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 3",
+              "Red-black 2",
+              "B-tree 1"
+            ],
+            "label": "Contains 6? · absent",
+            "note": "This command only. Each column uses its own unit of work."
+          },
+          {
+            "cells": [
+              "Hash 2",
+              "Red-black 2",
+              "B-tree 1"
+            ],
+            "label": "Contains 1? · present",
+            "note": "This command only. Each column uses its own unit of work."
+          }
+        ],
+        "input": "Hash by parity · degree 2 · 7 commands from empty",
+        "metric": {
+          "count": 21,
+          "exact": false,
+          "formula": "n(4 ⌊log₂(n + 1)⌋ + 2)",
+          "limit": 98,
+          "unit": "red-black steps"
+        },
+        "name": "Even and odd buckets",
+        "output": "Query results in order · yes, no, yes"
+      }
+    ],
+    "id": "dictionary",
+    "invariant": "Every query agrees with a finite set. Compare hash bucket and cell accesses, red-black tree steps and B-tree page operations separately.",
+    "question": "Do three different dictionaries give the same answers?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "5",
+              "2",
+              "∞",
+              "∞"
+            ],
+            "label": "Settle vertex 0",
+            "note": "Tentative distances by vertex. Infinity is an unreached vertex."
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "2",
+              "9",
+              "∞"
+            ],
+            "label": "Settle vertex 2",
+            "note": "Tentative distances by vertex. Infinity is an unreached vertex."
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "2",
+              "4",
+              "∞"
+            ],
+            "label": "Settle vertex 1",
+            "note": "Tentative distances by vertex. Infinity is an unreached vertex."
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "2",
+              "4",
+              "∞"
+            ],
+            "label": "Settle vertex 3",
+            "note": "Tentative distances by vertex. Infinity is an unreached vertex."
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "2",
+              "4",
+              "∞"
+            ],
+            "label": "Settle vertex 4",
+            "note": "Tentative distances by vertex. Infinity is an unreached vertex."
+          }
+        ],
+        "input": "Vertices 0…4 · source 0 · 0 → 1 (5), 0 → 2 (2), 1 → 3 (1), 2 → 1 (1), 2 → 3 (7)",
+        "metric": {
+          "count": 25,
+          "exact": true,
+          "formula": "n²",
+          "limit": 25,
+          "unit": "dense target probes"
+        },
+        "name": "A cheaper detour",
+        "output": "Distances [0, 3, 2, 4, ∞] · paths [0] · [0, 2, 1] · [0, 2] · [0, 2, 1, 3]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "∞"
+            ],
+            "label": "Settle vertex 0",
+            "note": "Tentative distances by vertex. Infinity is an unreached vertex."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "∞"
+            ],
+            "label": "Settle vertex 1",
+            "note": "Tentative distances by vertex. Infinity is an unreached vertex."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "∞"
+            ],
+            "label": "Settle vertex 2",
+            "note": "Tentative distances by vertex. Infinity is an unreached vertex."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "∞"
+            ],
+            "label": "Settle vertex 3",
+            "note": "Tentative distances by vertex. Infinity is an unreached vertex."
+          }
+        ],
+        "input": "Vertices 0…3 · source 0 · 0 → 1 (0), 0 → 2 (0), 1 → 2 (0), 2 → 1 (0)",
+        "metric": {
+          "count": 16,
+          "exact": true,
+          "formula": "n²",
+          "limit": 16,
+          "unit": "dense target probes"
+        },
+        "name": "Zero cycle and an isolate",
+        "output": "Distances [0, 0, 0, ∞] · paths [0] · [0, 1] · [0, 2]"
+      }
+    ],
+    "id": "dijkstra",
+    "invariant": "Settling the least pending label fixes its distance. Unreachable vertices retain infinity. The dense integer model probes one row per vertex.",
+    "question": "Which tentative distance becomes permanent next?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "∞"
+            ],
+            "label": "After 0 relaxation rounds",
+            "note": "Best distances using at most 0 edges from the source"
+          },
+          {
+            "cells": [
+              "0",
+              "∞"
+            ],
+            "label": "After 1 relaxation rounds",
+            "note": "Best distances using at most 1 edges from the source"
+          },
+          {
+            "cells": [],
+            "label": "Final edge scan",
+            "note": "Distances [0, ∞]"
+          }
+        ],
+        "input": "Vertices 0…1 · source 0 · 1 → 1 (-1)",
+        "metric": {
+          "count": 2,
+          "exact": true,
+          "formula": "n × m including the final scan",
+          "limit": 2,
+          "unit": "edge visits"
+        },
+        "name": "Unreachable cycle",
+        "output": "Distances [0, ∞]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "∞",
+              "0"
+            ],
+            "label": "After 0 relaxation rounds",
+            "note": "Best distances using at most 0 edges from the source"
+          },
+          {
+            "cells": [
+              "∞",
+              "-1"
+            ],
+            "label": "After 1 relaxation rounds",
+            "note": "Best distances using at most 1 edges from the source"
+          },
+          {
+            "cells": [],
+            "label": "Final edge scan",
+            "note": "Reachable negative cycle"
+          }
+        ],
+        "input": "Vertices 0…1 · source 1 · 1 → 1 (-1)",
+        "metric": {
+          "count": 2,
+          "exact": true,
+          "formula": "n × m including the final scan",
+          "limit": 2,
+          "unit": "edge visits"
+        },
+        "name": "Reachable cycle",
+        "output": "Reachable negative cycle"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "∞",
+              "∞",
+              "∞"
+            ],
+            "label": "After 0 relaxation rounds",
+            "note": "Best distances using at most 0 edges from the source"
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "1",
+              "∞"
+            ],
+            "label": "After 1 relaxation rounds",
+            "note": "Best distances using at most 1 edges from the source"
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "-3",
+              "3"
+            ],
+            "label": "After 2 relaxation rounds",
+            "note": "Best distances using at most 2 edges from the source"
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "-3",
+              "-1"
+            ],
+            "label": "After 3 relaxation rounds",
+            "note": "Best distances using at most 3 edges from the source"
+          },
+          {
+            "cells": [],
+            "label": "Final edge scan",
+            "note": "Distances [0, 3, -3, -1]"
+          }
+        ],
+        "input": "Vertices 0…3 · source 0 · 0 → 1 (3), 0 → 2 (1), 1 → 2 (-6), 2 → 3 (2)",
+        "metric": {
+          "count": 16,
+          "exact": true,
+          "formula": "n × m including the final scan",
+          "limit": 16,
+          "unit": "edge visits"
+        },
+        "name": "Negative edge",
+        "output": "Distances [0, 3, -3, -1]"
+      }
+    ],
+    "id": "bellman-ford",
+    "invariant": "Only a cycle reachable from the chosen source can invalidate this result. Change the source on the same two-vertex graph.",
+    "question": "Can a negative cycle leave a single-source answer intact?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "∞",
+              "∞"
+            ],
+            "label": "Potential round 0",
+            "note": "The super-source is first, followed by the original vertices."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Potential round 1",
+            "note": "The super-source is first, followed by the original vertices."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "-1"
+            ],
+            "label": "Potential round 2",
+            "note": "The super-source is first, followed by the original vertices."
+          },
+          {
+            "cells": [],
+            "label": "Stop before Dijkstra",
+            "note": "A final scan still allows improvement."
+          }
+        ],
+        "input": "Vertices 0…1 · 1 → 1 (-1)",
+        "metric": {
+          "count": 9,
+          "exact": true,
+          "formula": "(n + 1)(n + m) plus n³ on success",
+          "limit": 9,
+          "unit": "edge visits and target probes"
+        },
+        "name": "Isolated cycle",
+        "output": "Negative cycle anywhere in the graph"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "∞",
+              "∞",
+              "∞",
+              "∞"
+            ],
+            "label": "Potential round 0",
+            "note": "The super-source is first, followed by the original vertices."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "label": "Potential round 1",
+            "note": "The super-source is first, followed by the original vertices."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "-6",
+              "0"
+            ],
+            "label": "Potential round 2",
+            "note": "The super-source is first, followed by the original vertices."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "-6",
+              "-4"
+            ],
+            "label": "Potential round 3",
+            "note": "The super-source is first, followed by the original vertices."
+          },
+          {
+            "cells": [
+              "0",
+              "0",
+              "0",
+              "-6",
+              "-4"
+            ],
+            "label": "Potential round 4",
+            "note": "The super-source is first, followed by the original vertices."
+          },
+          {
+            "cells": [
+              "0",
+              "3",
+              "-3",
+              "-1"
+            ],
+            "label": "Distances from 0",
+            "note": "Original weights restored from the reweighted distances."
+          },
+          {
+            "cells": [
+              "∞",
+              "0",
+              "-6",
+              "-4"
+            ],
+            "label": "Distances from 1",
+            "note": "Original weights restored from the reweighted distances."
+          },
+          {
+            "cells": [
+              "∞",
+              "∞",
+              "0",
+              "2"
+            ],
+            "label": "Distances from 2",
+            "note": "Original weights restored from the reweighted distances."
+          },
+          {
+            "cells": [
+              "∞",
+              "∞",
+              "∞",
+              "0"
+            ],
+            "label": "Distances from 3",
+            "note": "Original weights restored from the reweighted distances."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1 (3), 0 → 2 (1), 1 → 2 (-6), 2 → 3 (2)",
+        "metric": {
+          "count": 104,
+          "exact": true,
+          "formula": "(n + 1)(n + m) plus n³ on success",
+          "limit": 104,
+          "unit": "edge visits and target probes"
+        },
+        "name": "Negative edge",
+        "output": "All distances recovered"
+      }
+    ],
+    "id": "johnson",
+    "invariant": "A super-source reaches every vertex. Successful potentials make every reweighted arc nonnegative.",
+    "question": "Why does the isolated cycle stop all-pairs search?"
+  }
+]

@@ -153,3 +153,12 @@ main[data-clrs-book="contents"] .mod-doc > section > ul > li { padding: 5px 0; }
     .clrs-book-pagination strong { font-size: 1rem; overflow-wrap: anywhere; }
     .clrs-book-colophon { margin-top: 36px; padding-top: 32px; }
 }
+
+/* One static link per featured section. The trace lives on its own page. */
+.code-content a.clrs-replay {
+    display: inline-block;
+    margin: .3rem 0 .9rem;
+    font: 600 .9rem/1.5 var(--verso-structure-font-family);
+    color: var(--clrs-green);
+    text-underline-offset: .22em;
+}

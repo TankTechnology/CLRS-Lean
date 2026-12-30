@@ -16,6 +16,10 @@ from scripts.lean_source import strip_lean_comments_and_strings
 
 CHECK_COMMANDS = [
     ("scripts/check_english_only.py",),
+    ("scripts/check_experiment_sections.py",),
+    ("scripts/test_check_experiment_sections.py",),
+    ("scripts/check_experiments.py",),
+    ("scripts/test_experiments.py",),
     ("scripts/check_edition_map.py",),
     ("scripts/test_check_edition_map.py",),
     ("scripts/check_progress_csv.py", "--check-dashboard"),

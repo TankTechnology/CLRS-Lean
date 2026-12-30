@@ -28,12 +28,12 @@ AUDITED_WORKFLOW_MIGRATIONS = {
     (AUDITED_WORKFLOW_MIGRATION[0], PRE_PIN_RENDER_WORKFLOW),
     (AUDITED_WORKFLOW_MIGRATION[1], PRE_PIN_RENDER_WORKFLOW),
 }
-# The Ubuntu 24.04 browser runner change requires a full build.
-AUDITED_RENDER_WORKFLOW = '183b1c1d73e5682f5d01204349f0fe04910af831149f5a0b6fd229d08f874bb5'
+# The experiment verification steps require a full build before any reuse.
+AUDITED_RENDER_WORKFLOW = '35fbcca87d6131c8c2d6fc8cc24b3a7d25ede338c885fa2899f5be1ba1ea54cc'
 PRESENTATION = {
     'book_presentation.py', 'prepare_literate_site.py', 'optimize_literate_html.py',
     'reader_layout.py', 'inline_chapter_sections.py', 'literate_navigation.py',
-    'reader_implementation.py', 'proof_index.py',
+    'reader_implementation.py', 'proof_index.py', 'experiment_pages.py',
     'prepare_search_assets.py', 'search_categories.py', 'generate_sitemap.py',
 }
 BENIGN_SCRIPTS = {'check_repository.py', 'check_reader_site.py', 'audit_reader_book.py',
@@ -71,7 +71,8 @@ def classify_paths(paths):
     mode = 'assets'
     for path in paths:
         p = PurePosixPath(path)
-        if p.suffix == '.lean':
+        # Only full builds regenerate and compare the experiment evidence in Lean.
+        if p.suffix == '.lean' or (path.startswith('docs/experiments/') and p.suffix != '.md'):
             return 'full'
         if asset_path(path):
             continue

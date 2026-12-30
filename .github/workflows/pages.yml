@@ -110,6 +110,10 @@ jobs:
         if: needs.plan.outputs.mode == 'full'
         run: lake build :literate
 
+      - name: Verify executable examples against this build
+        if: needs.plan.outputs.mode == 'full'
+        run: python3 scripts/check_experiments.py --lean
+
       - name: Plan four balanced chapter-affine shards
         if: needs.plan.outputs.mode == 'full'
         run: |
@@ -320,6 +324,7 @@ jobs:
           trap 'kill "$preview_pid"' EXIT
           python3 scripts/smoke_reader_site.py --base-url http://127.0.0.1:8765/
           python3 scripts/smoke_reader_book.py --base-url http://127.0.0.1:8765/
+          python3 scripts/smoke_experiments.py --base-url http://127.0.0.1:8765/
 
       - name: Record deployed revisions
         run: |
@@ -383,6 +388,7 @@ jobs:
           trap 'kill "$preview_pid"' EXIT
           python3 scripts/smoke_reader_site.py --base-url http://127.0.0.1:8765/
           python3 scripts/smoke_reader_book.py --base-url http://127.0.0.1:8765/
+          python3 scripts/smoke_experiments.py --base-url http://127.0.0.1:8765/
 
       - name: Record and pack verified website
         run: |

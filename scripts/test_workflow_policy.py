@@ -38,6 +38,15 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn("lake env python3 scripts/check_contract_uses.py --jobs 2\n", workflow)
         self.assertIn("scripts/check_lean_tests.py --all --shard", workflow)
 
+    def test_experiments_are_checked_before_publishing(self) -> None:
+        for workflow in WORKFLOWS:
+            self.assertIn("python3 scripts/check_experiments.py --lean", workflow.read_text())
+        pages = PAGES.read_text()
+        for job, following in (("merge", "refresh"), ("refresh", "deploy")):
+            steps = pages[pages.index(f"\n  {job}:"):pages.index(f"\n  {following}:")]
+            self.assertLess(steps.index("python3 scripts/smoke_experiments.py"),
+                            steps.index("Record and pack" if job == "refresh" else "Record deployed"))
+
     def test_pages_uses_four_stage_parallel_pipeline(self) -> None:
         pages = PAGES.read_text(encoding="utf-8")
         for job in ("plan:", "prepare:", "render:", "merge:", "refresh:", "deploy:"):
