@@ -1,0 +1,49 @@
+{
+  "experiment": {
+    "insertion-sort": {"values":[9,2,4,2,1]},
+    "merge-sort": {"values":[9,2,4,2,1]},
+    "heap-sort": {"values":[9,2,4,2,1]},
+    "quick-sort": {"values":[9,2,4,2,1],"schedule":"varied"},
+    "counting-sort": {"values":[3,2,1,2],"maxKey":3},
+    "select": {"values":[9,2,4,2,1],"rank":1},
+    "randomized-select": {"values":[9,2,4,2,1],"rank":1,"schedule":"first"},
+    "rod-cutting": {"values":[1,5,8,9]},
+    "lcs": {"left":[1,2,3],"right":[2,1,3]},
+    "offline-cache": {"values":[8,3,8,1]},
+    "stack": {"commands":[["push",5],["push",2],["multipop",2]]},
+    "btree-search": {"key":7},
+    "priority-queue": {"commands":[["insert",6],["maximum"],["extract"]]},
+    "dictionary": {"hash":"collision","commands":[["insert",4],["insert",8],["erase",4],["contains",8]]},
+    "kmeans": {"points":[[1,1],[1,1],[0,1]],"centers":[[0,1],[2,1]],"iterations":3}
+  },
+  "graph": {
+    "dijkstra": {"n":4,"source":0,"edges":[[0,1,8],[0,2,2],[2,1,1]]},
+    "bellman-ford": {"n":4,"source":0,"edges":[[0,1,8],[0,2,2],[2,1,1]]},
+    "johnson": {"n":4,"edges":[[0,1,3],[0,2,1],[1,2,-6],[2,3,2]]},
+    "prim": {"n":4,"source":0,"edges":[[2,3,1],[1,3,1],[0,2,1],[0,1,1]]},
+    "kruskal": {"n":4,"edges":[[2,3,1],[1,3,1],[0,2,1],[0,1,1]]}
+  },
+  "traversal": {
+    "bfs": {"n":5,"edges":[[0,1],[0,2],[1,3],[2,3]],"source":0},
+    "dfs": {"n":4,"edges":[[0,1],[0,2],[1,3],[2,3]]},
+    "topological-sort": {"n":4,"edges":[[0,1],[1,3],[0,2]]},
+    "scc": {"n":4,"edges":[[0,1],[1,0],[1,2],[2,3],[3,2]]},
+    "dag-shortest": {"n":3,"edges":[[0,1,4],[1,2,-2],[0,2,6]],"source":0},
+    "floyd-warshall": {"n":3,"edges":[[0,1,4],[1,2,-2],[0,2,6]]}
+  },
+  "flow": {
+    "edmonds-karp": {"n":4,"source":0,"sink":3,"edges":[[0,1,3],[0,2,2],[1,2,1],[1,3,2],[2,3,3]]},
+    "matching": {"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},
+    "hungarian": {"costs":[[4,1,3],[2,0,5],[3,2,2]]}
+  },
+  "strings": {
+    "naive-search": {"text":"ababa","pattern":"aba"},
+    "kmp": {"text":"ababa","pattern":"aba"}
+  },
+  "matrix": {
+    "classical-product": {"a":[[1,2],[3,4]],"b":[[5,6],[7,8]]},
+    "strassen": {"a":[[1,2],[3,4]],"b":[[5,6],[7,8]]},
+    "lup": {"a":[[0,2],[1,3]],"b":[1,2]},
+    "inverse": {"a":[[0,2],[1,3]]}
+  }
+}

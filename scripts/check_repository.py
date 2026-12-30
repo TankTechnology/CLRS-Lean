@@ -16,6 +16,8 @@ from scripts.lean_source import strip_lean_comments_and_strings
 
 CHECK_COMMANDS = [
     ("scripts/check_english_only.py",),
+    ("scripts/check_storage.py",),
+    ("scripts/test_storage.py",),
     ("scripts/check_experiment_sections.py",),
     ("scripts/test_check_experiment_sections.py",),
     ("scripts/check_experiments.py",),

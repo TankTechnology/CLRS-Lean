@@ -1,0 +1,27 @@
+role,entries,declaration,claim
+Agreement,select randomized-select,CLRS.Experiments.selection_agrees,Every valid rank has the same value for any schedule including on lists with repeated keys.
+Agreement,prim kruskal,CLRS.Experiments.Traversal.prim_kruskal,On a connected input the minimum total weights agree. Ties can produce different edge sets.
+Agreement,dijkstra bellman-ford,CLRS.Experiments.Traversal.dijkstra_bellmanFord,Nonnegative arcs give identical distances including unreachable vertices. Predecessors may differ.
+Agreement,johnson floyd-warshall,CLRS.Experiments.Traversal.johnson_floyd,Both algorithms return the same distance matrix or both reject a negative cycle anywhere in the graph.
+Agreement,matching,CLRS.Experiments.Bipartite.direct_agrees,Exhaustive search over valid edge subsets agrees with the cardinality from integral flow.
+Agreement,naive-search rabin-karp dfa-search kmp suffix-search,CLRS.Experiments.Strings.agree,All five searches return the same increasing offsets. Rabin–Karp requires a positive modulus.
+Agreement,classical-product strassen,CLRS.Experiments.Linear.products_agree,The decoded products and the padding and cropping copy counts agree for integer squares.
+Soundness,dijkstra bellman-ford dag-shortest,CLRS.Experiments.Graph.check_sound,Passing the path and edge checks certifies shortest distances.
+Acceptance,dijkstra,CLRS.Experiments.Graph.dijkstraRun_checked,Dijkstra produces an accepted row on nonnegative networks.
+Soundness,edmonds-karp,CLRS.Experiments.EK.check_sound,A feasible flow and a tight cut certify maximum flow.
+Acceptance,edmonds-karp,CLRS.Experiments.EK.edmondsKarp_checked,The returned flow and cut pass the checker.
+Soundness,matching,CLRS.Experiments.Bipartite.check_sound,A matching and an equally large vertex cover certify maximum cardinality.
+Acceptance,matching,CLRS.Experiments.Bipartite.matching_checked,The returned edges and cover pass the checker.
+Soundness,hungarian,CLRS.Experiments.Assignment.check_sound,A perfect matching and feasible dual labels with equal objectives certify minimum cost.
+Acceptance,hungarian,CLRS.Experiments.Assignment.hungarian_checked,The returned assignment and labels pass the checker.
+Projection,dijkstra,CLRS.Experiments.Graph.dijkstraRun_frames,The tentative distances satisfy the invariant after each settlement.
+Projection,bellman-ford,CLRS.Experiments.Graph.BF.frames_refine,The distance rows follow the relaxation rounds. The final scan label summarizes the result.
+Projection,kmp,CLRS.Experiments.Strings.kmp_state,Each boundary shows the longest pattern prefix that ends at that position.
+Projection,kmeans,CLRS.Experiments.Lloyd.execute_spec,The objective history follows the chapter iteration from the supplied initial state.
+Projection,lup,CLRS.Experiments.Linear.factor_valid,Each pivot event records a valid choice in its active column. The remaining frames summarize the solve.
+Accounting,lup,CLRS.Experiments.Linear.factor_charges,Pivot event charges sum to factorization work. The solve adds its own charge.
+Accounting,strassen,CLRS.Experiments.Linear.stages_exact,The per-level charges sum to the scalar operation count.
+Distribution,shuffle,CLRS.Experiments.shuffle_uniform,Uniform schedules give each permutation the same probability.
+Projection,floyd-warshall,CLRS.Experiments.Traversal.Floyd.frames,The matrices show the initial state and the table after each successive pivot.
+Accounting,bfs,CLRS.Experiments.Traversal.bfs_queue,Including the initial source there are equally many enqueues and dequeues. Together they cost at most twice the number of vertices in abstract queue operations.
+Accounting,edmonds-karp,CLRS.Experiments.EK.edmondsKarp_sparse_work,With n vertices and m positive arcs there are at most 2mn augmentations. Including the final search gives at most (2mn + 1)n³ dense residual probes.

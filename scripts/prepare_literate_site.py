@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import re
 import shutil
@@ -68,12 +69,39 @@ def prepare_hover_assets(site: Path) -> None:
             json.dumps(entries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+# Only plain, anonymous punctuation in Lean blocks can lose its inert wrapper.
+# Anchors, bindings, hovers, diagnostic markup and escaped token text remain intact.
+INERT_TOKEN = re.compile(
+    r'<span class="(?:punctuation (?:bracket|operator|separator)|built-in delim) token">([^<>]*)</span>')
+VERSO_STYLE = re.compile(r'<style>(\s*\.hl\.lean\s*\{.*?)</style>', re.S)
+
+
+def share_stylesheet(text: str, site: Path) -> str:
+    """Verso pages use a root base URL. Share identical, URL-independent rules in place."""
+    if '<base href=' not in text:
+        return text
+
+    def replace(match):
+        body = match[1]
+        if 'url(' in body.lower() or '@import' in body.lower():
+            return match[0]
+        digest = hashlib.sha256(body.encode()).hexdigest()[:20]
+        path = site / f'verso-code-{digest}.css'
+        if not path.exists():
+            path.write_text(body)
+        return f'<link rel="stylesheet" href="{path.name}">'
+
+    head, end, rest = text.partition('</head>')
+    return VERSO_STYLE.sub(replace, head) + end + rest if end else text
+
+
 def prepare_reader_html(text: str) -> str:
     """Trim inert markup before combining sections into the long chapter pages."""
     def compact_block(match: re.Match[str]) -> str:
         block = match.group()
         if 'class="has-info' in block or '<script' in block or '<style' in block:
             return block
+        block = INERT_TOKEN.sub(r'\1', block)
         return WHITESPACE_SPAN.sub(r'\1', block)
 
     def replace_hover(match: re.Match[str]) -> str:
@@ -160,6 +188,7 @@ def prepare_site(
             route = route[:-len("index.html")] or "./"
         text = html_file.read_text(encoding="utf-8")
         updated = book_metadata(reader_chrome(prepare_reader_html(text), route), base_url)
+        updated = share_stylesheet(updated, destination)
         if updated != text:
             html_file.write_text(updated, encoding="utf-8")
 

@@ -10,7 +10,7 @@ From the repository root, build the library once and send JSON to the
 [local runner](../../scripts/run_graph.lean).
 
 ```sh
-lake build CLRSLean.Experiments.Graph
+lake build CLRSLean.Experiments
 lake env lean --run scripts/run_graph.lean <<'JSON'
 {
   "algorithm": "dijkstra", "n": 5, "source": 0,
@@ -39,7 +39,9 @@ optimality theorems assume connectivity. The runner rejects an empty
 undirected graph.
 
 A single request produces one JSON object. Send an array for several
-requests in one process. Invalid requests return `status = invalid` and
+requests in one process. The limits are 64 vertices, 512 edges per graph,
+64 requests, 65,536 input bytes and eight nesting levels. Integers have
+at most 32 decimal digits and no exponent. Invalid requests return `status = invalid` and
 an error message. The process exits with status 2 if any request is
 invalid. Negative cycles and disconnectedness are algorithm outcomes.
 
@@ -123,9 +125,21 @@ certificate checking, serialization and machine arithmetic costs.
 and `links_preserves` recover the original lists and weights after
 successful parsing. The JSON adapter is tested separately.
 
+## Compare the results
+
+The [comparison theorems](../../src/CLRSLean/Experiments/Traversal/Compare.lean)
+establish identical shortest distances for Dijkstra and Bellman–Ford on
+nonnegative inputs. Johnson agrees with [Floyd–Warshall](traversal.md)
+on all signed networks, including the decision to report a negative cycle.
+Prim and Kruskal produce the same optimal weight on connected inputs.
+The reader presents Prim in growth order and Kruskal in input-ID order
+after selection. For Kruskal it instantiates the proven inequality
+`α(n) ≤ n + 2` to obtain a computable upper bound in the replay.
+
 ## Reproduce the checks
 
 ```sh
+lake build CLRSLean.Audit.Axioms
 lake env lean tests/ExperimentsGraph.lean
 python3 scripts/test_run_graph.py
 ```

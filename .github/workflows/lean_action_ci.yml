@@ -18,8 +18,22 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Report tracked file sizes since the previous commit
+        run: |
+          if git rev-parse --verify --quiet HEAD^ >/dev/null; then
+            python3 scripts/check_storage.py --base HEAD^
+          else
+            python3 scripts/check_storage.py
+          fi
       - name: Check repository metadata
         run: python3 scripts/check_repository.py
+      - name: Identify the committed toolchain, dependencies and renderer patches
+        id: cache-identity
+        run: |
+          fingerprint=$(python3 scripts/site_deploy.py cache-key)
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
       - name: Restore CLRSLean build cache
         id: restore-build-cache
         uses: actions/cache/restore@v5
@@ -27,10 +41,17 @@ jobs:
           path: |
             .lake/build/lib/lean/CLRSLean
             .lake/build/lib/lean/CLRSLean.*
-          key: clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
+            .lake/build/ir/CLRSLean.c
+            .lake/build/ir/CLRSLean.c.hash
+            .lake/build/ir/CLRSLean/**/*.c
+            .lake/build/ir/CLRSLean/**/*.c.hash
+          key: clrslean-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
           restore-keys: |
-            clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-
+            clrslean-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-
       - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+          use-mathlib-cache: true
       - name: Save CLRSLean build cache
         if: steps.restore-build-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
@@ -38,7 +59,13 @@ jobs:
           path: |
             .lake/build/lib/lean/CLRSLean
             .lake/build/lib/lean/CLRSLean.*
-          key: clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
+            .lake/build/ir/CLRSLean.c
+            .lake/build/ir/CLRSLean.c.hash
+            .lake/build/ir/CLRSLean/**/*.c
+            .lake/build/ir/CLRSLean/**/*.c.hash
+          key: clrslean-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
+      - name: Check cold and warm Lake builds in isolated fixtures
+        run: python3 scripts/test_storage.py --lake
       - name: Audit every project theorem and check chapter trust files
         run: python3 scripts/check_v1_trust_gate.py
       - name: Recompute the experiment catalog, proofs and recorded examples
@@ -68,13 +95,25 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
+      - name: Identify the committed toolchain, dependencies and renderer patches
+        id: cache-identity
+        run: |
+          fingerprint=$(python3 scripts/site_deploy.py cache-key)
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
       - name: Restore compiled project
         uses: actions/cache/restore@v5
         with:
           path: |
             .lake/build/lib/lean/CLRSLean
             .lake/build/lib/lean/CLRSLean.*
-          key: clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
+            .lake/build/ir/CLRSLean.c
+            .lake/build/ir/CLRSLean.c.hash
+            .lake/build/ir/CLRSLean/**/*.c
+            .lake/build/ir/CLRSLean/**/*.c.hash
+          key: clrslean-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
       - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+          use-mathlib-cache: true
       - name: Elaborate standalone tests
         run: python3 scripts/check_lean_tests.py --all --shard ${{ matrix.shard }}/4

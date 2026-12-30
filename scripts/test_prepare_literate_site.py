@@ -78,6 +78,35 @@ class PrepareLiterateSiteTests(unittest.TestCase):
         actual = preparer.prepare_reader_html(other + block + token + space + '</code>')
         self.assertEqual(actual, other + block + token + '  \n\t</code>')
 
+    def test_share_only_identical_self_contained_code_styles(self):
+        preparer = load_preparer()
+        rules = ".hl.lean { color: green }"
+        page = '<head><base href="../"><style>' + rules + '</style></head>'
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            shared = preparer.share_stylesheet(page, site)
+            self.assertEqual(shared, preparer.share_stylesheet(page, site))
+            nested = preparer.share_stylesheet(page.replace('../', '../../'), site)
+            sheet, = site.glob('verso-code-*.css')
+            self.assertIn(f'href="{sheet.name}"', nested)
+            self.assertIn(f'href="{sheet.name}"', shared)
+            self.assertEqual(sheet.read_text(), rules)
+            for unsafe in (page.replace('<base href="../">', ''),
+                           page.replace('green', 'url(asset)'),
+                           page.replace('green', '@import other')):
+                self.assertEqual(preparer.share_stylesheet(unsafe, site), unsafe)
+            self.assertNotEqual(shared, preparer.share_stylesheet(page.replace('green', 'red'), site))
+
+    def test_keep_tokens_with_anchors_or_diagnostics(self):
+        preparer = load_preparer()
+        block = '<code class="hl lean block">'
+        token = '<span class="punctuation operator token">&lt;</span>'
+        anchor = token.replace('span class', 'span id="keep" class')
+        anchor += token.replace('span class', 'span data-binding="2" class')
+        warning = block + '<span class="has-info warning">' + token + '</span></code>'
+        self.assertEqual(preparer.prepare_reader_html(token + warning + block + anchor + token + '</code>'),
+                         token + warning + block + anchor + '&lt;</code>')
+
     def test_parallel_algorithm_index_keeps_its_anchor_and_links_to_both_sections(self) -> None:
         preparer = load_preparer()
         chapter = "CLRSLean.FourthEdition.Chapter_26"

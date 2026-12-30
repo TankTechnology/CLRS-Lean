@@ -29,7 +29,7 @@ AUDITED_WORKFLOW_MIGRATIONS = {
     (AUDITED_WORKFLOW_MIGRATION[1], PRE_PIN_RENDER_WORKFLOW),
 }
 # The experiment verification steps require a full build before any reuse.
-AUDITED_RENDER_WORKFLOW = '35fbcca87d6131c8c2d6fc8cc24b3a7d25ede338c885fa2899f5be1ba1ea54cc'
+AUDITED_RENDER_WORKFLOW = '632ba581d1755b78956ee557e3d86eae082e28dac05eccf4f1c614c5437252d5'
 PRESENTATION = {
     'book_presentation.py', 'prepare_literate_site.py', 'optimize_literate_html.py',
     'reader_layout.py', 'inline_chapter_sections.py', 'literate_navigation.py',
@@ -174,15 +174,23 @@ def raw_format(artifacts):
     return None
 
 
-def compiled_cache_keys(caches, sha):
-    """Exact main-branch caches produced at a verified source revision only."""
-    keys = {record.get('key', '') for record in caches
-            if record.get('ref') == 'refs/heads/main' and record.get('size_in_bytes', 0) > 0}
-    patterns = {'lake_cache_key': rf'lake-Linux-X64-[0-9a-f]{{64}}-[0-9a-f]{{64}}-{sha}',
-                'literate_cache_key': rf'verso-literate-Linux-[0-9a-f]{{64}}-{sha}'}
-    found = {field: next((key for key in sorted(keys) if re.fullmatch(pattern, key)), None)
-             for field, pattern in patterns.items()}
-    return found if all(found.values()) else None
+def cache_fingerprint(root, revision='HEAD'):
+    """Hash the committed modes, blob IDs and paths used by both CI producers."""
+    tree = subprocess.check_output(
+        ['git', 'ls-tree', '-rz', revision, '--', 'lean-toolchain', 'lake-manifest.json',
+         'lakefile.lean', 'patches/', 'scripts/apply_verso_patch.py'], cwd=root)
+    return hashlib.sha256(tree).hexdigest()
+
+
+def compiled_cache_keys(root, caches, sha):
+    """Both caches must match the verified revision and the Pages runner platform."""
+    keys = {record['key'] for record in caches
+            if record.get('ref') == 'refs/heads/main' and isinstance(record.get('key'), str)
+            and isinstance(record.get('size_in_bytes'), int) and record['size_in_bytes'] > 0}
+    suffix = f'Linux-X64-{cache_fingerprint(root, sha)}-{sha}'
+    expected = {'lake_cache_key': f'verso-renderer-{suffix}',
+                'literate_cache_key': f'verso-literate-{suffix}'}
+    return expected if keys.issuperset(expected.values()) else None
 
 
 def create_plan(root, requested, github):
@@ -193,7 +201,8 @@ def create_plan(root, requested, github):
                 baseline_run_id=None, baseline_sha=None, site_artifact=None)
     if requested == 'full':
         return full
-    plan, raw, render, caches = None, None, None, None
+    plan, raw, render = None, None, None
+    candidates = {}
     for run in github.runs():
         try:
             sha = validate_run(root, run)
@@ -207,14 +216,7 @@ def create_plan(root, requested, github):
             render = dict(mode='render',
                           reason=f'Re-render trusted compiled inputs from main run {run["id"]} without Lean',
                           head_sha=head, inputs_run_id=run['id'], inputs_sha=sha)
-        if render is None:
-            if caches is None:
-                caches = github.caches()
-            keys = compiled_cache_keys(caches, sha)
-            if keys:
-                render = dict(mode='render', inputs_source='cache', **keys,
-                              reason=f'Re-render exact compiled caches from main run {run["id"]} without recompiling book proofs',
-                              head_sha=head, inputs_run_id=run['id'], inputs_sha=sha)
+        candidates.setdefault(sha, run['id'])
         if mode == 'render':
             continue
         fmt = raw_format(artifacts)
@@ -236,6 +238,15 @@ def create_plan(root, requested, github):
         return plan
     if render:
         return render
+    # The cache API is only necessary when all compatible archives have expired.
+    if candidates:
+        caches = github.caches()
+        for sha, run_id in candidates.items():
+            keys = compiled_cache_keys(root, caches, sha)
+            if keys:
+                return dict(mode='render', inputs_source='cache', **keys,
+                            reason=f'Re-render exact compiled caches from main run {run_id} without Lean',
+                            head_sha=head, inputs_run_id=run_id, inputs_sha=sha)
     reason = 'No unexpired compatible ancestor artifacts (including compiled inputs); full Lean build required'
     if requested == 'refresh':
         raise DeployError(reason)
@@ -365,22 +376,41 @@ def raw_provenance(root, raw, fallback):
                 compiled_sha=checked_revision(root, record['compiled_sha'], 'render', 'compiled'))
 
 
+def validate_cached_inputs(root):
+    """Reject links anywhere along cached paths before copying or running anything."""
+    renderer, data = root / RENDERER, root / '.lake/build/literate'
+    for path in (renderer, data):
+        if path.resolve() != root.resolve() / path.relative_to(root):
+            raise DeployError(f'Unsafe cached path: {path}')
+    if not renderer.is_file() or not renderer.stat().st_size or not data.is_dir():
+        raise DeployError('Compiled cache lacks renderer or literate JSON inputs')
+    has_json = False
+    for path in data.rglob('*'):
+        if path.is_symlink() or not (path.is_dir() or path.is_file()):
+            raise DeployError(f'Unsafe cached path: {path}')
+        if path.is_file() and path.suffix == '.json':
+            if not path.stat().st_size:
+                raise DeployError(f'Empty cached input: {path}')
+            has_json = True
+    if not has_json:
+        raise DeployError('Compiled cache lacks literate JSON inputs')
+
+
 def restore_inputs(root, plan, github, temp):
     """Restore only a validated ancestor artifact into an isolated directory."""
     artifacts = validate_plan_run(root, plan, 'inputs', github)
     if plan.get('inputs_source') == 'cache':
-        keys = compiled_cache_keys(github.caches(), plan['inputs_sha'])
+        keys = compiled_cache_keys(root, github.caches(), plan['inputs_sha'])
         if keys is None or any(plan.get(key) != value for key, value in keys.items()):
             raise DeployError('Exact compiled caches expired or differ from the plan')
         for key, env in [('lake_cache_key', 'CLRS_RESTORED_LAKE_CACHE'),
                          ('literate_cache_key', 'CLRS_RESTORED_JSON_CACHE')]:
             if os.environ.get(env) != plan[key]:
                 raise DeployError('Compiled cache refresh requires exact CI cache restoration')
+        validate_cached_inputs(root)
         inputs = temp / 'inputs'
         for relative in ('.lake/build/literate', RENDERER):
             source, destination = root / relative, inputs / relative
-            if source.is_symlink() or not source.exists():
-                raise DeployError(f'Compiled cache lacks a regular input: {relative}')
             destination.parent.mkdir(parents=True, exist_ok=True)
             if source.is_dir():
                 shutil.copytree(source, destination)
@@ -565,6 +595,7 @@ def refresh(root, plan, site, github, raw_output=None, inputs_output=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
+    cache_parser = commands.add_parser('cache-key')
     plan_parser = commands.add_parser('plan')
     plan_parser.add_argument('--mode', choices=['auto', 'refresh', 'full'], default='auto')
     plan_parser.add_argument('--output', type=Path, required=True)
@@ -577,11 +608,14 @@ def main():
     refresh_parser.add_argument('--site', type=Path, required=True)
     refresh_parser.add_argument('--raw-output', type=Path)
     refresh_parser.add_argument('--inputs-output', type=Path)
-    for subparser in (plan_parser, refresh_parser, inputs_parser):
+    for subparser in (cache_parser, plan_parser, refresh_parser, inputs_parser):
         subparser.add_argument('--repo-root', type=Path, default=Path.cwd())
     args = parser.parse_args()
     root = args.repo_root.resolve()
     try:
+        if args.command == 'cache-key':
+            print(cache_fingerprint(root))
+            return 0
         github = None if args.command == 'plan' and args.mode == 'full' else GitHub(root)
         if args.command == 'plan':
             plan = create_plan(root, args.mode, github)

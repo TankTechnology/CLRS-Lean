@@ -89,11 +89,23 @@ class ExperimentRunnerTest(unittest.TestCase):
         self.assertEqual(len(table["frames"]), len(operations))
         self.assertEqual(table["frames"][2]["cells"][0], "Hash 3")
 
+    def test_lloyd(self):
+        result = self.sample("kmeans", points=[[1, 1], [1, 1], [0, 1]],
+                             centers=[[0, 1], [2, 1]], iterations=3)
+        self.assertEqual([f["cells"][0] for f in result["frames"]], ["2", "2/3", "0", "0"])
+        self.assertEqual(result["metric"]["count"], 42)
+        no_step = self.sample("kmeans", points=[[-1, 3]], centers=[[0, 1]], iterations=0)
+        self.assertEqual(no_step["metric"]["count"], 0)
+        self.assertEqual(no_step["frames"][0]["cells"], ["1/9"])
+
     def test_invalid_input(self):
         for source in (
             "{",
             "[]",
             " " * 4097,
+            '{"algorithm":"kmeans","points":[],"centers":[],"iterations":0}',
+            '{"algorithm":"kmeans","points":[[2,0]],"centers":[[0,1]],"iterations":1}',
+            '{"algorithm":"kmeans","points":[],"centers":[[0,1]],"iterations":33}',
             '{"algorithm":"counting-sort","values":[4],"maxKey":3}',
             '{"algorithm":"quick-sort","values":[1],"schedule":"random"}',
             '{"algorithm":"stack","commands":[["pop",2]]}',

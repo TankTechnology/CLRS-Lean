@@ -41,8 +41,8 @@ docs/workflows/chapter-workflow.md    maintainer workflow notes
 ## Deployment Path
 
 The manual Pages workflow defaults to `mode=auto`. Before installing Lean it
-compares the current commit with a successful `main` deployment that still has
-a reusable artifact:
+compares the current commit with successful `main` deployments and checks
+for compatible artifacts or exact compiled caches.
 
 | Changes | Selected path | Work performed |
 | --- | --- | --- |
@@ -53,8 +53,9 @@ a reusable artifact:
 
 The asset path preserves proof-page HTML byte-for-byte. Deleted owned assets are
 removed. All refresh paths retain the reader checks and Chromium smoke tests.
-Reuse requires an ancestor commit, the same workflow and repository, a successful
-`main` run, an unexpired artifact, and a matching embedded revision. Renames are
+Reuse requires an ancestor commit, the same workflow and repository, and a
+successful `main` run. The planner validates archive revisions and checks cache
+provenance separately. Renames are
 checked as deletion plus addition, so moving a file cannot bypass classification.
 Workflow edits also require a full build. The September 14 routing and
 render-only migrations have narrow exceptions pinned to exact old/new workflow
@@ -69,33 +70,102 @@ gh workflow run pages.yml --ref main -f mode=refresh
 gh workflow run pages.yml --ref main -f mode=full
 ```
 
-`reader-site` stores prepared pages and `literate-raw` stores raw rendered pages
-for 90 days. Normal asset refreshes download only the prepared pages. Presentation
-refreshes also retain their reused raw snapshot. Expired or missing raw data can
-require a full rebuild for presentation changes; a still-valid prepared site is
-enough for asset changes. Download or provenance errors fail visibly rather than
-quietly launching an expensive build.
+## Storage and recovery
 
-`literate-inputs` retains the compiled JSON and renderer for 90 days. A render
-refresh replans these inputs against the current configuration and uses four
-separate matrix runners. Lean setup, dependency downloads and compilation are
-skipped. `compiled-revision.txt`, `content-revision.txt`, and `revision.txt`
-identify the original compilation, current raw rendering, and published site
-respectively. The local `site_deploy.py refresh` fallback renders sequentially
-to bound memory use; CI runs the four shards in parallel.
-If an older compiled-input archive has expired, the planner can recover the
-exact Lake and literate-JSON caches keyed to the same verified `main` revision.
-Both exact cache hits are required; pull-request caches, other revisions,
-partial hits, and changed Lean sources are rejected. This recovery preserves
-the compiled proofs and republishes the inputs with the longer retention period.
-Older Lake caches can predate the renderer executable. In that recovery case
-only, CI installs the pinned toolchain and builds the explicit
-`verso-literate-html` target. It never runs `lake build :literate` or a project
-build on the render path; the book's compiled JSON is restored unchanged.
+The following retention periods apply to new uploads. Existing artifacts
+expire on their original schedules. These settings leave the provider's storage
+limits and billing configuration unchanged.
 
-The first refresh can bootstrap from the previous workflow's `github-pages`
-artifact and, while available, its four shards and immutable inputs. Subsequent
-refreshes use the longer-lived archives. The existing full-build path is:
+| Payload | Previous retention | Current retention | Purpose |
+| --- | ---: | ---: | --- |
+| `reader-site` | 90 days | 30 days | Reuse a verified site for asset changes |
+| `literate-raw` | 90 days | 14 days | Reassemble the reader after presentation changes |
+| `literate-inputs` | 90 days | 14 days | Re-render from compiled JSON and the patched executable |
+| Plan, four shard outputs and Pages deployment artifact | 1 day | 1 day | Transfer between jobs in one workflow |
+
+The planner prefers a compatible site and raw pages when available. An asset
+refresh needs only a verified site. If a presentation refresh has lost its
+raw HTML, a compatible input archive can still rebuild the pages. A render
+refresh replans four shards with the current configuration and skips Lean
+setup and compilation. Local rendering runs sequentially to bound memory use.
+The site records the original compilation in `compiled-revision.txt`, the raw
+rendering in `content-revision.txt` and the published commit in `revision.txt`.
+
+### Cache identity and recovery
+
+The preparation job packages the patched executable with its JSON inputs.
+Each of the four render jobs unpacks that archive and runs the executable
+directly, including on full builds. Only the preparation job needs Lean
+and Mathlib in the Pages workflow.
+
+Each full build can populate three narrowly scoped caches. Lean CI and Pages
+share the `clrslean-build` key for compiled project modules. Pages also stores
+`verso-literate` for the JSON tree and `verso-renderer` for the patched executable.
+Lake checks for the generated C files before replaying a module. The project
+cache includes these files and their hashes alongside the compiled Lean files.
+It excludes per-module setup JSON. Run `python3 scripts/test_storage.py --lake`
+to build a small project, restore only the cache paths into a fresh directory,
+check that both modules replay, then confirm a changed source recompiles.
+
+No job saves the entire Lake directory. Existing exact hits skip the associated
+save. Standalone test shards only restore the project cache. A full build may
+use a project or JSON prefix hit to accelerate an incremental build. Lake
+still checks the sources, and orphan JSON is pruned before saving.
+
+Each key includes the runner OS, architecture, a fingerprint of the committed
+toolchain, lockfile, Lake configuration, patch files and patch script, and the
+source commit. `python3 scripts/site_deploy.py cache-key` prints the fingerprint
+without contacting GitHub. The planner consults the cache inventory for
+recovery only after compatible archives are exhausted. Recovery requires
+both exact Linux x64 keys for the renderer and JSON from the same verified
+`main` revision. CI rechecks the matched keys, the run and the restored files
+before packaging. A partial match, a different ref, an expired entry or a
+link inside a cached input stops recovery. Older whole-Lake caches cannot
+satisfy this check.
+
+If all compatible inputs are missing, `auto` selects a full build and
+`refresh` stops. A provenance error, download failure or expiration after
+planning stops that run. Replan to use another compatible ancestor. To
+restore a known version, revert the affected sources, check the selected
+ancestor and revision files, then run the same reader validation. An exact
+revert can reuse that version's verified archive. If the previous artifacts
+have expired, use a full build of the reverted tree.
+
+### Measuring the budget
+
+```sh
+python3 scripts/check_storage.py --base HEAD^
+python3 scripts/check_storage.py --site _site
+python3 scripts/check_storage.py --actions /tmp/usage.json
+```
+
+The first command reports changed tracked files in bytes, including removals
+with size zero. CI checks every tracked input. The default cap is 1 MiB per
+file. Reviewed book media under `docs/branding/`, `docs/literate/assets/`
+and `docs/releases/assets/` have a 4 MiB cap. Keep build directories, binary
+outputs, archives, logs and symbolic links outside the tracked tree.
+
+The site check sums the logical lengths of regular files after recording all
+three revisions. It rejects links, reports the largest directories and compares
+the result with a 650 MiB project target. Above 750 MiB it warns. Above
+850 MiB it blocks packaging for review on both full and refresh paths. The
+workflow reports compressed archive sizes separately before upload.
+
+The optional Actions report reads a JSON array containing the paginated cache
+and artifact API responses. It groups cache bytes by family and unexpired
+artifact bytes by name. Extra copies count distinct runs with the same archive
+digest and byte length. Missing digests or run IDs appear as unverifiable.
+Archive metadata can differ even when the unpacked files match. The report
+warns above the 7 GiB cache target. Inventory collection is read-only and
+advisory. A failure to collect statistics leaves all provenance and size checks
+in force.
+
+### Full build pipeline
+
+The cache policy change requires a full build before subsequent refreshes.
+For a compatible revision, the planner can recover from the `github-pages`
+artifact, four shards and immutable inputs while those are available.
+The full build follows these steps.
 
 ```text
 Lean literate source
@@ -107,6 +177,19 @@ Lean literate source
 -> one _site artifact
 -> one GitHub Pages deployment
 ```
+
+### Keeping the reader small
+
+The page preparer extracts repeated, self-contained Verso code styles
+to a stylesheet named by a digest of the rules. Each reference occupies
+the same position in the document head to preserve the cascade. A page
+without a base URL keeps its inline styles. Rules that use URL references
+or imports stay inline too.
+
+In Lean blocks, the preparer unwraps plain punctuation and delimiter
+spans while preserving their text. It retains attributes that carry names,
+anchors and hover data, and leaves blocks with diagnostics intact. The
+whole-book audit compares the visible code with compiled commands.
 
 ## Algorithm experiments
 

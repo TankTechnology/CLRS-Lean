@@ -1,5 +1,5 @@
 import CLRSLean.Experiments.Graph
-import Lean.Data.Json
+import CLRSLean.Experiments.JsonInput
 
 /-!
 # Local graph runner
@@ -52,6 +52,7 @@ private def dispatch (input : Json) : Except String Json := do
   let name ← input.getObjValAs? String "algorithm"
   let n ← input.getObjValAs? Nat "n"
   let raw ← (← input.getObjVal? "edges").getArr?
+  if n > 64 || raw.size > 512 then throw "At most 64 vertices and 512 edges are allowed."
   let edges ← raw.toList.mapM readEdge
   if edges.any (fun e => e.1 ≥ n || e.2.1 ≥ n) then throw "Invalid edge endpoint."
   if name == "prim" || name == "kruskal" then return ← tree name input n edges
@@ -86,12 +87,13 @@ private def runOne (input : Json) : Json × Bool :=
   | .error reason => (errorJson reason,false)
 
 def main : IO UInt32 := do
-  let input ← (← IO.getStdin).readToEnd
-  let (output,valid) := match Json.parse input with
+  let (output,valid) := match ← CLRS.Experiments.JsonInput.read with
     | .error msg => (errorJson msg,false)
     | .ok (.arr requests) =>
-      let runs := requests.map runOne
-      (Json.arr (runs.map Prod.fst),runs.all Prod.snd)
+      if requests.size > 64 then (errorJson "At most 64 requests are allowed.",false)
+      else
+        let runs := requests.map runOne
+        (Json.arr (runs.map Prod.fst),runs.all Prod.snd)
     | .ok request => runOne request
   IO.println output.compress
   return if valid then 0 else 2

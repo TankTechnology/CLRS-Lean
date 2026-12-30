@@ -38,6 +38,25 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Report tracked file sizes since the previous commit
+        run: |
+          if git rev-parse --verify --quiet HEAD^ >/dev/null; then
+            python3 scripts/check_storage.py --base HEAD^
+          else
+            python3 scripts/check_storage.py
+          fi
+
+      - name: Report current cache and artifact sizes
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/caches?per_page=100" > "$RUNNER_TEMP/caches.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          jq -s 'add' "$RUNNER_TEMP/caches.json" "$RUNNER_TEMP/artifacts.json" > "$RUNNER_TEMP/usage.json"
+          python3 scripts/check_storage.py --actions "$RUNNER_TEMP/usage.json"
+
       - name: Check repository metadata
         run: python3 scripts/check_repository.py
 
@@ -74,6 +93,7 @@ jobs:
         with:
           build: false
           test: false
+          use-github-cache: false
           use-mathlib-cache: true
 
       - name: Apply pinned Verso renderer patches
@@ -84,6 +104,13 @@ jobs:
         if: needs.plan.outputs.mode == 'full'
         run: lake build verso-literate-html
 
+      - name: Identify the committed toolchain, dependencies and renderer patches
+        if: needs.plan.outputs.mode == 'full'
+        id: cache-identity
+        run: |
+          fingerprint=$(python3 scripts/site_deploy.py cache-key)
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+
       - name: Restore CLRSLean build cache
         if: needs.plan.outputs.mode == 'full'
         id: restore-build-cache
@@ -92,9 +119,13 @@ jobs:
           path: |
             .lake/build/lib/lean/CLRSLean
             .lake/build/lib/lean/CLRSLean.*
-          key: clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
+            .lake/build/ir/CLRSLean.c
+            .lake/build/ir/CLRSLean.c.hash
+            .lake/build/ir/CLRSLean/**/*.c
+            .lake/build/ir/CLRSLean/**/*.c.hash
+          key: clrslean-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
           restore-keys: |
-            clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-
+            clrslean-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-
 
       - name: Restore Verso literate JSON cache
         if: needs.plan.outputs.mode == 'full'
@@ -102,9 +133,9 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: .lake/build/literate
-          key: verso-literate-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
+          key: verso-literate-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
           restore-keys: |
-            verso-literate-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-
+            verso-literate-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-
 
       - name: Build immutable literate JSON inputs
         if: needs.plan.outputs.mode == 'full'
@@ -130,12 +161,28 @@ jobs:
             --digest-input lakefile.lean \
             --digest-input literate.toml
 
+      - name: Look up the exact renderer without restoring or overwriting the new build
+        if: needs.plan.outputs.mode == 'full'
+        id: lookup-renderer
+        uses: actions/cache/restore@v5
+        with:
+          lookup-only: true
+          path: ${{ env.VERSO_EXE }}
+          key: verso-renderer-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
+
+      - name: Cache only the renderer for exact compiled input recovery
+        if: needs.plan.outputs.mode == 'full' && steps.lookup-renderer.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ env.VERSO_EXE }}
+          key: verso-renderer-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
+
       - name: Save Verso literate JSON cache
         if: needs.plan.outputs.mode == 'full' && steps.restore-verso-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
         with:
           path: .lake/build/literate
-          key: verso-literate-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
+          key: verso-literate-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
 
       - name: Save CLRSLean build cache
         if: needs.plan.outputs.mode == 'full' && steps.restore-build-cache.outputs.cache-hit != 'true'
@@ -144,7 +191,11 @@ jobs:
           path: |
             .lake/build/lib/lean/CLRSLean
             .lake/build/lib/lean/CLRSLean.*
-          key: clrslean-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ github.sha }}
+            .lake/build/ir/CLRSLean.c
+            .lake/build/ir/CLRSLean.c.hash
+            .lake/build/ir/CLRSLean/**/*.c
+            .lake/build/ir/CLRSLean/**/*.c.hash
+          key: clrslean-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
 
       - name: Pack immutable renderer inputs
         if: needs.plan.outputs.mode == 'full'
@@ -167,13 +218,9 @@ jobs:
         if: needs.plan.outputs.mode == 'render' && needs.plan.outputs.inputs_source == 'cache'
         id: compiled-lake
         with:
-          path: ./.lake
+          path: ${{ env.VERSO_EXE }}
           key: ${{ needs.plan.outputs.lake_cache_key }}
           fail-on-cache-miss: true
-
-      - name: Clear older JSON before exact compilation-cache restore
-        if: needs.plan.outputs.mode == 'render' && needs.plan.outputs.inputs_source == 'cache'
-        run: rm -rf .lake/build/literate
 
       - uses: actions/cache/restore@v5
         if: needs.plan.outputs.mode == 'render' && needs.plan.outputs.inputs_source == 'cache'
@@ -182,32 +229,6 @@ jobs:
           path: .lake/build/literate
           key: ${{ needs.plan.outputs.literate_cache_key }}
           fail-on-cache-miss: true
-
-      - name: Check cached renderer executable
-        if: needs.plan.outputs.mode == 'render' && needs.plan.outputs.inputs_source == 'cache'
-        id: cached-renderer
-        run: |
-          if test -x "$VERSO_EXE"; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Install toolchain for missing renderer only
-        if: needs.plan.outputs.mode == 'render' && steps.cached-renderer.outputs.available == 'false'
-        uses: leanprover/lean-action@v1
-        with:
-          build: false
-          test: false
-          lint: false
-          use-github-cache: false
-          use-mathlib-cache: false
-
-      - name: Build missing renderer without recompiling book proofs
-        if: needs.plan.outputs.mode == 'render' && steps.cached-renderer.outputs.available == 'false'
-        run: |
-          python3 scripts/apply_verso_patch.py
-          lake build verso-literate-html
 
       - name: Replan trusted compiled inputs without Lean
         if: needs.plan.outputs.mode == 'render'
@@ -219,12 +240,16 @@ jobs:
           python3 scripts/site_deploy.py prepare-inputs --plan plan.json \
             --output literate-inputs.tar.zst
 
+      - name: Report compressed input size
+        run: stat --format="%s bytes %n" literate-inputs.tar.zst
+
       - uses: actions/upload-artifact@v4
         with:
           name: literate-inputs
           path: literate-inputs.tar.zst
+          compression-level: 0
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 14
 
   render:
     needs: [plan, prepare]
@@ -235,13 +260,6 @@ jobs:
         shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
-
-      - uses: leanprover/lean-action@v1
-        if: needs.plan.outputs.mode == 'full'
-        with:
-          build: false
-          test: false
-          use-mathlib-cache: true
 
       - uses: actions/download-artifact@v4
         with:
@@ -335,26 +353,29 @@ jobs:
 
       - name: Pack reusable website artifacts
         run: |
+          python3 scripts/check_storage.py --site _site
           tar -czf site.tar.gz -C _site .
           tar -czf raw.tar.gz -C .lake/build/literate-html-merged .
+          stat --format="%s bytes %n" site.tar.gz raw.tar.gz
 
       - uses: actions/upload-artifact@v4
         with:
           name: reader-site
           path: site.tar.gz
           compression-level: 0
-          retention-days: 90
+          retention-days: 30
 
       - uses: actions/upload-artifact@v4
         with:
           name: literate-raw
           path: raw.tar.gz
           compression-level: 0
-          retention-days: 90
+          retention-days: 14
 
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          retention-days: 1
 
   refresh:
     needs: plan
@@ -393,14 +414,20 @@ jobs:
       - name: Record and pack verified website
         run: |
           git rev-parse HEAD > _site/revision.txt
+          python3 scripts/check_storage.py --site _site
           tar -czf site.tar.gz -C _site .
+          for archive in site.tar.gz raw.tar.gz literate-inputs.tar.zst; do
+            if test -f "$archive"; then
+              stat --format="%s bytes %n" "$archive"
+            fi
+          done
 
       - uses: actions/upload-artifact@v4
         with:
           name: reader-site
           path: site.tar.gz
           compression-level: 0
-          retention-days: 90
+          retention-days: 30
 
       - uses: actions/upload-artifact@v4
         if: hashFiles('raw.tar.gz') != ''
@@ -408,7 +435,7 @@ jobs:
           name: literate-raw
           path: raw.tar.gz
           compression-level: 0
-          retention-days: 90
+          retention-days: 14
 
       - uses: actions/upload-artifact@v4
         if: hashFiles('literate-inputs.tar.zst') != ''
@@ -416,11 +443,12 @@ jobs:
           name: literate-inputs
           path: literate-inputs.tar.zst
           compression-level: 0
-          retention-days: 90
+          retention-days: 14
 
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          retention-days: 1
 
   deploy:
     needs: [merge, refresh]

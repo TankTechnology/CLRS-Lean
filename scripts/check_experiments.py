@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -21,7 +22,10 @@ DIRECTORY = ROOT / 'docs/experiments'
 CATALOG = 'id section title run correctness cost unit conditions exclusions test'.split()
 REQUIRED = set('insertion-sort merge-sort heap-sort quick-sort select randomized-select '
                'priority-queue dictionary btree-search lcs offline-cache stack counting-sort '
-               'rod-cutting dijkstra bellman-ford johnson'.split())
+               'rod-cutting dijkstra bellman-ford johnson prim kruskal kmeans '
+               'bfs dfs topological-sort scc floyd-warshall edmonds-karp hungarian kmp strassen lup'.split())
+RUNNERS = ('experiment', 'graph', 'traversal', 'flow', 'strings', 'matrix')
+RELATIONS = ['role', 'entries', 'declaration', 'claim']
 EVIDENCE = DIRECTORY / 'declarations.json'
 SAMPLES = DIRECTORY / 'replays.json'
 
@@ -56,8 +60,8 @@ def validate_catalog(rows, sections, root=ROOT):
                     raise ValueError(f'{key}: missing concrete execution of {name}')
             elif not re.search(r'(?m)^#assert_axioms\s+' + re.escape(name) + r'\s*$', source):
                 raise ValueError(f'{key}: no axiom check for {name}')
-    if len(rows) < 30 or sum(bool(r['cost']) for r in rows) < 20:
-        raise ValueError('Expected 30 verified implementations and 20 measured implementations')
+    if len({r['section'] for r in rows}) < 58 or sum(bool(r['cost']) for r in rows) < 60:
+        raise ValueError('Expected 60 measured implementations across at least 58 sections')
 
 
 def catalog():
@@ -92,12 +96,77 @@ def validate_replays(labs, rows):
                                          or not all(isinstance(c, str) for c in f['cells'])
                                          for f in case['frames']):
                 raise ValueError(f'{key}: missing trace')
-    if len(ids) < 12 or not REQUIRED <= ids:
+    if sum(len(lab['cases']) for lab in labs) < 80:
+        raise ValueError('Expected at least 80 recorded inputs')
+    if not REQUIRED <= ids:
         raise ValueError(f'Missing featured experiments: {sorted(REQUIRED - ids)}')
 
 
+def relations(rows):
+    data = load_strict_dict_rows(DIRECTORY / 'relations.csv', RELATIONS)
+    validate_relations(data, {row['id'] for row in rows})
+    sources = (strip_lean_comments_and_strings(test.read_text())
+               for test in (ROOT / 'tests').glob('Experiment*.lean'))
+    checked = set(re.findall(r'(?m)^#assert_axioms\s+(\S+)\s*$', '\n'.join(sources)))
+    missing = {r['declaration'] for r in data} - checked
+    if missing:
+        raise ValueError(f'Missing axiom checks for related evidence: {sorted(missing)}')
+    return data
+
+
+def validate_relations(data, ids):
+    seen = set()
+    roles = {'Agreement', 'Soundness', 'Acceptance', 'Projection', 'Accounting', 'Distribution'}
+    for r in data:
+        name = r['declaration']
+        entries = r['entries'].split()
+        if (not NAME.fullmatch(name) or name in seen or not r['claim'].strip()
+                or r['role'] not in roles or not entries or len(entries) != len(set(entries))
+                or not set(entries) <= ids):
+            raise ValueError(f'Invalid related evidence for {name}')
+        seen.add(name)
+    if sum(r['role'] == 'Agreement' for r in data) < 7:
+        raise ValueError('Expected seven agreement theorems')
+    for role in ['Soundness', 'Acceptance']:
+        covered = {key for r in data if r['role'] == role for key in r['entries'].split()}
+        if not {'dijkstra', 'matching', 'hungarian', 'edmonds-karp'} <= covered:
+            raise ValueError(f'Missing certificate evidence for {role}')
+
+
+def commands(rows):
+    data = json.loads((DIRECTORY / 'commands.json').read_text())
+    ids = {r['id'] for r in rows}
+    if set(data) != set(RUNNERS):
+        raise ValueError('Unexpected runner list')
+    result = {}
+    for runner, examples in data.items():
+        for key, fields in examples.items():
+            if key not in ids or key in result or not isinstance(fields, dict) or 'algorithm' in fields:
+                raise ValueError(f'Invalid local example for {key}')
+            payload = json.dumps(dict(algorithm=key, **fields), separators=(',', ':'))
+            result[key] = (f'scripts/run_{runner}.lean', payload)
+    if len(result) < 35 or not REQUIRED <= set(result):
+        raise ValueError('Expected at least 35 local examples')
+    return result
+
+
+def check_command(item):
+    key, (path, payload) = item
+    proc = subprocess.run(['lake', 'env', 'lean', '--run', path], cwd=ROOT, input=payload,
+                          text=True, capture_output=True, timeout=120)
+    if proc.returncode:
+        raise ValueError(f'{key} failed in {path}: {proc.stdout} {proc.stderr}')
+    answer = json.loads(proc.stdout)
+    if answer.get('status') != 'ok' or answer.get('algorithm') != key:
+        raise ValueError(f'Unexpected answer for {key}: {answer}')
+    if key in {'edmonds-karp', 'matching', 'hungarian', 'dijkstra', 'bellman-ford', 'dag-shortest'}:
+        if answer.get('checked') is not True:
+            raise ValueError(f'Rejected certificate for {key}')
+
+
 def names(rows):
-    return {r[k] for r in rows for k in ('run', 'correctness', 'cost') if r[k]}
+    return ({r[k] for r in rows for k in ('run', 'correctness', 'cost') if r[k]}
+            | {r['declaration'] for r in relations(rows)})
 
 
 def source_for(loc, root=ROOT):
@@ -130,6 +199,7 @@ def lean_source(rows):
     aliases = '\n'.join(f'def compiledEntry{i} := @{row["run"]}' for i, row in enumerate(rows))
     links = ',\n'.join(f'(`{r["run"]}, `{r[k]})'
                         for r in rows for k in ('correctness', 'cost') if r[k])
+    extra = ', '.join('`' + r['declaration'] for r in relations(rows))
     return '''import CLRSLean.Experiments
 import Lean.DeclarationRange
 open Lean
@@ -138,22 +208,25 @@ set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let pairs : List (Name × Name) := [''' + links + ''']
-  let mut seen : NameSet := {}
+  let extra : List Name := [''' + extra + ''']
+  for name in extra do
+    let some (.thmInfo _) := env.find? name | throwError "Expected a theorem {name}"
   for (fn, proof) in pairs do
     let some (.defnInfo _) := env.find? fn | throwError "Expected a definition {fn}"
     let some (.thmInfo t) := env.find? proof | throwError "Expected a theorem {proof}"
     unless t.type.getUsedConstants.contains fn do
       throwError "{fn} absent from the type of {proof}"
-    for name in [fn, proof] do
-      if seen.contains name then continue
-      seen := seen.insert name
-      let some ci := env.find? name | throwError "Missing {name}"
-      let some idx := env.getModuleIdxFor? name | throwError "Missing owner for {name}"
-      let some r ← findDeclarationRanges? name | throwError "Missing range for {name}"
-      let m := env.header.moduleNames[idx.toNat]!
-      let loc := Json.mkObj [("module", toJson m.toString), ("line", toJson r.range.pos.line),
-        ("end", toJson r.range.endPos.line), ("typeHash", toJson ci.type.hash.toNat)]
-      IO.println ("DECL " ++ (toJson (name.toString, loc)).compress)
+  let mut seen : NameSet := {}
+  for name in pairs.flatMap (fun p => [p.1, p.2]) ++ extra do
+    if seen.contains name then continue
+    seen := seen.insert name
+    let some ci := env.find? name | throwError "Missing {name}"
+    let some idx := env.getModuleIdxFor? name | throwError "Missing owner for {name}"
+    let some r ← findDeclarationRanges? name | throwError "Missing range for {name}"
+    let m := env.header.moduleNames[idx.toNat]!
+    let loc := Json.mkObj [("module", toJson m.toString), ("line", toJson r.range.pos.line),
+      ("end", toJson r.range.endPos.line), ("typeHash", toJson ci.type.hash.toNat)]
+    IO.println ("DECL " ++ (toJson (name.toString, loc)).compress)
   IO.println ("LABS " ++ (toJson CLRS.Experiments.Replay.labs).compress)
 '''
 
@@ -180,6 +253,7 @@ def export(rows):
 
 def check(write=False, lean=False):
     rows = catalog()
+    examples = commands(rows)
     if lean or write:
         targets = ['CLRSLean.Experiments', 'CLRSLean.Audit.Axioms']
         if lean:
@@ -201,10 +275,16 @@ def check(write=False, lean=False):
             subprocess.run(['lake', 'env', 'lean', '-j2', str(test)], cwd=ROOT, check=True)
         subprocess.run([sys.executable, 'scripts/check_experiment_sections.py', '--lean'],
                        cwd=ROOT, check=True)
-        for runner in ['test_run_graph', 'test_run_experiment']:
-            subprocess.run([sys.executable, f'scripts/{runner}.py'], cwd=ROOT, check=True)
+
+        def check_runner(runner):
+            subprocess.run([sys.executable, f'scripts/test_run_{runner}.py'], cwd=ROOT, check=True)
+
+        # Bound peak memory when more than one invocation loads Mathlib.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(check_runner, RUNNERS))
+            list(pool.map(check_command, examples.items()))
     print(f'{len(rows)} executable algorithms, {sum(bool(r["cost"]) for r in rows)} measured, '
-          f'{len(labs)} replays with {sum(len(l["cases"]) for l in labs)} inputs.')
+          f'{len(examples)} local modes, {len(labs)} replays with {sum(len(l["cases"]) for l in labs)} inputs.')
 
 
 if __name__ == '__main__':

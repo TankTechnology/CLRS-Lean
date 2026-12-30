@@ -4,10 +4,12 @@ from __future__ import annotations
 from html import escape as esc
 import json
 from pathlib import Path
+import shlex
 import shutil
 
 from scripts.check_experiments import (
-    EVIDENCE, ROOT, SAMPLES, catalog, source_for, validate_declarations, validate_replays,
+    EVIDENCE, ROOT, SAMPLES, catalog, commands, relations, source_for,
+    validate_declarations, validate_replays,
 )
 from scripts.check_literate_config import canonical_sections
 from scripts.proof_contracts import section_id
@@ -15,11 +17,17 @@ from scripts.reader_layout import HEADING_RE
 
 ASSETS = ('clrs-experiments.css', 'clrs-experiments.js')
 CATEGORIES = ('Sorting and selection', 'Data structures', 'Dynamic programming and optimization',
-              'Graph algorithms')
+              'Graph algorithms', 'Matrix algorithms', 'String matching')
 
 
 def category(row):
     chapter = int(row['section'].split('.')[0])
+    if chapter in (4, 28):
+        return CATEGORIES[4]
+    if chapter == 32:
+        return CATEGORIES[5]
+    if row['id'] == 'priority-queue':
+        return CATEGORIES[1]
     if chapter <= 9:
         return CATEGORIES[0]
     if chapter in (14, 15, 33):
@@ -78,14 +86,14 @@ def listing(rows, labs):
             lab = labs.get(r['id'])
             mode = 'replay' if lab else 'cost' if r['cost'] else 'proof'
             label = f'{len(lab["cases"])} inputs' if lab else 'Cost proof' if r['cost'] else 'Correctness'
-            links.append(f'<li data-mode="{mode}"><a href="{r["id"]}/">'
+            links.append(f'<li data-mode="{mode}" data-id="{r["id"]}"><a href="{r["id"]}/">'
                          f'<span class="num">§{r["section"]}</span><span>{esc(r["title"])}</span>'
                          f'<span class="kind">{label} ↗</span></a></li>')
         sections.append(f'<section class="group"><h2>{group}</h2><ol>{"".join(links)}</ol></section>')
     return f'''<div class="kicker">Fourth edition / Companion</div><h1>Algorithm experiments</h1>
 <p class="lead">Step through a Lean execution. Compare the work it did with the bound proved for that algorithm.</p>
 <div class="spotlight"><a href="dijkstra/">Follow a shortest path ↗</a>
-<a href="dictionary/">Compare three dictionaries ↗</a><a href="select/">Count comparisons ↗</a></div>
+<a href="kmp/">Find overlapping matches ↗</a><a href="hungarian/">Check an assignment ↗</a></div>
 <div class="tools" hidden><label>Find an algorithm<input type="search" placeholder="Title or section" autocomplete="off"></label>
 <label>Evidence<select><option value="all">All algorithms</option><option value="replay">Interactive replays</option>
 <option value="cost">With measured cost</option></select></label>
@@ -188,25 +196,50 @@ def sample_markup(case, index, key):
 </article>'''
 
 
-def proof_markup(row, decls):
+def proof_markup(row, decls, related, titles):
     entries = []
     seen = set()
-    for field, label in [('run', 'Implementation'), ('correctness', 'Correctness'), ('cost', 'Cost')]:
-        name = row[field]
+    def excerpt(name, label, claim='', peers=()):
         if not name or name in seen:
-            continue
+            return
         seen.add(name)
-        if field == 'correctness' and name == row['cost']:
-            label = 'Correctness and cost'
         loc = decls[name]
         source = source_for(loc)
-        entries.append(f'<details><summary><b>{label}</b> <code>{esc(name)}</code></summary>'
+        links = ' · '.join(f'<a href="../{key}/">{esc(titles[key])}</a>'
+                           for key in peers if key != row['id'])
+        more = f'<p>Compare with {links}</p>' if links else ''
+        note = f'<p>{esc(claim)}</p>' if claim else ''
+        entries.append(f'<details><summary><b>{label}</b> <code>{esc(name)}</code></summary>{note}{more}'
                        f'<p>{esc(loc["module"])} · lines {loc["line"]}–{loc["end"]}</p>'
                        f'<pre tabindex="0"><code>{esc(source)}</code></pre></details>')
+
+    excerpt(row['run'], 'Implementation')
+    excerpt(row['correctness'], 'Correctness and cost' if row['correctness'] == row['cost'] else 'Correctness')
+    excerpt(row['cost'], 'Cost')
+    for item in related:
+        excerpt(item['declaration'], item['role'], item['claim'],
+                item['entries'].split() if item['role'] == 'Agreement' else ())
     return ''.join(entries)
 
 
-def detail(row, module, lab, decls):
+def local_example(command):
+    if not command:
+        return ''
+    path, payload = command
+    shell = f"lake build CLRSLean.Experiments\nprintf '%s\\n' {shlex.quote(payload)} | lake env lean --run {path}"
+    return f'''<details class="local"><summary>Run your own input in Lean</summary>
+<p>From the repository root, build once and edit the JSON in the second command.</p>
+<pre tabindex="0"><code>{esc(shell)}</code></pre></details>'''
+
+
+def provenance(related):
+    projection = next((r for r in related if r['role'] == 'Projection'), None)
+    if projection:
+        return 'Proved state projection. ' + projection['claim']
+    return 'Explanatory summary. The frames illustrate the run. The proofs below cover the stated results and work.'
+
+
+def detail(row, module, lab, decls, related, titles, command):
     title = esc(row['title'])
     work = ''
     if lab:
@@ -222,7 +255,7 @@ def detail(row, module, lab, decls):
 <select id="example">{options}</select></div>
 {legend}{samples}
 <aside><b>What to watch</b> {esc(lab['invariant'])}</aside>
-<p class="caption">Recorded in Lean. Each input replays a fixed run. Counts describe the full run in the stated model.</p>
+<p class="caption provenance">{esc(provenance(related))}</p>
 </section>'''
     else:
         work = '<p class="lead">Inspect the executable definition and its proof below.</p>'
@@ -231,10 +264,11 @@ def detail(row, module, lab, decls):
 <h1>{title}</h1>
 <a class="read" href="../../{book_route(module)}">Read §{row['section']} in the book ↗</a>
 {work}
+{local_example(command)}
 <section class="evidence"><h2>What Lean proves</h2>
 <dl><dt>Assumptions</dt><dd>{esc(row["conditions"])}</dd>{unit}
 <dt>Limitations</dt><dd>{esc(row["exclusions"])}</dd></dl>
-{proof_markup(row, decls)}
+{proof_markup(row, decls, related, titles)}
 <p class="caption">Source excerpts from this build. Open each definition or theorem to see the Lean code.</p></section>'''
 
 
@@ -245,6 +279,9 @@ def prepare_experiments(site: Path, base: str):
     validate_replays(records, rows)
     validate_declarations(decls, rows)
     labs = {lab['id']: lab for lab in records}
+    links = relations(rows)
+    examples = commands(rows)
+    titles = {row['id']: row['title'] for row in rows}
     modules = {section_id(m): m for m in canonical_sections()}
     folder = site / 'experiments'
     folder.mkdir(exist_ok=True)
@@ -257,7 +294,8 @@ def prepare_experiments(site: Path, base: str):
         lab = labs.get(key)
         dest = folder / key
         dest.mkdir(exist_ok=True)
-        content = detail(row, module, lab, decls)
+        related = [r for r in links if key in r['entries'].split()]
+        content = detail(row, module, lab, decls, related, titles, examples.get(key))
         (dest / 'index.html').write_text(document(row['title'], content, key + '/', base))
         if lab:
             path = site / book_route(module) / 'index.html'

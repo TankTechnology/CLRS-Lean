@@ -12,7 +12,7 @@
         for (const row of group.querySelectorAll('li')) {
           const visible = (mode.value === 'all' || mode.value === row.dataset.mode ||
             (mode.value === 'cost' && row.dataset.mode === 'replay')) &&
-            row.textContent.toLowerCase().includes(term);
+            (row.textContent.toLowerCase().includes(term) || row.dataset.id.includes(term));
           row.hidden = !visible;
           if (visible) { count++; any = true; }
         }

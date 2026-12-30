@@ -1,6 +1,8 @@
 """Safety checks for refreshing an already verified reader site."""
 import hashlib
 import io
+import json
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -54,9 +56,10 @@ class DeployTests(unittest.TestCase):
         return gh
 
     def cache_records(self):
-        return [dict(ref='refs/heads/main', size_in_bytes=1, key=key) for key in
-                [f'lake-Linux-X64-{"a" * 64}-{"b" * 64}-{self.base}',
-                 f'verso-literate-Linux-{"c" * 64}-{self.base}']]
+        digest = deploy.cache_fingerprint(self.root, self.base)
+        return [dict(ref='refs/heads/main', size_in_bytes=1,
+                     key=f'{family}-Linux-X64-{digest}-{self.base}')
+                for family in ('verso-renderer', 'verso-literate')]
 
     def test_expired_inputs_can_use_exact_main_compilation_caches(self):
         self.write('literate.toml', 'hide_commands = []')
@@ -66,18 +69,131 @@ class DeployTests(unittest.TestCase):
         plan = deploy.create_plan(self.root, 'refresh', gh)
         self.assertEqual((plan['mode'], plan['inputs_source'], plan['inputs_sha']), ('render', 'cache', self.base))
 
+    def test_fingerprint_identifies_committed_build_dependencies_and_paths(self):
+        last = deploy.cache_fingerprint(self.root)
+        for name in ('lean-toolchain', 'lake-manifest.json', 'lakefile.lean',
+                     'patches/verso/renderer.patch', 'scripts/apply_verso_patch.py'):
+            self.write(name, 'tool input')
+            self.assertEqual(last, deploy.cache_fingerprint(self.root))
+            digest = deploy.cache_fingerprint(self.root, self.commit())
+            self.assertNotEqual(last, digest, name)
+            last = digest
+        self.git('mv', 'patches/verso/renderer.patch', 'patches/verso/renamed.patch')
+        digest = deploy.cache_fingerprint(self.root, self.commit())
+        self.assertNotEqual(last, digest)
+        self.write('docs/literate/reader.css', 'presentation only')
+        self.assertEqual(digest, deploy.cache_fingerprint(self.root, self.commit()))
+        cli = subprocess.check_output(
+            [deploy.sys.executable, deploy.__file__, 'cache-key', '--repo-root', self.root], text=True)
+        self.assertEqual(cli.strip(), digest)
+
+    def test_cache_miss_requires_full_auto_and_explicit_refresh_fails(self):
+        gh = self.client(())
+        pair = self.cache_records()
+        digest = deploy.cache_fingerprint(self.root)
+        for entry in [pair[0] | {'size_in_bytes': 0}, pair[0] | {'ref': 'refs/heads/other'},
+                      pair[0] | {'key': pair[0]['key'].replace('Linux-X64', 'Linux-ARM64')},
+                      pair[0] | {'key': pair[0]['key'].replace(digest, '1' * 64)},
+                      pair[0] | {'key': pair[0]['key'] + '-partial'}]:
+            with self.subTest(entry=entry):
+                gh.caches.return_value = [entry, pair[1]]
+                self.assertEqual(deploy.create_plan(self.root, 'auto', gh)['mode'], 'full')
+                with self.assertRaisesRegex(deploy.DeployError, 'full Lean build required'):
+                    deploy.create_plan(self.root, 'refresh', gh)
+        gh.download.assert_not_called()
+
+    def test_prefer_compatible_archive_even_if_latest_run_expired(self):
+        self.write('docs/literate/reader.css', 'last release')
+        latest = self.commit()
+        self.write('literate.toml', 'render again')
+        self.commit()
+        gh = self.client(())
+        gh.runs.return_value = [self.run_record(latest) | {'id': 13}, self.run_record()]
+        gh.artifacts.side_effect = lambda run_id: {'literate-inputs'} if run_id == 12 else set()
+        gh.caches.side_effect = deploy.DeployError('cache service down')
+        plan = deploy.create_plan(self.root, 'refresh', gh)
+        self.assertEqual((plan['mode'], plan['inputs_run_id'], plan['inputs_sha']),
+                         ('render', 12, self.base))
+        gh.caches.assert_not_called()
+
+    def test_cache_disappearance_or_partial_restore_stops_before_packaging(self):
+        gh = self.client(())
+        gh.caches.return_value = self.cache_records()
+        plan = deploy.create_plan(self.root, 'refresh', gh)
+        output = Path(self.temp.name) / 'inputs.tar.zst'
+        with patch.dict(deploy.os.environ, {'CLRS_RESTORED_LAKE_CACHE': plan['lake_cache_key'],
+                                           'CLRS_RESTORED_JSON_CACHE': plan['literate_cache_key'] + '-extra'}):
+            with self.assertRaisesRegex(deploy.DeployError, 'exact CI cache'):
+                deploy.prepare_inputs(self.root, plan, output, gh)
+            gh.caches.return_value = self.cache_records()[:1]
+            with self.assertRaisesRegex(deploy.DeployError, 'expired'):
+                deploy.prepare_inputs(self.root, plan, output, gh)
+        self.assertFalse(output.exists())
+
+    def test_cached_inputs_reject_links_and_incomplete_payloads(self):
+        renderer = self.write(deploy.RENDERER, 'cached renderer')
+        payload = self.write('.lake/build/literate/nested/Proof.json', '')
+        with self.assertRaisesRegex(deploy.DeployError, 'Empty cached input'):
+            deploy.validate_cached_inputs(self.root)
+        payload.unlink()
+        with self.assertRaisesRegex(deploy.DeployError, 'lacks literate JSON'):
+            deploy.validate_cached_inputs(self.root)
+        payload.symlink_to(renderer)
+        with self.assertRaisesRegex(deploy.DeployError, 'Unsafe cached path'):
+            deploy.validate_cached_inputs(self.root)
+        payload.unlink()
+        payload.write_text('{}')
+        bin_dir = renderer.parent
+        bin_dir.rename(bin_dir.with_name('real'))
+        bin_dir.symlink_to('real', target_is_directory=True)
+        with self.assertRaisesRegex(deploy.DeployError, 'Unsafe cached path'):
+            deploy.validate_cached_inputs(self.root)
+
+    @unittest.skipUnless(shutil.which('zstd') and shutil.which('tar'), 'requires zstd and tar')
+    def test_exact_cache_repackages_into_reusable_archive_without_lean(self):
+        for name in ('prepare_literate_module_map.py', 'plan_literate_shards.py'):
+            self.write('scripts/' + name, (Path(deploy.__file__).parent / name).read_text())
+        for name in ('lean-toolchain', 'lake-manifest.json', 'lakefile.lean', 'literate.toml'):
+            self.write(name, 'fixture configuration')
+        self.base = self.commit()
+        self.write('literate.toml', 'fresh render')
+        self.commit()
+        gh = self.client(())
+        gh.caches.return_value = self.cache_records()
+        plan = deploy.create_plan(self.root, 'auto', gh)
+        self.write('.lake/build/literate/Proof.json', '{}')
+        self.write(deploy.RENDERER, 'cached renderer')
+        archive = Path(self.temp.name) / 'literate-inputs.tar.zst'
+        with patch.dict(deploy.os.environ, {'CLRS_RESTORED_LAKE_CACHE': plan['lake_cache_key'],
+                                           'CLRS_RESTORED_JSON_CACHE': plan['literate_cache_key']}):
+            deploy.prepare_inputs(self.root, plan, archive, gh)
+        self.assertGreater(archive.stat().st_size, 0)
+        def download(run_id, name, directory):
+            directory.mkdir(parents=True)
+            shutil.copyfile(archive, directory / archive.name)
+        gh = self.client(('literate-inputs',))
+        gh.download.side_effect = download
+        archive_plan = deploy.create_plan(self.root, 'refresh', gh)
+        restored, compiled = deploy.restore_inputs(self.root, archive_plan, gh, Path(self.temp.name))
+        self.assertEqual(compiled, self.base)
+        self.assertEqual((restored / deploy.RENDERER).read_text(), 'cached renderer')
+        manifest = json.loads((restored / '.lake/build/literate-shards/manifest.json').read_text())
+        self.assertEqual((manifest['module_count'], manifest['shard_count']), (1, 4))
+        gh.caches.assert_not_called()
+
     def test_partial_other_revision_and_fork_caches_cannot_replace_inputs(self):
         records = self.cache_records()
-        self.assertIsNone(deploy.compiled_cache_keys(records[:1], self.base))
-        self.assertIsNone(deploy.compiled_cache_keys(records, '0' * 40))
+        self.assertIsNone(deploy.compiled_cache_keys(self.root, records[:1], self.base))
+        self.write('README.md', 'new revision')
+        self.assertIsNone(deploy.compiled_cache_keys(self.root, records, self.commit()))
         records[0]['ref'] = 'refs/pull/1/merge'
-        self.assertIsNone(deploy.compiled_cache_keys(records, self.base))
+        self.assertIsNone(deploy.compiled_cache_keys(self.root, records, self.base))
 
     def test_cache_restoration_must_match_plan(self):
         gh = self.client(())
         gh.caches.return_value = self.cache_records()
         plan = dict(mode='render', inputs_source='cache', inputs_run_id=12, inputs_sha=self.base,
-                    **deploy.compiled_cache_keys(gh.caches(), self.base))
+                    **deploy.compiled_cache_keys(self.root, gh.caches(), self.base))
         with self.assertRaisesRegex(deploy.DeployError, 'exact CI cache'):
             deploy.restore_inputs(self.root, plan, gh, self.root / 'restored')
 
@@ -85,7 +201,7 @@ class DeployTests(unittest.TestCase):
         gh = self.client(())
         gh.caches.return_value = self.cache_records()
         plan = dict(mode='render', inputs_source='cache', inputs_run_id=12, inputs_sha=self.base,
-                    **deploy.compiled_cache_keys(gh.caches(), self.base))
+                    **deploy.compiled_cache_keys(self.root, gh.caches(), self.base))
         self.write('.lake/build/literate/CLRSLean.json', '{}')
         self.write(deploy.RENDERER, 'trusted renderer fixture')
         with patch.dict(deploy.os.environ, {'CLRS_RESTORED_LAKE_CACHE': plan['lake_cache_key'],
@@ -128,8 +244,10 @@ class DeployTests(unittest.TestCase):
                 (['scripts/reader_implementation.py', 'docs/literate/reader-implementations.json'], 'presentation'),
                 (['scripts/proof_index.py'], 'presentation'),
                 (['docs/experiments/graphs.md'], 'assets'),
+                (['docs/experiments/commands.json'], 'full'),
                 (['docs/experiments/replays.json'], 'full'),
                 (['docs/experiments/declarations.json'], 'full'),
+                (['docs/experiments/relations.csv'], 'full'),
                 (['docs/experiments/sections.csv'], 'full'),
                 (['docs/experiments/algorithms.csv'], 'full'),
                 (['scripts/experiment_pages.py'], 'presentation'),
@@ -555,6 +673,35 @@ class DeployTests(unittest.TestCase):
         gh.runs.return_value = [self.run_record() for _ in range(40)]
         self.assertEqual(deploy.create_plan(self.root, 'auto', gh)['mode'], 'assets')
         gh.artifacts.assert_called_once_with(12)
+        gh.caches.assert_not_called()
+
+    def test_revert_to_known_build_ignores_newer_incompatible_release(self):
+        self.write('src/Proof.lean', 'changed implementation')
+        other = self.commit()
+        self.write('src/Proof.lean', 'theorem preserved := True\n')
+        head = self.commit()
+        gh = self.client()
+        gh.runs.return_value = [self.run_record(other) | {'id': 13}, self.run_record()]
+        plan = deploy.create_plan(self.root, 'auto', gh)
+        self.assertEqual((plan['mode'], plan['baseline_run_id'], plan['baseline_sha']),
+                         ('assets', 12, self.base))
+        def download(run_id, name, directory):
+            self.assertEqual((run_id, name), (12, 'reader-site'))
+            directory.mkdir(parents=True)
+            with tarfile.open(directory / 'site.tar.gz', 'w:gz') as tar:
+                for path, content in [('revision.txt', self.base.encode()), ('index.html', b'known proof')]:
+                    info = tarfile.TarInfo(path)
+                    info.size = len(content)
+                    tar.addfile(info, io.BytesIO(content))
+        gh.download.side_effect = download
+        site = Path(self.temp.name) / 'site'
+        site.mkdir()
+        (site / 'index.html').write_text('newer incompatible build')
+        deploy.refresh(self.root, plan, site, gh)
+        self.assertEqual((site / 'index.html').read_text(), 'known proof')
+        self.assertEqual((site / 'compiled-revision.txt').read_text().strip(), self.base)
+        self.assertEqual((site / 'revision.txt').read_text().strip(), head)
+        gh.caches.assert_not_called()
 
     def test_presentation_finds_raw_after_more_than_thirty_runs(self):
         self.write('scripts/book_presentation.py', '# changed')

@@ -25,7 +25,49 @@ class Experiments(unittest.TestCase):
         checks.validate_replays(self.labs, self.rows)
         checks.validate_declarations(self.declarations, self.rows)
         self.assertLessEqual(checks.REQUIRED, {lab['id'] for lab in self.labs})
-        self.assertGreaterEqual(sum(len(lab['cases']) for lab in self.labs), 42)
+        self.assertGreaterEqual(sum(len(lab['cases']) for lab in self.labs), 80)
+
+    def test_related_evidence_and_examples(self):
+        links = checks.relations(self.rows)
+        self.assertTrue(all(r['declaration'] in self.declarations for r in links))
+        self.assertGreaterEqual(len(checks.commands(self.rows)), 35)
+        self.assertIn('Proved state projection', pages.provenance(links))
+        self.assertIn('Explanatory summary', pages.provenance([]))
+        for bad in (dict(links[0], entries='unknown'), dict(links[0], declaration='bad input')):
+            with self.assertRaisesRegex(ValueError, 'Invalid related evidence'):
+                checks.validate_relations([bad] + links[1:], {r['id'] for r in self.rows})
+        with self.assertRaisesRegex(ValueError, 'certificate'):
+            checks.validate_relations([r for r in links if r['role'] != 'Acceptance'],
+                                      {r['id'] for r in self.rows})
+
+    def test_comparison_and_projection_scope(self):
+        related = checks.relations(self.rows)
+        scope = {r['declaration'].removeprefix('CLRS.Experiments.'): set(r['entries'].split())
+                 for r in related if r['role'] in ('Projection', 'Agreement')}
+        expected = {
+            'selection_agrees': {'select', 'randomized-select'},
+            'Traversal.prim_kruskal': {'prim', 'kruskal'},
+            'Traversal.dijkstra_bellmanFord': {'dijkstra', 'bellman-ford'},
+            'Traversal.johnson_floyd': {'johnson', 'floyd-warshall'},
+            'Bipartite.direct_agrees': {'matching'},
+            'Strings.agree': {'naive-search', 'rabin-karp', 'dfa-search', 'kmp', 'suffix-search'},
+            'Linear.products_agree': {'classical-product', 'strassen'},
+            'Graph.dijkstraRun_frames': {'dijkstra'},
+            'Graph.BF.frames_refine': {'bellman-ford'},
+            'Strings.kmp_state': {'kmp'},
+            'Lloyd.execute_spec': {'kmeans'},
+            'Linear.factor_valid': {'lup'},
+            'Traversal.Floyd.frames': {'floyd-warshall'},
+        }
+        for name, ids in expected.items():
+            self.assertEqual(scope.get(name), ids, name)
+
+    def test_missing_coverage(self):
+        with self.assertRaisesRegex(ValueError, 'measured implementations'):
+            checks.validate_catalog(self.rows[:-1], self.sections)
+        sparse = [dict(lab, cases=lab['cases'][:2]) for lab in self.labs]
+        with self.assertRaisesRegex(ValueError, '80 recorded inputs'):
+            checks.validate_replays(sparse, self.rows)
 
     def test_cannot_pad_catalog_with_aliases(self):
         with self.assertRaisesRegex(ValueError, 'duplicate'):

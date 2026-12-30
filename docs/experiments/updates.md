@@ -59,6 +59,6 @@ latency and recording the trace.
 ## Reproduce locally
 
 ```sh
-lake build CLRSLean.Experiments.Updates
+lake build CLRSLean.Experiments.Dictionary CLRSLean.Audit.Axioms
 lake env lean tests/ExperimentUpdates.lean
 ```

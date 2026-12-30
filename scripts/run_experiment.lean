@@ -1,4 +1,6 @@
 import CLRSLean.Experiments.Dictionary
+import CLRSLean.Experiments.Lloyd
+import CLRSLean.Experiments.JsonInput
 
 /-!
 # Run an experiment on a local input
@@ -57,6 +59,13 @@ private def dictionaryCommand (j : Json) : Except String Updates.Command := do
   | #[.str "contains", x] => return .contains (← number x)
   | _ => throw "Expected insert(x), erase(x) or contains(x) as an array."
 
+private def coordinate (v : Json) : Except String ℚ := do
+  let #[num, den] ← v.getArr? | throw "Use a pair of numerator and denominator."
+  let a ← num.getInt?
+  let b ← number den
+  if b == 0 || a.natAbs > 1000000 then throw "Invalid rational coordinate."
+  return (a : ℚ) / (b : ℚ)
+
 private def sample (name : String) (j : Json) : Except String Replay.Sample := do
   match name with
   | "insertion-sort" | "merge-sort" | "heap-sort" | "rod-cutting" | "offline-cache" =>
@@ -86,6 +95,13 @@ private def sample (name : String) (j : Json) : Except String Replay.Sample := d
     checkFields j ["values", "rank", "schedule"]
     return Replay.randomSelect "Custom input" (← values j)
       (← number (← j.getObjVal? "rank")) (← varied j)
+  | "kmeans" =>
+    checkFields j ["points", "centers", "iterations"]
+    let p ← (← array j "points" 64).mapM coordinate
+    let c ← (← array j "centers" 16).mapM coordinate
+    let m ← number (← j.getObjVal? "iterations") 32
+    if h : 0 < c.length then return Replay.lloydSample "Custom input" p c h m
+    throw "At least one center is required."
   | "lcs" =>
     checkFields j ["left", "right"]
     return Replay.lcs "Custom input" (← values j "left") (← values j "right")
@@ -109,42 +125,13 @@ private def sample (name : String) (j : Json) : Except String Replay.Sample := d
     | _ => throw "Choose collision or parity for hash."
   | _ => throw "Unknown experiment. See docs/experiments/inputs.md for supported algorithms."
 
-/-- Limit depth and reject exponent expansion before the general JSON parser
-sees the input. All numeric arguments in this interface are unsigned integers. -/
-private def checkShape (s : String) : Except String Unit := do
-  let mut depth := 0
-  let mut quoted := false
-  let mut escaped := false
-  for c in s.toSlice do
-    if quoted then
-      if escaped then escaped := false
-      else if c == '\\' then escaped := true
-      else if c == '"' then quoted := false
-    else if c == '"' then quoted := true
-    else if c == '[' || c == '{' then
-      depth := depth + 1
-      if depth > 3 then throw "Input nesting exceeds three levels."
-    else if c == ']' || c == '}' then depth := depth - 1
-    else if c == 'e' || c == 'E' || c == '.' || c == '-' then
-      throw "Use unsigned decimal integers without exponents."
-
-private def dispatch (input : ByteArray) : Except String Json := do
-  if input.size > 4096 then throw "Request exceeds 4096 bytes."
-  let some text := String.fromUTF8? input | throw "Expected UTF-8 input."
-  checkShape text
-  let j ← Json.parse text
+private def dispatch (j : Json) : Except String Json := do
   let name ← j.getObjValAs? String "algorithm"
   let out ← sample name j
   return Json.mkObj [("algorithm", toJson name), ("status", toJson "ok"), ("sample", toJson out)]
 
 def main : IO UInt32 := do
-  let stdin ← IO.getStdin
-  let mut input := ByteArray.empty
-  while input.size ≤ 4096 do
-    let chunk ← stdin.read (4097 - input.size).toUSize
-    if chunk.isEmpty then break
-    input := input ++ chunk
-  match dispatch input with
+  match (← JsonInput.readBounded 4096 3).bind dispatch with
   | .ok output =>
     IO.println output.compress
     return 0

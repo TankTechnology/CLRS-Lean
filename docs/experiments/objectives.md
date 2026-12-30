@@ -28,6 +28,14 @@ including ties. The horizon is fixed by the caller. The result makes no
 claim about strict descent, global optimality, termination at a fixed point
 or arithmetic work.
 
+The [measured version](../../src/CLRSLean/Experiments/Lloyd.lean)
+has a separate theorem `Lloyd.cost`. Over `m` rounds on `n` points
+and `k` centers, the run charges `mnk` distances, `mkn` membership
+tests and `mk` means. The count excludes minimizer comparisons, internal
+sums and bit complexity. The [reader input](inputs.md) initializes all
+assignments to the first center, so the same coordinates start with error
+2 and then follow the last three rows above.
+
 ## Selection in §9.2
 
 For the median of 1, 2 and 3, condition on the first pivot position.

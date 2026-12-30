@@ -7,7 +7,7 @@ reader and prints one JSON result. No web server is involved.
 From the repository root, build the dependencies once.
 
 ```sh
-lake build CLRSLean.Experiments.Dictionary
+lake build CLRSLean.Experiments
 ```
 
 For example, compare the fixed pivot schedules on the same list.
@@ -46,6 +46,7 @@ fields shown in the second column.
 | `stack` | `commands` | `["push",x]`, `["pop"]`, `["multipop",n]` |
 | `priority-queue` | `commands` | `["insert",x]`, `["maximum"]`, `["extract"]`, `["increase",i,x]`, `["delete",i]` with zero-based indices |
 | `dictionary` | `commands`, `hash` | `["insert",x]`, `["erase",x]`, `["contains",x]`. Use `collision` or `parity` for `hash` |
+| `kmeans` | `points`, `centers`, `iterations` | Exact one-dimensional rational points and centers, with 0–32 iterations |
 
 For an operation stream, supply an array of command arrays. All structures
 start empty. The [three dictionary implementations](updates.md) share one
@@ -58,11 +59,27 @@ echo '{"algorithm":"dictionary","hash":"collision","commands":[["insert",4],["in
 ```
 
 The command limit is 32. The lists `values`, `left` and `right` may each
-contain up to 64 entries. All numbers must be unsigned decimal integers
+contain up to 64 entries. Except for coordinate numerators, use unsigned decimal integers
 at most 1,000,000, without exponents. Use a single UTF-8 object of up to
 4,096 bytes including whitespace. Up to three levels of nesting are
 accepted, counting the outer object. These bounds keep trace generation
 small. They do not restrict the general Lean theorems.
+
+## Exact clustering inputs
+
+Supply up to 64 points and 1–16 centers. A coordinate is a pair
+`[numerator,denominator]` with absolute numerator at most 1,000,000 and
+a positive denominator at most 1,000,000. Every point starts assigned to
+center zero. Empty clusters receive center zero as a coordinate.
+A tie goes to the lowest minimizing index.
+
+```sh
+echo '{"algorithm":"kmeans","points":[[1,1],[1,1],[0,1]],"centers":[[0,1],[2,1]],"iterations":3}' \
+  | lake env lean --run scripts/run_experiment.lean
+```
+
+The squared errors are `[2, 2/3, 0, 0]`. The three rounds perform 18
+distance evaluations, 18 membership tests and 6 mean computations.
 
 ## Output and verification
 

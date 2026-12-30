@@ -78,11 +78,14 @@ class GraphRunnerTest(unittest.TestCase):
         invalid = [
             {},
             dict(base, n=-1),
+            dict(base, n=65),
+            dict(base, edges=[[0, 1, 1]] * 513),
             dict(base, algorithm="unknown"),
             dict(base, source=2),
             dict(base, edges=[[0, 1]]),
             dict(base, edges=[[0, 2, 1]]),
             dict(base, edges=[[0, 1, 0.5]]),
+            dict(base, edges=[[0, 1, 1.0]]),
             dict(base, edges=[[0, 1, -1]]),
             dict(base, edges=[[0, 1, 1], [0, 1, 3]]),
             dict(base, algorithm="prim", edges=[[0, 1, -1]]),
@@ -96,7 +99,9 @@ class GraphRunnerTest(unittest.TestCase):
         self.assertEqual(results[-1]["distances"], [0, 5])
 
     def test_malformed_json(self):
-        self.assertEqual(run_graph("{", 2)["status"], "invalid")
+        for invalid in ("{", "[1E99999999]", "[" * 9 + "]" * 9, "1" * 33, " " * 65537,
+                        json.dumps([{}] * 65)):
+            self.assertEqual(run_graph(invalid, 2)["status"], "invalid")
 
 
 if __name__ == "__main__":

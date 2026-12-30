@@ -2539,5 +2539,2030 @@
     "id": "johnson",
     "invariant": "A super-source reaches every vertex. Successful potentials make every reweighted arc nonnegative.",
     "question": "Why does the isolated cycle stop all-pairs search?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "#1 0–2 (2)",
+            "note": "Growth order"
+          },
+          {
+            "cells": [
+              "1",
+              "3"
+            ],
+            "label": "#3 2–1 (1)",
+            "note": "Growth order"
+          },
+          {
+            "cells": [
+              "1",
+              "3",
+              "2"
+            ],
+            "label": "#2 1–3 (1)",
+            "note": "Growth order"
+          }
+        ],
+        "input": "4 vertices · #0 0–1 (5), #1 0–2 (2), #2 1–3 (1), #3 2–1 (1), #4 2–3 (7)",
+        "metric": {
+          "count": 63,
+          "exact": false,
+          "formula": "(2n + 2m)(⌈log₂ n⌉ + 2)",
+          "limit": 72,
+          "unit": "cells, settlements, incidences and queue frames"
+        },
+        "name": "A cheaper crossing",
+        "output": "Edge IDs [1, 3, 2] · weight 4"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "2"
+            ],
+            "label": "#2 0–2 (1)",
+            "note": "Growth order"
+          },
+          {
+            "cells": [
+              "2",
+              "3"
+            ],
+            "label": "#3 0–1 (1)",
+            "note": "Growth order"
+          },
+          {
+            "cells": [
+              "2",
+              "3",
+              "0"
+            ],
+            "label": "#0 2–3 (1)",
+            "note": "Growth order"
+          }
+        ],
+        "input": "4 vertices · #0 2–3 (1), #1 1–3 (1), #2 0–2 (1), #3 0–1 (1)",
+        "metric": {
+          "count": 55,
+          "exact": false,
+          "formula": "(2n + 2m)(⌈log₂ n⌉ + 2)",
+          "limit": 64,
+          "unit": "cells, settlements, incidences and queue frames"
+        },
+        "name": "Equal prices",
+        "output": "Edge IDs [2, 3, 0] · weight 3"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "2"
+            ],
+            "label": "#2 0–1 (3)",
+            "note": "Growth order"
+          },
+          {
+            "cells": [
+              "2",
+              "3"
+            ],
+            "label": "#3 1–2 (1)",
+            "note": "Growth order"
+          }
+        ],
+        "input": "3 vertices · #0 0–0 (0), #1 0–1 (8), #2 0–1 (3), #3 1–2 (1)",
+        "metric": {
+          "count": 41,
+          "exact": false,
+          "formula": "(2n + 2m)(⌈log₂ n⌉ + 2)",
+          "limit": 56,
+          "unit": "cells, settlements, incidences and queue frames"
+        },
+        "name": "Parallel edges and a loop",
+        "output": "Edge IDs [2, 3] · weight 4"
+      }
+    ],
+    "id": "prim",
+    "invariant": "The selected edges extend a tree from vertex zero. Compare its final weight with Kruskal.",
+    "question": "Which crossing edge grows the tree next?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "#1 0–2 (2)",
+            "note": "Final forest in input ID order"
+          },
+          {
+            "cells": [
+              "1",
+              "2"
+            ],
+            "label": "#2 1–3 (1)",
+            "note": "Final forest in input ID order"
+          },
+          {
+            "cells": [
+              "1",
+              "2",
+              "3"
+            ],
+            "label": "#3 2–1 (1)",
+            "note": "Final forest in input ID order"
+          }
+        ],
+        "input": "4 vertices · #0 0–1 (5), #1 0–2 (2), #2 1–3 (1), #3 2–1 (1), #4 2–3 (7)",
+        "metric": {
+          "count": 52,
+          "exact": false,
+          "formula": "sort(m) + m + 18(m + n)(n + 2)",
+          "limit": 992,
+          "unit": "merge comparisons, edge visits and forest work"
+        },
+        "name": "A cheaper crossing",
+        "output": "Edge IDs [1, 2, 3] · weight 4"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "#0 2–3 (1)",
+            "note": "Final forest in input ID order"
+          },
+          {
+            "cells": [
+              "0",
+              "1"
+            ],
+            "label": "#1 1–3 (1)",
+            "note": "Final forest in input ID order"
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "2"
+            ],
+            "label": "#2 0–2 (1)",
+            "note": "Final forest in input ID order"
+          }
+        ],
+        "input": "4 vertices · #0 2–3 (1), #1 1–3 (1), #2 0–2 (1), #3 0–1 (1)",
+        "metric": {
+          "count": 38,
+          "exact": false,
+          "formula": "sort(m) + m + 18(m + n)(n + 2)",
+          "limit": 880,
+          "unit": "merge comparisons, edge visits and forest work"
+        },
+        "name": "Equal prices",
+        "output": "Edge IDs [0, 1, 2] · weight 3"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "2"
+            ],
+            "label": "#2 0–1 (3)",
+            "note": "Final forest in input ID order"
+          },
+          {
+            "cells": [
+              "2",
+              "3"
+            ],
+            "label": "#3 1–2 (1)",
+            "note": "Final forest in input ID order"
+          }
+        ],
+        "input": "3 vertices · #0 0–0 (0), #1 0–1 (8), #2 0–1 (3), #3 1–2 (1)",
+        "metric": {
+          "count": 39,
+          "exact": false,
+          "formula": "sort(m) + m + 18(m + n)(n + 2)",
+          "limit": 646,
+          "unit": "merge comparisons, edge visits and forest work"
+        },
+        "name": "Parallel edges and a loop",
+        "output": "Edge IDs [2, 3] · weight 4"
+      }
+    ],
+    "id": "kruskal",
+    "invariant": "Inspect the selected identifiers in input order after the run. A self-loop cannot help connect components.",
+    "question": "Which edges survive the cycle test?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "2"
+            ],
+            "label": "After 0 iterations",
+            "note": "Initial squared error. All points start in cluster zero."
+          },
+          {
+            "cells": [
+              "2/3"
+            ],
+            "label": "After 1 iterations",
+            "note": "Squared error after assignment and averaging. A tie goes to the first center."
+          },
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "After 2 iterations",
+            "note": "Squared error after assignment and averaging. A tie goes to the first center."
+          },
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "After 3 iterations",
+            "note": "Squared error after assignment and averaging. A tie goes to the first center."
+          }
+        ],
+        "input": "Points [1, 1, 0] · centers [0, 2] · 3 iterations",
+        "metric": {
+          "count": 42,
+          "exact": true,
+          "formula": "m(2nk + k)",
+          "limit": 42,
+          "unit": "distance cells, tests and means"
+        },
+        "name": "Ties and an empty cluster",
+        "output": "Centers [1, 0] · 18 distances · 18 membership tests · 6 means"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "114"
+            ],
+            "label": "After 0 iterations",
+            "note": "Initial squared error. All points start in cluster zero."
+          },
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "After 1 iterations",
+            "note": "Squared error after assignment and averaging. A tie goes to the first center."
+          },
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "After 2 iterations",
+            "note": "Squared error after assignment and averaging. A tie goes to the first center."
+          }
+        ],
+        "input": "Points [1, 2, 8, 9] · centers [1, 9] · 2 iterations",
+        "metric": {
+          "count": 36,
+          "exact": true,
+          "formula": "m(2nk + k)",
+          "limit": 36,
+          "unit": "distance cells, tests and means"
+        },
+        "name": "Separated groups",
+        "output": "Centers [3/2, 17/2] · 16 distances · 16 membership tests · 4 means"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "8"
+            ],
+            "label": "After 0 iterations",
+            "note": "Initial squared error. All points start in cluster zero."
+          }
+        ],
+        "input": "Points [3, 7] · centers [5] · 0 iterations",
+        "metric": {
+          "count": 0,
+          "exact": true,
+          "formula": "m(2nk + k)",
+          "limit": 0,
+          "unit": "distance cells, tests and means"
+        },
+        "name": "No update",
+        "output": "Centers [5] · 0 distances · 0 membership tests · 0 means"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "41/9"
+            ],
+            "label": "After 0 iterations",
+            "note": "Initial squared error. All points start in cluster zero."
+          },
+          {
+            "cells": [
+              "8/9"
+            ],
+            "label": "After 1 iterations",
+            "note": "Squared error after assignment and averaging. A tie goes to the first center."
+          },
+          {
+            "cells": [
+              "1/18"
+            ],
+            "label": "After 2 iterations",
+            "note": "Squared error after assignment and averaging. A tie goes to the first center."
+          }
+        ],
+        "input": "Points [1/3, 2/3, 2] · centers [0, 1] · 2 iterations",
+        "metric": {
+          "count": 28,
+          "exact": true,
+          "formula": "m(2nk + k)",
+          "limit": 28,
+          "unit": "distance cells, tests and means"
+        },
+        "name": "Fractional coordinates",
+        "output": "Centers [1/2, 2] · 12 distances · 12 membership tests · 4 means"
+      }
+    ],
+    "id": "kmeans",
+    "invariant": "Squared error is nonincreasing. The work budget counts cells, membership tests and means.",
+    "question": "Can a tie or an empty cluster increase the objective?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "0",
+              "1"
+            ],
+            "label": "Build the failure table",
+            "note": "Preprocessing takes 2 control steps. The scan takes 5."
+          },
+          {
+            "cells": [
+              "Matched 0 of 3"
+            ],
+            "label": "After 0 symbols",
+            "note": "Read 1 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 1 of 3"
+            ],
+            "label": "After 1 symbols",
+            "note": "Read 2 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 2 of 3"
+            ],
+            "label": "After 2 symbols",
+            "note": "Read 1 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 3 of 3"
+            ],
+            "label": "After 3 symbols",
+            "note": "Match at 0. Read 2 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 2 of 3"
+            ],
+            "label": "After 4 symbols",
+            "note": "Read 1 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 3 of 3"
+            ],
+            "label": "After 5 symbols",
+            "note": "Match at 2. End of text."
+          }
+        ],
+        "input": "Text [1, 2, 1, 2, 1] · pattern [1, 2, 1]",
+        "metric": {
+          "count": 7,
+          "exact": false,
+          "formula": "2m + 2n + 1",
+          "limit": 17,
+          "unit": "control steps"
+        },
+        "name": "Overlapping matches",
+        "output": "Positions [0, 2]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "1"
+            ],
+            "label": "Build the failure table",
+            "note": "Preprocessing takes 1 control steps. The scan takes 4."
+          },
+          {
+            "cells": [
+              "Matched 0 of 2"
+            ],
+            "label": "After 0 symbols",
+            "note": "Read 7 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 1 of 2"
+            ],
+            "label": "After 1 symbols",
+            "note": "Read 7 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 2 of 2"
+            ],
+            "label": "After 2 symbols",
+            "note": "Match at 0. Read 7 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 2 of 2"
+            ],
+            "label": "After 3 symbols",
+            "note": "Match at 1. Read 7 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 2 of 2"
+            ],
+            "label": "After 4 symbols",
+            "note": "Match at 2. End of text."
+          }
+        ],
+        "input": "Text [7, 7, 7, 7] · pattern [7, 7]",
+        "metric": {
+          "count": 5,
+          "exact": false,
+          "formula": "2m + 2n + 1",
+          "limit": 13,
+          "unit": "control steps"
+        },
+        "name": "Repeated symbols",
+        "output": "Positions [0, 1, 2]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "1",
+              "2",
+              "0"
+            ],
+            "label": "Build the failure table",
+            "note": "Preprocessing takes 5 control steps. The scan takes 11."
+          },
+          {
+            "cells": [
+              "Matched 0 of 4"
+            ],
+            "label": "After 0 symbols",
+            "note": "Read 1 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 1 of 4"
+            ],
+            "label": "After 1 symbols",
+            "note": "Read 1 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 2 of 4"
+            ],
+            "label": "After 2 symbols",
+            "note": "Read 1 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 3 of 4"
+            ],
+            "label": "After 3 symbols",
+            "note": "Read 2 next in 4 control steps."
+          },
+          {
+            "cells": [
+              "Matched 0 of 4"
+            ],
+            "label": "After 4 symbols",
+            "note": "Read 1 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 1 of 4"
+            ],
+            "label": "After 5 symbols",
+            "note": "Read 1 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 2 of 4"
+            ],
+            "label": "After 6 symbols",
+            "note": "Read 1 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 3 of 4"
+            ],
+            "label": "After 7 symbols",
+            "note": "Read 3 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 4 of 4"
+            ],
+            "label": "After 8 symbols",
+            "note": "Match at 4. End of text."
+          }
+        ],
+        "input": "Text [1, 1, 1, 2, 1, 1, 1, 3] · pattern [1, 1, 1, 3]",
+        "metric": {
+          "count": 16,
+          "exact": false,
+          "formula": "2m + 2n + 1",
+          "limit": 25,
+          "unit": "control steps"
+        },
+        "name": "Following failure links",
+        "output": "Positions [4]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [],
+            "label": "Build the failure table",
+            "note": "Preprocessing takes 0 control steps. The scan takes 3."
+          },
+          {
+            "cells": [
+              "Matched 0 of 0"
+            ],
+            "label": "After 0 symbols",
+            "note": "Match at 0. Report this boundary."
+          },
+          {
+            "cells": [
+              "Matched 0 of 0"
+            ],
+            "label": "After 1 symbols",
+            "note": "Match at 1. Report this boundary."
+          },
+          {
+            "cells": [
+              "Matched 0 of 0"
+            ],
+            "label": "After 2 symbols",
+            "note": "Match at 2. Report this boundary."
+          }
+        ],
+        "input": "Text [3, 2] · pattern []",
+        "metric": {
+          "count": 3,
+          "exact": false,
+          "formula": "2m + 2n + 1",
+          "limit": 5,
+          "unit": "control steps"
+        },
+        "name": "Empty pattern",
+        "output": "Positions [0, 1, 2]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "0"
+            ],
+            "label": "Build the failure table",
+            "note": "Preprocessing takes 1 control steps. The scan takes 1."
+          },
+          {
+            "cells": [
+              "Matched 0 of 2"
+            ],
+            "label": "After 0 symbols",
+            "note": "Read 2 next in 1 control steps."
+          },
+          {
+            "cells": [
+              "Matched 1 of 2"
+            ],
+            "label": "After 1 symbols",
+            "note": "End of text."
+          }
+        ],
+        "input": "Text [2] · pattern [2, 3]",
+        "metric": {
+          "count": 2,
+          "exact": false,
+          "formula": "2m + 2n + 1",
+          "limit": 7,
+          "unit": "control steps"
+        },
+        "name": "Pattern longer than text",
+        "output": "Positions []"
+      },
+      {
+        "frames": [
+          {
+            "cells": [],
+            "label": "Build the failure table",
+            "note": "Preprocessing takes 0 control steps. The scan takes 1."
+          },
+          {
+            "cells": [
+              "Matched 0 of 0"
+            ],
+            "label": "After 0 symbols",
+            "note": "Match at 0. Report this boundary."
+          }
+        ],
+        "input": "Text [] · pattern []",
+        "metric": {
+          "count": 1,
+          "exact": false,
+          "formula": "2m + 2n + 1",
+          "limit": 1,
+          "unit": "control steps"
+        },
+        "name": "Both inputs empty",
+        "output": "Positions [0]"
+      }
+    ],
+    "id": "kmp",
+    "invariant": "At each text boundary, the matched length is the longest prefix of the pattern that ends here. A complete match is reported without skipping the next possible start.",
+    "question": "How does a match leave enough information to find an overlapping occurrence?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "Side 2",
+              "Padded side 2"
+            ],
+            "label": "Pad both inputs",
+            "note": "Padding and cropping account for 12 separate entry copies."
+          },
+          {
+            "cells": [
+              "Count 1",
+              "Work 18"
+            ],
+            "label": "Subproblems of side 2",
+            "note": "Each node prepares ten block sums or differences and combines eight more."
+          },
+          {
+            "cells": [
+              "Count 7",
+              "Work 7"
+            ],
+            "label": "Subproblems of side 1",
+            "note": "Each scalar product costs one multiplication."
+          },
+          {
+            "cells": [
+              "[4, 1]",
+              "[10, 3]"
+            ],
+            "label": "Return the original corner",
+            "note": "The eight-product recursion gives the same rows with 12 scalar operations."
+          }
+        ],
+        "input": "A [[1, 2], [3, 4]] · B [[2, 1], [1, 0]]",
+        "metric": {
+          "count": 25,
+          "exact": true,
+          "formula": "7 · 7ᵏ − 6 · 4ᵏ at depth k = ⌈log₂ n⌉",
+          "limit": 25,
+          "unit": "scalar operations"
+        },
+        "name": "Two by two",
+        "output": "[[4, 1], [10, 3]]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "Side 3",
+              "Padded side 4"
+            ],
+            "label": "Pad both inputs",
+            "note": "Padding and cropping account for 41 separate entry copies."
+          },
+          {
+            "cells": [
+              "Count 1",
+              "Work 72"
+            ],
+            "label": "Subproblems of side 4",
+            "note": "Each node prepares ten block sums or differences and combines eight more."
+          },
+          {
+            "cells": [
+              "Count 7",
+              "Work 126"
+            ],
+            "label": "Subproblems of side 2",
+            "note": "Each node prepares ten block sums or differences and combines eight more."
+          },
+          {
+            "cells": [
+              "Count 49",
+              "Work 49"
+            ],
+            "label": "Subproblems of side 1",
+            "note": "Each scalar product costs one multiplication."
+          },
+          {
+            "cells": [
+              "[4, 6, 1]",
+              "[1, 9, 12]",
+              "[8, 2, 8]"
+            ],
+            "label": "Return the original corner",
+            "note": "The eight-product recursion gives the same rows with 112 scalar operations."
+          }
+        ],
+        "input": "A [[1, 2, 0], [0, 1, 3], [4, 0, 1]] · B [[2, 0, 1], [1, 3, 0], [0, 2, 4]]",
+        "metric": {
+          "count": 247,
+          "exact": true,
+          "formula": "7 · 7ᵏ − 6 · 4ᵏ at depth k = ⌈log₂ n⌉",
+          "limit": 247,
+          "unit": "scalar operations"
+        },
+        "name": "Pad three to four",
+        "output": "[[4, 6, 1], [1, 9, 12], [8, 2, 8]]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "Side 1",
+              "Padded side 1"
+            ],
+            "label": "Pad both inputs",
+            "note": "Padding and cropping account for 3 separate entry copies."
+          },
+          {
+            "cells": [
+              "Count 1",
+              "Work 1"
+            ],
+            "label": "Subproblems of side 1",
+            "note": "Each scalar product costs one multiplication."
+          },
+          {
+            "cells": [
+              "[-21]"
+            ],
+            "label": "Return the original corner",
+            "note": "The eight-product recursion gives the same rows with 1 scalar operations."
+          }
+        ],
+        "input": "A [[-3]] · B [[7]]",
+        "metric": {
+          "count": 1,
+          "exact": true,
+          "formula": "7 · 7ᵏ − 6 · 4ᵏ at depth k = ⌈log₂ n⌉",
+          "limit": 1,
+          "unit": "scalar operations"
+        },
+        "name": "One negative scalar",
+        "output": "[[-21]]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [],
+            "label": "Empty product",
+            "note": "Bypass padding and multiplication."
+          },
+          {
+            "cells": [],
+            "label": "Return the original corner",
+            "note": "The eight-product recursion gives the same rows with 0 scalar operations."
+          }
+        ],
+        "input": "A [] · B []",
+        "metric": {
+          "count": 0,
+          "exact": true,
+          "formula": "0 for the empty square",
+          "limit": 0,
+          "unit": "scalar operations"
+        },
+        "name": "Empty square",
+        "output": "[]"
+      }
+    ],
+    "id": "strassen",
+    "invariant": "These levels summarize the recursion tree. Seven child products replace eight at each internal node, with extra block additions. Cropping preserves every output entry.",
+    "question": "When does saving a multiplication still require more arithmetic?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "1"
+            ],
+            "label": "Active column at depth 0",
+            "note": "Use local row 1 as pivot. Comparisons 2, elimination 6, assembly 1."
+          },
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "Active column at depth 1",
+            "note": "Use local row 0 as pivot. Comparisons 1, elimination 0, assembly 0."
+          },
+          {
+            "cells": [
+              "9",
+              "4"
+            ],
+            "label": "Apply the row permutation",
+            "note": "Reorder the right-hand side. The factorization cost 10 operations."
+          },
+          {
+            "cells": [
+              "9",
+              "4"
+            ],
+            "label": "Solve the triangular systems",
+            "note": "Forward and backward substitution cost 6 field operations."
+          }
+        ],
+        "input": "A [[0, 1], [1, 0]] · b [4, 9]",
+        "metric": {
+          "count": 16,
+          "exact": false,
+          "formula": "4n³ + 2n²",
+          "limit": 40,
+          "unit": "pivot tests and field operations"
+        },
+        "name": "Swap the leading rows",
+        "output": "x = [9, 4]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "2",
+              "0"
+            ],
+            "label": "Active column at depth 0",
+            "note": "Use local row 0 as pivot. Comparisons 1, elimination 6, assembly 1."
+          },
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "Active column at depth 1",
+            "note": "Use local row 0 as pivot. Comparisons 1, elimination 0, assembly 0."
+          },
+          {
+            "cells": [
+              "2",
+              "1"
+            ],
+            "label": "Apply the row permutation",
+            "note": "Reorder the right-hand side. The factorization cost 9 operations."
+          },
+          {
+            "cells": [
+              "1/2",
+              "1"
+            ],
+            "label": "Solve the triangular systems",
+            "note": "Forward and backward substitution cost 6 field operations."
+          }
+        ],
+        "input": "A [[2, 1], [0, 1]] · b [2, 1]",
+        "metric": {
+          "count": 15,
+          "exact": false,
+          "formula": "4n³ + 2n²",
+          "limit": 40,
+          "unit": "pivot tests and field operations"
+        },
+        "name": "Exact fractions",
+        "output": "x = [1/2, 1]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "1",
+              "2"
+            ],
+            "label": "Active column at depth 0",
+            "note": "Use local row 0 as pivot. Comparisons 1, elimination 6, assembly 0."
+          },
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "Active column at depth 1",
+            "note": "No nonzero pivot remains. Comparisons 1, elimination 0, assembly 0."
+          },
+          {
+            "cells": [],
+            "label": "Stop at failed pivot",
+            "note": "Skip both substitutions."
+          }
+        ],
+        "input": "A [[1, 2], [2, 4]] · b [3, 6]",
+        "metric": {
+          "count": 8,
+          "exact": false,
+          "formula": "4n³ + 2n²",
+          "limit": 40,
+          "unit": "pivot tests and field operations"
+        },
+        "name": "Singular after elimination",
+        "output": "Singular matrix"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "2",
+              "4",
+              "-2"
+            ],
+            "label": "Active column at depth 0",
+            "note": "Use local row 0 as pivot. Comparisons 1, elimination 18, assembly 2."
+          },
+          {
+            "cells": [
+              "-8",
+              "8"
+            ],
+            "label": "Active column at depth 1",
+            "note": "Use local row 0 as pivot. Comparisons 1, elimination 6, assembly 1."
+          },
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "Active column at depth 2",
+            "note": "Use local row 0 as pivot. Comparisons 1, elimination 0, assembly 0."
+          },
+          {
+            "cells": [
+              "5",
+              "-2",
+              "9"
+            ],
+            "label": "Apply the row permutation",
+            "note": "Reorder the right-hand side. The factorization cost 30 operations."
+          },
+          {
+            "cells": [
+              "1",
+              "1",
+              "2"
+            ],
+            "label": "Solve the triangular systems",
+            "note": "Forward and backward substitution cost 15 field operations."
+          }
+        ],
+        "input": "A [[2, 1, 1], [4, -6, 0], [-2, 7, 2]] · b [5, -2, 9]",
+        "metric": {
+          "count": 45,
+          "exact": false,
+          "formula": "4n³ + 2n²",
+          "limit": 126,
+          "unit": "pivot tests and field operations"
+        },
+        "name": "Three equations",
+        "output": "x = [1, 1, 2]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [],
+            "label": "Apply the row permutation",
+            "note": "Reorder the right-hand side. The factorization cost 0 operations."
+          },
+          {
+            "cells": [],
+            "label": "Solve the triangular systems",
+            "note": "Forward and backward substitution cost 0 field operations."
+          }
+        ],
+        "input": "A [] · b []",
+        "metric": {
+          "count": 0,
+          "exact": false,
+          "formula": "4n³ + 2n²",
+          "limit": 0,
+          "unit": "pivot tests and field operations"
+        },
+        "name": "Empty system",
+        "output": "x = []"
+      }
+    ],
+    "id": "lup",
+    "invariant": "Each pivot search examines the first column of the active submatrix. Use the first nonzero entry. A column of zeros stops the solve.",
+    "question": "Does a zero at the top of a column always mean failure?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "1",
+              "3"
+            ],
+            "label": "Augmentation 1",
+            "note": "Follow this shortest residual path from source to sink. Send 2 units."
+          },
+          {
+            "cells": [
+              "0",
+              "2",
+              "3"
+            ],
+            "label": "Augmentation 2",
+            "note": "Follow this shortest residual path from source to sink. Send 2 units."
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "label": "Augmentation 3",
+            "note": "Follow this shortest residual path from source to sink. Send 1 units."
+          },
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "Source side of the cut",
+            "note": "No path reaches vertex 3. The capacities leaving these vertices sum to 5."
+          }
+        ],
+        "input": "Source 0 · sink 3 · capacities 0 → 1 (3), 0 → 2 (2), 1 → 2 (1), 1 → 3 (2), 2 → 3 (3)",
+        "metric": {
+          "count": 60,
+          "exact": false,
+          "formula": "(C + 1)n³",
+          "limit": 384,
+          "unit": "residual tests"
+        },
+        "name": "Three augmentations",
+        "output": "Flow 5 · cut [0] · capacity 5"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "1",
+              "3",
+              "5"
+            ],
+            "label": "Augmentation 1",
+            "note": "Follow this shortest residual path from source to sink. Send 1 units."
+          },
+          {
+            "cells": [
+              "0",
+              "2",
+              "3",
+              "1",
+              "4",
+              "5"
+            ],
+            "label": "Augmentation 2",
+            "note": "Follow this shortest residual path from source to sink. Send 1 units."
+          },
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "Source side of the cut",
+            "note": "No path reaches vertex 5. The capacities leaving these vertices sum to 2."
+          }
+        ],
+        "input": "Source 0 · sink 5 · capacities 0 → 1 (1), 0 → 2 (1), 1 → 3 (1), 1 → 4 (1), 2 → 3 (1), 3 → 5 (1), 4 → 5 (1)",
+        "metric": {
+          "count": 150,
+          "exact": false,
+          "formula": "(C + 1)n³",
+          "limit": 648,
+          "unit": "residual tests"
+        },
+        "name": "Reverse an earlier arc",
+        "output": "Flow 2 · cut [0] · capacity 2"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "1"
+            ],
+            "label": "Source side of the cut",
+            "note": "No path reaches vertex 2. The capacities leaving these vertices sum to 0."
+          }
+        ],
+        "input": "Source 0 · sink 2 · capacities 0 → 1 (3), 1 → 2 (0)",
+        "metric": {
+          "count": 9,
+          "exact": false,
+          "formula": "(C + 1)n³",
+          "limit": 108,
+          "unit": "residual tests"
+        },
+        "name": "Zero capacity at the sink",
+        "output": "Flow 0 · cut [0, 1] · capacity 0"
+      }
+    ],
+    "id": "edmonds-karp",
+    "invariant": "The last search gives a cut whose capacity equals the flow value. A residual path may use a reverse arc. C is the total capacity leaving the source.",
+    "question": "Can an augmentation undo an earlier choice?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "Row 0",
+              "Column 1",
+              "Shift 0"
+            ],
+            "label": "Pivot 1",
+            "note": "Inspect 3 column slacks. The column was free. Augment along the alternating path."
+          },
+          {
+            "cells": [
+              "Row 1",
+              "Column 1",
+              "Shift 0"
+            ],
+            "label": "Pivot 2",
+            "note": "Inspect 3 column slacks. Follow the matched column back to its row and grow the tree."
+          },
+          {
+            "cells": [
+              "Row 1",
+              "Column 0",
+              "Shift 2"
+            ],
+            "label": "Pivot 3",
+            "note": "Inspect 2 column slacks. The column was free. Augment along the alternating path."
+          },
+          {
+            "cells": [
+              "Row 2",
+              "Column 2",
+              "Shift 0"
+            ],
+            "label": "Pivot 4",
+            "note": "Inspect 3 column slacks. The column was free. Augment along the alternating path."
+          },
+          {
+            "cells": [
+              "Rows [3, 2, 2]",
+              "Columns [0, -2, 0]"
+            ],
+            "label": "Compare the two objectives",
+            "note": "The two label sums add up to 5. Every matched edge is tight."
+          }
+        ],
+        "input": "Costs by row [[4, 1, 3], [2, 0, 5], [3, 2, 2]]",
+        "metric": {
+          "count": 11,
+          "exact": false,
+          "formula": "n³",
+          "limit": 27,
+          "unit": "column slack inspections"
+        },
+        "name": "Competing for one column",
+        "output": "0 → 1, 1 → 0, 2 → 2 · minimum cost 5"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "Row 0",
+              "Column 0",
+              "Shift 0"
+            ],
+            "label": "Pivot 1",
+            "note": "Inspect 2 column slacks. The column was free. Augment along the alternating path."
+          },
+          {
+            "cells": [
+              "Row 1",
+              "Column 0",
+              "Shift 0"
+            ],
+            "label": "Pivot 2",
+            "note": "Inspect 2 column slacks. Follow the matched column back to its row and grow the tree."
+          },
+          {
+            "cells": [
+              "Row 1",
+              "Column 1",
+              "Shift 0"
+            ],
+            "label": "Pivot 3",
+            "note": "Inspect 1 column slacks. The column was free. Augment along the alternating path."
+          },
+          {
+            "cells": [
+              "Rows [2, 2]",
+              "Columns [0, 0]"
+            ],
+            "label": "Compare the two objectives",
+            "note": "The two label sums add up to 4. Every matched edge is tight."
+          }
+        ],
+        "input": "Costs by row [[2, 2], [2, 2]]",
+        "metric": {
+          "count": 5,
+          "exact": false,
+          "formula": "n³",
+          "limit": 8,
+          "unit": "column slack inspections"
+        },
+        "name": "Every assignment ties",
+        "output": "0 → 0, 1 → 1 · minimum cost 4"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "Row 0",
+              "Column 0",
+              "Shift 0"
+            ],
+            "label": "Pivot 1",
+            "note": "Inspect 3 column slacks. The column was free. Augment along the alternating path."
+          },
+          {
+            "cells": [
+              "Row 1",
+              "Column 0",
+              "Shift 0"
+            ],
+            "label": "Pivot 2",
+            "note": "Inspect 3 column slacks. Follow the matched column back to its row and grow the tree."
+          },
+          {
+            "cells": [
+              "Row 1",
+              "Column 1",
+              "Shift 2"
+            ],
+            "label": "Pivot 3",
+            "note": "Inspect 2 column slacks. The column was free. Augment along the alternating path."
+          },
+          {
+            "cells": [
+              "Row 2",
+              "Column 2",
+              "Shift 0"
+            ],
+            "label": "Pivot 4",
+            "note": "Inspect 3 column slacks. The column was free. Augment along the alternating path."
+          },
+          {
+            "cells": [
+              "Rows [-1, 0, -4]",
+              "Columns [-2, 0, 0]"
+            ],
+            "label": "Compare the two objectives",
+            "note": "The two label sums add up to -7. Every matched edge is tight."
+          }
+        ],
+        "input": "Costs by row [[-3, -1, 1], [-2, 0, 4], [5, 3, -4]]",
+        "metric": {
+          "count": 11,
+          "exact": false,
+          "formula": "n³",
+          "limit": 27,
+          "unit": "column slack inspections"
+        },
+        "name": "Signed costs",
+        "output": "0 → 0, 1 → 1, 2 → 2 · minimum cost -7"
+      }
+    ],
+    "id": "hungarian",
+    "invariant": "Each row and column pair has combined label at most its cost. Matched pairs attain equality. At termination the labels and matching give identical totals.",
+    "question": "How can a set of labels certify a minimum-cost assignment?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "Level 0",
+              "Parent —"
+            ],
+            "label": "Dequeue vertex 0",
+            "note": "Level and predecessor labels are final when the vertex leaves the queue."
+          },
+          {
+            "cells": [
+              "Level 1",
+              "Parent 0"
+            ],
+            "label": "Dequeue vertex 1",
+            "note": "Level and predecessor labels are final when the vertex leaves the queue."
+          },
+          {
+            "cells": [
+              "Level 1",
+              "Parent 0"
+            ],
+            "label": "Dequeue vertex 2",
+            "note": "Level and predecessor labels are final when the vertex leaves the queue."
+          },
+          {
+            "cells": [
+              "Level 2",
+              "Parent 1"
+            ],
+            "label": "Dequeue vertex 3",
+            "note": "Level and predecessor labels are final when the vertex leaves the queue."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1, 0 → 2, 1 → 3, 2 → 3 · source 0",
+        "metric": {
+          "count": 8,
+          "exact": false,
+          "formula": "n + m",
+          "limit": 8,
+          "unit": "dequeues and adjacency visits"
+        },
+        "name": "Shared neighbor",
+        "output": "Distances [0, 1, 1, 2]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "Level 0",
+              "Parent —"
+            ],
+            "label": "Dequeue vertex 3",
+            "note": "Level and predecessor labels are final when the vertex leaves the queue."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1, 0 → 2, 1 → 3, 2 → 3 · source 3",
+        "metric": {
+          "count": 1,
+          "exact": false,
+          "formula": "n + m",
+          "limit": 8,
+          "unit": "dequeues and adjacency visits"
+        },
+        "name": "Reverse direction",
+        "output": "Distances [∞, ∞, ∞, 0]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "Level 0",
+              "Parent —"
+            ],
+            "label": "Dequeue vertex 0",
+            "note": "Level and predecessor labels are final when the vertex leaves the queue."
+          },
+          {
+            "cells": [
+              "Level 1",
+              "Parent 0"
+            ],
+            "label": "Dequeue vertex 1",
+            "note": "Level and predecessor labels are final when the vertex leaves the queue."
+          },
+          {
+            "cells": [
+              "Level 2",
+              "Parent 1"
+            ],
+            "label": "Dequeue vertex 2",
+            "note": "Level and predecessor labels are final when the vertex leaves the queue."
+          },
+          {
+            "cells": [
+              "Level 3",
+              "Parent 2"
+            ],
+            "label": "Dequeue vertex 3",
+            "note": "Level and predecessor labels are final when the vertex leaves the queue."
+          }
+        ],
+        "input": "Vertices 0…4 · 0 → 1, 1 → 0, 1 → 2, 2 → 3, 3 → 2 · source 0",
+        "metric": {
+          "count": 9,
+          "exact": false,
+          "formula": "n + m",
+          "limit": 10,
+          "unit": "dequeues and adjacency visits"
+        },
+        "name": "Cycle and isolate",
+        "output": "Distances [0, 1, 2, 3, ∞]"
+      }
+    ],
+    "id": "bfs",
+    "invariant": "The levels of dequeued vertices never decrease. Infinity marks an unreachable vertex.",
+    "question": "Which vertex discovers a shared neighbor first?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "Discover 0",
+              "Finish 7",
+              "Parent —"
+            ],
+            "label": "Vertex 0",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 1",
+              "Finish 6",
+              "Parent 0"
+            ],
+            "label": "Vertex 1",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 2",
+              "Finish 5",
+              "Parent 1"
+            ],
+            "label": "Vertex 2",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 3",
+              "Finish 4",
+              "Parent 2"
+            ],
+            "label": "Vertex 3",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1, 1 → 2, 2 → 3",
+        "metric": {
+          "count": 15,
+          "exact": true,
+          "formula": "3n + m",
+          "limit": 15,
+          "unit": "root tests, arcs and stack events"
+        },
+        "name": "Nested calls",
+        "output": "Preorder [0, 1, 2, 3]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "Discover 0",
+              "Finish 7",
+              "Parent —"
+            ],
+            "label": "Vertex 0",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 1",
+              "Finish 4",
+              "Parent 0"
+            ],
+            "label": "Vertex 1",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 2",
+              "Finish 3",
+              "Parent 1"
+            ],
+            "label": "Vertex 3",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 5",
+              "Finish 6",
+              "Parent 0"
+            ],
+            "label": "Vertex 2",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1, 0 → 2, 1 → 3, 2 → 3",
+        "metric": {
+          "count": 16,
+          "exact": true,
+          "formula": "3n + m",
+          "limit": 16,
+          "unit": "root tests, arcs and stack events"
+        },
+        "name": "Shared child",
+        "output": "Preorder [0, 1, 3, 2]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "Discover 0",
+              "Finish 7",
+              "Parent —"
+            ],
+            "label": "Vertex 0",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 1",
+              "Finish 6",
+              "Parent 0"
+            ],
+            "label": "Vertex 1",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 2",
+              "Finish 5",
+              "Parent 1"
+            ],
+            "label": "Vertex 2",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 3",
+              "Finish 4",
+              "Parent 2"
+            ],
+            "label": "Vertex 3",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          },
+          {
+            "cells": [
+              "Discover 8",
+              "Finish 9",
+              "Parent —"
+            ],
+            "label": "Vertex 4",
+            "note": "A summary in discovery order. Each child finishes before its parent."
+          }
+        ],
+        "input": "Vertices 0…4 · 0 → 1, 1 → 0, 1 → 2, 2 → 3, 3 → 2",
+        "metric": {
+          "count": 20,
+          "exact": true,
+          "formula": "3n + m",
+          "limit": 20,
+          "unit": "root tests, arcs and stack events"
+        },
+        "name": "Second root",
+        "output": "Preorder [0, 1, 2, 3, 4]"
+      }
+    ],
+    "id": "dfs",
+    "invariant": "A child has an incoming tree edge and its discovery and finish times lie inside those of its parent.",
+    "question": "How does a depth-first search distinguish a child from a new root?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "Remove vertex 0",
+            "note": "Every predecessor of this vertex has already left the graph."
+          },
+          {
+            "cells": [
+              "0",
+              "1"
+            ],
+            "label": "Remove vertex 1",
+            "note": "Every predecessor of this vertex has already left the graph."
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "2"
+            ],
+            "label": "Remove vertex 2",
+            "note": "Every predecessor of this vertex has already left the graph."
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "label": "Remove vertex 3",
+            "note": "Every predecessor of this vertex has already left the graph."
+          },
+          {
+            "cells": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "label": "All vertices placed",
+            "note": "Every arc points forward."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1, 0 → 2, 1 → 3, 2 → 3",
+        "metric": {
+          "count": 8,
+          "exact": false,
+          "formula": "n² + m",
+          "limit": 20,
+          "unit": "source probes and arc removals"
+        },
+        "name": "Two available sources",
+        "output": "Topological order [0, 1, 2, 3]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "Remove vertex 0",
+            "note": "Every predecessor of this vertex has already left the graph."
+          },
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "No remaining source",
+            "note": "The prefix cannot be extended. The remaining vertices contain a cycle."
+          }
+        ],
+        "input": "Vertices 0…2 · 0 → 1, 1 → 2, 2 → 1",
+        "metric": {
+          "count": 4,
+          "exact": false,
+          "formula": "n² + m",
+          "limit": 12,
+          "unit": "source probes and arc removals"
+        },
+        "name": "Blocked after one removal",
+        "output": "Directed cycle"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "Remove vertex 1",
+            "note": "Every predecessor of this vertex has already left the graph."
+          },
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "No remaining source",
+            "note": "The prefix cannot be extended. The remaining vertices contain a cycle."
+          }
+        ],
+        "input": "Vertices 0…1 · 0 → 0",
+        "metric": {
+          "count": 3,
+          "exact": false,
+          "formula": "n² + m",
+          "limit": 5,
+          "unit": "source probes and arc removals"
+        },
+        "name": "Self-loop",
+        "output": "Directed cycle"
+      }
+    ],
+    "id": "topological-sort",
+    "invariant": "Every step selects the smallest available source. An incomplete order certifies a directed cycle.",
+    "question": "Where can source elimination get stuck?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "1"
+            ],
+            "label": "Component 1",
+            "note": "Every pair in this block is mutually reachable. Each vertex belongs to exactly one block."
+          },
+          {
+            "cells": [
+              "2",
+              "3"
+            ],
+            "label": "Component 2",
+            "note": "Every pair in this block is mutually reachable. Each vertex belongs to exactly one block."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1, 1 → 0, 1 → 2, 2 → 3, 3 → 2",
+        "metric": {
+          "count": 52,
+          "exact": false,
+          "formula": "2n(n + m)",
+          "limit": 72,
+          "unit": "dequeues and adjacency visits"
+        },
+        "name": "One-way bridge",
+        "output": "[0, 1] · [2, 3]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0"
+            ],
+            "label": "Component 1",
+            "note": "Every pair in this block is mutually reachable. Each vertex belongs to exactly one block."
+          },
+          {
+            "cells": [
+              "1"
+            ],
+            "label": "Component 2",
+            "note": "Every pair in this block is mutually reachable. Each vertex belongs to exactly one block."
+          },
+          {
+            "cells": [
+              "2"
+            ],
+            "label": "Component 3",
+            "note": "Every pair in this block is mutually reachable. Each vertex belongs to exactly one block."
+          },
+          {
+            "cells": [
+              "3"
+            ],
+            "label": "Component 4",
+            "note": "Every pair in this block is mutually reachable. Each vertex belongs to exactly one block."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1, 1 → 2, 2 → 3",
+        "metric": {
+          "count": 32,
+          "exact": false,
+          "formula": "2n(n + m)",
+          "limit": 56,
+          "unit": "dequeues and adjacency visits"
+        },
+        "name": "Separate vertices",
+        "output": "[0] · [1] · [2] · [3]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "label": "Component 1",
+            "note": "Every pair in this block is mutually reachable. Each vertex belongs to exactly one block."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1, 1 → 2, 2 → 3, 3 → 0",
+        "metric": {
+          "count": 64,
+          "exact": false,
+          "formula": "2n(n + m)",
+          "limit": 64,
+          "unit": "dequeues and adjacency visits"
+        },
+        "name": "Return edge",
+        "output": "[0, 1, 2, 3]"
+      }
+    ],
+    "id": "scc",
+    "invariant": "Intersect forward and reverse BFS from each vertex. Repeated blocks are removed from the displayed partition.",
+    "question": "Which vertices can reach each other in both directions?"
+  },
+  {
+    "cases": [
+      {
+        "frames": [
+          {
+            "cells": [
+              "[0, 3, 1, ∞]",
+              "[∞, 0, -6, ∞]",
+              "[∞, ∞, 0, 2]",
+              "[∞, ∞, ∞, 0]"
+            ],
+            "label": "Initialize",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          },
+          {
+            "cells": [
+              "[0, 3, 1, ∞]",
+              "[∞, 0, -6, ∞]",
+              "[∞, ∞, 0, 2]",
+              "[∞, ∞, ∞, 0]"
+            ],
+            "label": "Include pivot 0",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          },
+          {
+            "cells": [
+              "[0, 3, -3, ∞]",
+              "[∞, 0, -6, ∞]",
+              "[∞, ∞, 0, 2]",
+              "[∞, ∞, ∞, 0]"
+            ],
+            "label": "Include pivot 1",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          },
+          {
+            "cells": [
+              "[0, 3, -3, -1]",
+              "[∞, 0, -6, -4]",
+              "[∞, ∞, 0, 2]",
+              "[∞, ∞, ∞, 0]"
+            ],
+            "label": "Include pivot 2",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          },
+          {
+            "cells": [
+              "[0, 3, -3, -1]",
+              "[∞, 0, -6, -4]",
+              "[∞, ∞, 0, 2]",
+              "[∞, ∞, ∞, 0]"
+            ],
+            "label": "Include pivot 3",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          }
+        ],
+        "input": "Vertices 0…3 · 0 → 1 (3), 0 → 2 (1), 1 → 2 (-6), 2 → 3 (2)",
+        "metric": {
+          "count": 64,
+          "exact": true,
+          "formula": "n³",
+          "limit": 64,
+          "unit": "pivot cell updates"
+        },
+        "name": "Negative edge",
+        "output": "Distances [0, 3, -3, -1] · [∞, 0, -6, -4] · [∞, ∞, 0, 2] · [∞, ∞, ∞, 0]"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "[0, ∞]",
+              "[∞, -1]"
+            ],
+            "label": "Initialize",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          },
+          {
+            "cells": [
+              "[0, ∞]",
+              "[∞, -1]"
+            ],
+            "label": "Include pivot 0",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          },
+          {
+            "cells": [
+              "[0, ∞]",
+              "[∞, -2]"
+            ],
+            "label": "Include pivot 1",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          }
+        ],
+        "input": "Vertices 0…1 · 1 → 1 (-1)",
+        "metric": {
+          "count": 8,
+          "exact": true,
+          "formula": "n³",
+          "limit": 8,
+          "unit": "pivot cell updates"
+        },
+        "name": "Negative self-loop",
+        "output": "Negative cycle in the graph"
+      },
+      {
+        "frames": [
+          {
+            "cells": [
+              "[0, 6, 1]",
+              "[∞, 0, ∞]",
+              "[∞, 1, 0]"
+            ],
+            "label": "Initialize",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          },
+          {
+            "cells": [
+              "[0, 6, 1]",
+              "[∞, 0, ∞]",
+              "[∞, 1, 0]"
+            ],
+            "label": "Include pivot 0",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          },
+          {
+            "cells": [
+              "[0, 6, 1]",
+              "[∞, 0, ∞]",
+              "[∞, 1, 0]"
+            ],
+            "label": "Include pivot 1",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          },
+          {
+            "cells": [
+              "[0, 2, 1]",
+              "[∞, 0, ∞]",
+              "[∞, 1, 0]"
+            ],
+            "label": "Include pivot 2",
+            "note": "Rows are sources and columns are targets. The diagonal detects negative cycles after the last pivot."
+          }
+        ],
+        "input": "Vertices 0…2 · 0 → 1 (6), 0 → 2 (1), 2 → 1 (1)",
+        "metric": {
+          "count": 27,
+          "exact": true,
+          "formula": "n³",
+          "limit": 27,
+          "unit": "pivot cell updates"
+        },
+        "name": "Cheaper detour",
+        "output": "Distances [0, 2, 1] · [∞, 0, ∞] · [∞, 1, 0]"
+      }
+    ],
+    "id": "floyd-warshall",
+    "invariant": "Each pivot offers a new route to every ordered pair. A negative diagonal invalidates the all-pairs result.",
+    "question": "Can a detour improve a direct edge?"
   }
 ]

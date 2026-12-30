@@ -123,15 +123,6 @@ class WorkflowPolicyTests(unittest.TestCase):
         # Compilation and cache writes are full-only. Cache recovery uses exact
         # existing entries and fails instead of compiling when either is absent.
         for step in prepare.split("      - ")[1:]:
-            if "steps.cached-renderer.outputs.available == 'false'" in step:
-                self.assertIn("needs.plan.outputs.mode == 'render'", step)
-                self.assertNotIn('lake build :literate', step)
-                if 'leanprover/lean-action' in step:
-                    for option in ('build', 'test', 'lint', 'use-github-cache', 'use-mathlib-cache'):
-                        self.assertIn(f'{option}: false', step)
-                if 'lake build' in step:
-                    self.assertIn('lake build verso-literate-html', step)
-                continue
             if any(token in step for token in ('leanprover/lean-action', 'lake build',
                                                'apply_verso_patch.py', 'actions/cache/save')):
                 self.assertIn("if: needs.plan.outputs.mode == 'full'", step)
@@ -140,13 +131,90 @@ class WorkflowPolicyTests(unittest.TestCase):
                 self.assertIn('fail-on-cache-miss: true', step)
                 self.assertNotIn('restore-keys:', step)
         self.assertIn("shard: [0, 1, 2, 3]", render)
-        lean_step = next(step for step in render.split("      - ") if 'leanprover/lean-action' in step)
-        self.assertIn("if: needs.plan.outputs.mode == 'full'", lean_step)
+        self.assertNotIn('leanprover/lean-action', render)
+        self.assertNotIn('lake build', render)
+        self.assertNotIn('actions/cache/', render)
+        self.assertIn('tar --zstd -xf literate-inputs.tar.zst', render)
         self.assertIn("if: needs.plan.outputs.mode == 'assets' || needs.plan.outputs.mode == 'presentation'", refresh)
         inputs_upload = next(step for step in prepare.split("      - ")
                              if 'name: literate-inputs' in step and 'upload-artifact' in step)
-        self.assertIn('retention-days: 90', inputs_upload)
+        self.assertIn('retention-days: 14', inputs_upload)
         self.assertIn('compiled_sha=pathlib.Path("_site/compiled-revision.txt")', pages)
+
+    def test_storage_telemetry_is_optional_and_budget_checks_are_required(self) -> None:
+        for workflow in WORKFLOWS:
+            data = workflow.read_text()
+            checks = [s for s in data.split("      - ") if "check_storage.py --base HEAD^" in s]
+            self.assertEqual(len(checks), 1)
+            self.assertNotIn('continue-on-error', checks[0])
+            self.assertIn('git rev-parse --verify --quiet HEAD^', checks[0])
+            self.assertIn('fetch-depth:', data[:data.index('check_storage.py --base HEAD^')])
+        pages = PAGES.read_text()
+        stats, = [s for s in pages.split("      - ") if "check_storage.py --actions" in s]
+        self.assertIn('continue-on-error: true', stats)
+        self.assertIn('timeout-minutes:', stats)
+        self.assertEqual(stats.count('gh api --paginate --slurp'), 2)
+        self.assertIn('/actions/caches?', stats)
+        self.assertIn('/actions/artifacts?', stats)
+        self.assertNotIn('DELETE', stats)
+        for job, following in (("merge", "refresh"), ("refresh", "deploy")):
+            tasks = pages[pages.index(f"\n  {job}:"):pages.index(f"\n  {following}:")]
+            self.assertNotIn('continue-on-error', tasks)
+            budget = tasks.index('scripts/check_storage.py --site _site')
+            self.assertLess(tasks.index('> _site/revision.txt'), budget)
+            self.assertLess(budget, tasks.index('tar -czf site.tar.gz'))
+            self.assertLess(budget, tasks.index('actions/upload-pages-artifact'))
+            self.assertIn('stat --format="%s bytes %n"', tasks)
+
+    def test_exact_keys_unify_ci_and_pages_and_skip_duplicate_writes(self) -> None:
+        suffix = ('${{ runner.os }}-${{ runner.arch }}-'
+                  '${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}')
+        project_paths = set()
+        for workflow in WORKFLOWS:
+            data = workflow.read_text()
+            steps = data.split("      - ")
+            self.assertIn('python3 scripts/site_deploy.py cache-key', data)
+            families = {'clrslean-build': 'restore-build-cache'}
+            if workflow == PAGES:
+                families.update({'verso-renderer': 'lookup-renderer', 'verso-literate': 'restore-verso-cache'})
+            saves = [step for step in steps if 'actions/cache/save@v5' in step]
+            self.assertEqual(len(saves), len(families))
+            for step in steps:
+                if 'key: clrslean-build-' in step:
+                    project_paths.add(step.split('path: |')[1].split('key:')[0].strip())
+            for family, lookup in families.items():
+                key = 'key: ' + family + '-' + suffix
+                restore, = [step for step in steps if f'id: {lookup}\n' in step]
+                save, = [step for step in saves if key in step]
+                self.assertIn(key, restore)
+                self.assertIn(f"steps.{lookup}.outputs.cache-hit != 'true'", save)
+                self.assertEqual(restore.split('path:')[1].split('key:')[0],
+                                 save.split('path:')[1].split('key:')[0])
+                if family == 'verso-renderer':
+                    self.assertIn('lookup-only: true', restore)
+                    self.assertNotIn('restore-keys:', restore)
+                else:
+                    self.assertIn('restore-keys:', restore)
+                    self.assertNotIn('fail-on-cache-miss: true', restore)
+        self.assertEqual(len(project_paths), 1)
+        self.assertIn('scripts/test_storage.py --lake', WORKFLOWS[0].read_text())
+        pages = PAGES.read_text()
+        self.assertEqual(pages.count('fail-on-cache-miss: true'), 2)
+        for source, output in (('lake', 'lake'), ('json', 'literate')):
+            self.assertIn('key: ${{ needs.plan.outputs.' + output + '_cache_key }}', pages)
+            self.assertIn('${{ steps.compiled-' + source + '.outputs.cache-matched-key }}', pages)
+
+    def test_retention_policy_covers_every_uploaded_artifact(self) -> None:
+        expected = {'site-deploy-plan': 1, 'literate-shard-${{ matrix.shard }}': 1,
+                    'reader-site': 30, 'literate-raw': 14, 'literate-inputs': 14}
+        for step in PAGES.read_text().split("      - "):
+            if 'actions/upload-pages-artifact@v3' in step:
+                self.assertIn('retention-days: 1\n', step)
+            if 'actions/upload-artifact@v4' in step:
+                name = step.split('name: ')[1].splitlines()[0]
+                self.assertIn(f'retention-days: {expected[name]}\n', step)
+                if expected[name] > 1:
+                    self.assertIn('compression-level: 0', step)
 
     def test_auto_routing_preserves_full_rebuild_and_guards_deployment(self) -> None:
         pages = PAGES.read_text(encoding="utf-8")
@@ -162,7 +230,15 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/main'", deploy)
         self.assertIn("name: reader-site", pages)
         self.assertIn("name: literate-raw", pages)
-        self.assertIn("retention-days: 90", pages)
+        self.assertEqual(pages.count("retention-days: 30"), 2)
+        self.assertEqual(pages.count("retention-days: 14"), 4)
+        self.assertNotIn("retention-days: 90", pages)
+        self.assertEqual(pages.count("check_storage.py --site _site"), 2)
+        self.assertNotIn("path: ./.lake\n", pages)
+        for workflow in WORKFLOWS:
+            data = workflow.read_text()
+            self.assertEqual(data.count('leanprover/lean-action@v1'),
+                             data.count('use-github-cache: false'))
 
 
 if __name__ == "__main__":

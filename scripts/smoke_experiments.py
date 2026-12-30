@@ -12,9 +12,9 @@ from playwright.sync_api import sync_playwright
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.check_experiments import EVIDENCE, SAMPLES, catalog, source_for, validate_replays
+from scripts.check_experiments import EVIDENCE, SAMPLES, catalog, commands, relations, source_for, validate_replays
 from scripts.check_literate_config import canonical_sections
-from scripts.experiment_pages import book_route
+from scripts.experiment_pages import book_route, provenance
 from scripts.proof_contracts import section_id
 
 
@@ -60,6 +60,8 @@ def check_catalog(page, base, rows, labs, javascript):
         matches(['dijkstra'])
         search.fill('§9.3')
         matches(['select'])
+        search.fill('kmp')
+        matches(['kmp'])
         search.fill('absent algorithm')
         matches([])
         assert not page.locator('.group:visible').count()
@@ -70,13 +72,25 @@ def check_catalog(page, base, rows, labs, javascript):
         matches(all_keys)
 
 
-def check_evidence(page, row, decls, section_url):
+def check_evidence(page, row, decls, section_url, related, command, root):
     assert page.locator('main h1').inner_text() == row['title']
     assert links(page.locator('a.read')) == [section_url]
     expected = [row[key] for key in ('conditions', 'unit', 'exclusions') if row[key]]
     assert page.locator('.evidence dd:visible').all_text_contents() == expected
     names = list(dict.fromkeys(row[k] for k in ('run', 'correctness', 'cost') if row[k]))
+    names.extend(r['declaration'] for r in related if r['declaration'] not in names)
     assert page.locator('summary code').all_text_contents() == names
+    peers = sorted(root + key + '/' for r in related if r['role'] == 'Agreement'
+                   for key in r['entries'].split() if key != row['id'])
+    assert links(page.locator('.evidence details a')) == peers
+    assert page.locator('.local').count() == int(bool(command))
+    if command:
+        page.locator('.local summary').click()
+        text = page.locator('.local pre code').text_content()
+        assert text.endswith(' | lake env lean --run ' + command[0])
+        assert command[1] in text
+        fits(page)
+        page.locator('.local summary').click()
     for i, name in enumerate(names):
         details = page.locator('.evidence details').nth(i)
         details.locator('summary').click()
@@ -181,6 +195,8 @@ def run(base, browser_path, screenshots=None):
     labs = {r['id']: r for r in records}
     decls = json.loads(EVIDENCE.read_text(encoding='utf-8'))
     modules = {section_id(m): m for m in canonical_sections()}
+    evidence = relations(rows)
+    inputs = commands(rows)
     if screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
@@ -202,9 +218,13 @@ def run(base, browser_path, screenshots=None):
                 for row in rows:
                     key = row['id']
                     visit(page, root + key + '/')
-                    proofs += check_evidence(page, row, decls, base + book_route(modules[row['section']]))
+                    related = [r for r in evidence if key in r['entries'].split()]
+                    proofs += check_evidence(page, row, decls, base + book_route(modules[row['section']]),
+                                             related, inputs.get(key), root)
                     if key in labs:
-                        capture = screenshots and key in ('select', 'dijkstra', 'dictionary')
+                        assert page.locator('.provenance').text_content() == provenance(related)
+                        capture = screenshots and key in ('select', 'dijkstra', 'dictionary', 'kmeans',
+                                                          'kmp', 'hungarian', 'floyd-warshall', 'strassen')
                         shot = screenshots / f'{key}-{mode}.png' if capture else None
                         check_replay(page, labs[key], javascript, shot)
                     else:
