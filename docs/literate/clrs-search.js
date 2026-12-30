@@ -1,84 +1,93 @@
-/* Keep reading independent of both search indexes. Verso mounts the combobox
-   immediately, so pasted text and keyboard events still work on a cold load. */
-window.clrsAttachSearch = (box, setNames, setIndex, refresh) => {
-  let namesReady = false;
-  let loadingNames = false;
-  let loadingText = false;
-  let dismissed = false;
-  let timer;
-  const status = document.createElement('span');
-  status.className = 'clrs-search-status';
-  status.setAttribute('role', 'status');
-  const active = () => document.activeElement === box && !dismissed && box.textContent.trim();
-
-  function notify(message = '') {
-    status.remove();
-    if (!active()) return;
-    if (!message && loadingText) message = 'Loading full-text search…';
-    if (message) {
-      status.textContent = message;
-      box.parentElement.append(status);
-    }
-  }
-
-  async function loadNames() {
-    if (namesReady || loadingNames) return;
-    loadingNames = true;
-    try {
-      const response = await fetch(new URL('xref.json', document.baseURI));
-      if (!response.ok) throw new Error('Search names unavailable');
-      setNames(await response.json());
-      namesReady = true;
-      if (active()) refresh();
-    } catch {
-      notify('Name search unavailable. Refocus to retry.');
-    } finally {
-      loadingNames = false;
-    }
-  }
-
-  function loadText() {
-    if (!active() || window.searchIndex || loadingText) return;
-    loadingText = true;
-    notify();
-    const script = document.createElement('script');
-    script.src = new URL('-verso-search/searchIndex.js', document.baseURI).href;
-    script.onload = script.onerror = () => {
-      loadingText = false;
-      script.remove();
-      if (!window.searchIndex) {
-        notify('Full-text search unavailable. Type to retry.');
-        return;
+/* Both Verso interfaces use this bridge. Ordinary reading starts no worker. */
+(() => {
+  if (typeof document === 'undefined') {
+    importScripts('-verso-search/elasticlunr.min.js', '-verso-search/fuzzysort.min.js');
+    const engine = import('./clrs-search-engine.js').then(module => {
+      self.postMessage({ready: true});
+      return module;
+    }).catch(() => {
+      self.postMessage({unavailable: true});
+      return null;
+    });
+    self.onmessage = async ({data}) => {
+      const module = await engine;
+      if (!module) return;
+      try {
+        const result = await module.search(data);
+        self.postMessage({id: data.id, result});
+      } catch {
+        self.postMessage({id: data.id, failed: true});
       }
-      setIndex();
-      notify();
-      if (active()) refresh();
     };
-    document.head.append(script);
+    return;
   }
 
-  function dismiss() {
-    dismissed = true;
-    clearTimeout(timer);
-    status.remove();
+  const script = document.currentScript.src;
+  const pending = new Map();
+  let worker;
+  let startup;
+  let sequence = 0;
+  let blocked = false;
+
+  // Some hosts block workers. The fallback uses the same lazy shards and ranking.
+  let fallback;
+  let attempt = 0;
+  async function local(request) {
+    // A failed worker import can still be in the browser's module cache.
+    // Give the fallback its own URL and renew it after a failed import.
+    if (!fallback) {
+      const url = new URL('clrs-search-engine.js', script);
+      url.searchParams.set('fallback', String(++attempt));
+      fallback = import(url).catch(error => {
+        fallback = undefined;
+        throw error;
+      });
+    }
+    return (await fallback).search(request);
   }
 
-  box.addEventListener('focus', () => {
-    dismissed = false;
-    loadNames();
-    if (active()) timer = setTimeout(loadText, 180);
-  });
-  // Verso may stop propagation when no candidates are available yet.
-  box.addEventListener('input', () => {
-    dismissed = false;
-    clearTimeout(timer);
-    notify();
-    if (!active()) return;
-    loadNames();
-    timer = setTimeout(loadText, 180);
-  }, { capture: true });
-  box.addEventListener('blur', dismiss);
-  box.addEventListener('keydown', event => {
-    if (event.key === 'Escape') dismiss();
-  }, { capture: true });
-};
+  function disableWorker() {
+    clearTimeout(startup);
+    blocked = true;
+    worker?.terminate();
+    for (const {request, resolve} of pending.values()) resolve(local(request));
+    pending.clear();
+  }
+
+  function dispatch(request) {
+    if (blocked) return local(request);
+    if (!worker) {
+      try {
+        worker = new Worker(script, {name: 'CLRS book search'});
+      } catch {
+        disableWorker();
+        return local(request);
+      }
+      // An aborted worker script request can leave the browser silent. Limit
+      // startup only, so a slow full-text query never starts two rankings.
+      startup = setTimeout(disableWorker, 5000);
+      worker.onerror = event => {
+        event.preventDefault();
+        disableWorker();
+      };
+      worker.onmessage = ({data}) => {
+        clearTimeout(startup);
+        if (data.ready) return;
+        if (data.unavailable) return disableWorker();
+        const job = pending.get(data.id);
+        if (!job) return;
+        pending.delete(data.id);
+        if (data.failed) job.reject(new Error('Search data unavailable'));
+        else job.resolve(data.result);
+      };
+    }
+    return new Promise((resolve, reject) => {
+      request.id = ++sequence;
+      pending.set(request.id, {request, resolve, reject});
+      worker.postMessage(request);
+    });
+  }
+
+  window.clrsSearch = (query, limit, page) =>
+    dispatch({query, limit, page, docPriorities: window.docPriorities ?? {}});
+})();

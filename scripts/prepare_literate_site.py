@@ -25,7 +25,9 @@ from scripts.generate_sitemap import (
     page_url,
     render_sitemap,
 )
-from scripts.optimize_literate_html import VERSO_HOVER_SCRIPT_RE, iter_html_files, optimize_file
+from scripts.optimize_literate_html import (
+    VERSO_HOVER_SCRIPT_RE, iter_html_files, optimize_file, reserve_code_heights,
+)
 from scripts.inline_chapter_sections import compose_chapter_pages
 from scripts.reader_layout import reader_chrome, canonical_section_title
 from scripts.prepare_search_assets import prepare_search_assets
@@ -77,7 +79,7 @@ def prepare_reader_html(text: str) -> str:
         text = VERSO_HOVER_SCRIPT_RE.sub(replace_hover, text)
         if 'fetch("-verso-docs.json")' in text:
             raise ValueError("Verso hover bootstrap changed")
-    return LEAN_BLOCK.sub(compact_block, text)
+    return reserve_code_heights(LEAN_BLOCK.sub(compact_block, text))
 
 
 @dataclass(frozen=True)
@@ -123,6 +125,7 @@ def prepare_site(
     shutil.copytree(source, destination)
     shutil.copy2(stylesheet, destination / "clrs-literate.css")
     shutil.copy2(ROOT / "docs/literate/clrs-reader.js", destination / "clrs-reader.js")
+    shutil.copy2(ROOT / "docs/literate/clrs-prefetch.js", destination / "clrs-prefetch.js")
     shutil.copy2(ROOT / "docs/literate/clrs-book.css", destination / "clrs-book.css")
     shutil.copytree(ROOT / "docs/literate/assets", destination / "assets", dirs_exist_ok=True)
 

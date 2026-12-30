@@ -89,11 +89,11 @@ def chapter_toc(document: str, entries: list[tuple[str, str]], route: str) -> st
 
 def reader_chrome(document: str, route: str) -> str:
     """Reserve search space and add a base-URL-safe skip link before first paint."""
-    if 'data-search-host' not in document:
-        document = re.sub(
-            r'(<script\b[^>]*src=")-verso-search/searchIndex\.js("[^>]*>)',
-            r'\1clrs-search.js\2', document,
-        )
+    document = document.replace('<link rel="preload" href="xref.json" as="fetch">', '')
+    document = re.sub(
+        r'(<script\b[^>]*src=")-verso-search/searchIndex\.js("[^>]*>)',
+        r'\1clrs-search.js\2', document,
+    )
     if 'class="clrs-skip-link"' not in document and '<main' in document:
         match = re.search(r'<main\b([^>]*)>', document)
         assert match is not None

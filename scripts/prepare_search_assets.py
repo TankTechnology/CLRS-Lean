@@ -1,5 +1,8 @@
 """Adapt the pinned Verso search component for lazy, responsive book search."""
+import hashlib
 import json
+import re
+import shutil
 from pathlib import Path
 
 
@@ -9,7 +12,7 @@ def _replace(text: str, old: str, new: str) -> str:
     return text.replace(old, new, 1)
 
 
-def _compact_index(text: str) -> str:
+def _compact_index(text: str) -> tuple[dict, list[str], str]:
     """Intern repeated document URLs without changing posting order or ranking."""
     prefix = 'const __verso_searchIndexData = '
     if not text.startswith(prefix):
@@ -53,63 +56,160 @@ def _compact_index(text: str) -> str:
             if 'docs' in node:
                 node['docs'] = intern(node['docs'])
             nodes.extend(child for key, child in node.items() if key not in ('df', 'docs'))
-    # JSON.parse avoids compiling a multi-megabyte JavaScript object literal.
-    encoded = json.dumps(data, separators=(',', ':')).replace('\\', '\\\\').replace("'", "\\'")
-    # Convert back before Verso computes priorities, fetches snippets or builds links.
-    return prefix + f"JSON.parse('{encoded}')" + text[end:] + '''
-if (window.searchIndex) {
-    const refs = ''' + json.dumps(refs, separators=(',', ':')) + ''';
-    const search = window.searchIndex.search.bind(window.searchIndex);
-    window.searchIndex.search = (...args) => {
-        const hits = search(...args);
-        for (const hit of hits) hit.ref = refs[hit.ref.slice(1)];
-        return hits;
-    };
-}
-'''
+    version = re.search(r'window\.searchIndexVersion = "([a-zA-Z0-9_-]+)";', text[end:])
+    if not version:
+        raise ValueError('Invalid Verso search index version')
+    return data, refs, version[1]
 
 
-def _adapt_box(text: str) -> str:
-    text = _replace(text, 'const searchIndex =', 'let searchIndex =')
-    text = _replace(text, 'const docContents =', 'let docContents =')
-    # Verso already prefills textContent. setValue also moves the selection,
-    # stealing focus from the result and loading xref.json on every ?terms= link.
+def _write_index(folder: Path, text: str) -> tuple[str, str]:
+    """Split by first character and isolate the unusually heavy CLRS namespace."""
+    index, refs, version = _compact_index(text)
+    parts = {}
+    for field, tree in index['index'].items():
+        root = tree['root']
+        for char, branch in list(root.items()):
+            if char in ('df', 'docs'):
+                continue
+            if len(char) != 1 or not char.isascii():
+                raise ValueError(f'Unexpected Verso term initial: {char!r}')
+            parts.setdefault(char, {})[field] = root.pop(char)
+            if char == 'c' and 'r' in branch.get('l', {}):
+                parts.setdefault('clr', {})[field] = branch['l']['r']
+                # Replacing in place preserves dictionary order for tied prefix scores.
+                branch['l']['r'] = None
+
+    def write(name, value):
+        filename = f'clrs-{name}.{version}.json'
+        (folder / filename).write_text(json.dumps(value, separators=(',', ':')), encoding='utf-8')
+        return filename
+
+    branches = {prefix: write(prefix.encode().hex(), parts[prefix])
+                for prefix in sorted(parts, key=len)}
+    core = write('core', dict(index=index, refs=refs, branches=branches))
+    return core, version
+
+
+def _write_names(site: Path) -> str:
+    """Encode exactly the names and destinations used by Verso's two domain mappers."""
+    domains = json.loads((site / 'xref.json').read_bytes())
+    paths: dict[str, int] = {}
+    groups = {}
+    for domain, data in domains.items():
+        if domain not in ('VersoHtml.constant', 'VersoHtml.module'):
+            raise ValueError(f'Unexpected Verso name domain: {domain}')
+        rows = groups[domain] = []
+        for name, items in data['contents'].items():
+            entry = items[0]
+            key = name if domain == 'VersoHtml.module' else entry['data']['userName']
+            row = [key, paths.setdefault(entry['address'], len(paths))]
+            # Keep actual IDs for private declarations, Unicode and nonstandard anchors.
+            if entry['id'] != re.sub('[^A-Za-z0-9_]', '___', key):
+                row.append(entry['id'])
+            rows.append(row)
+    encoded = json.dumps([list(paths), groups], separators=(',', ':')).encode()
+    filename = f'clrs-names.{hashlib.sha256(encoded).hexdigest()[:16]}.json'
+    (site / '-verso-search' / filename).write_bytes(encoded)
+    return filename
+
+
+def _span(text, start, end, replacement):
+    """Replace a pinned Verso region, rejecting missing or ambiguous markers."""
+    if text.count(start) != 1 or text.count(end) != 1:
+        raise ValueError(f'Unexpected Verso search region: {start!r} to {end!r}')
+    offset = text.index(start)
+    return text[:offset] + replacement + text[text.index(end, offset):]
+
+
+def _adapt_box(text: str, core: str, version: str, names: str) -> str:
+    # The pure scoring exports must also import in a worker, without a DOM.
+    text = _span(text, '// Hacky way to import the fuzzysort library', '/**\n * @typedef {{id:', f'''
+export const clrsCore = "{core}";
+export const clrsNames = "{names}";
+const fuzzysort = globalThis.fuzzysort;
+const searchIndex = elasticlunr();
+
+''')
+    text = _replace(text, '})(window);', '})(globalThis);')
+    text = _span(text, '    // `window.searchIndexVersion`', '    script.src =',
+                 f'    const version = "{version}";\n')
+    text = _replace(text, 'fuzzysortResult\n                .highlight((v) => ({ v }))', 'fuzzysortResult.parts')
+    # Verso already prefills the text. setValue also steals focus from the target.
     text = _replace(text, 'this.setValue(query);', 'this.filter = query;')
     needle = 'this.comboboxNode.addEventListener("keyup", this.onComboboxKeyUp.bind(this));'
     text = _replace(text, needle, needle + '''
-        // CLRS input handling: paste, touch keyboards and independent index loads.
-        this.comboboxNode.addEventListener("input", this.onComboboxKeyUp.bind(this));
-        window.clrsAttachSearch?.(this.comboboxNode, data => {
-            this.mappedData = dataToSearchableMap(data, this.domainMappers);
-            this.preparedData = Object.keys(this.mappedData).map(name => fuzzysort.prepare(name));
-        }, () => {
-            searchIndex = window.searchIndex;
-            docContents = window.docContents;
-        }, () => {
-            if (this.listboxHasVisualFocus) return;
-            this.filter = null;
-            this.onComboboxKeyUp(new KeyboardEvent("keyup"));
-        });''')
-    # Empty queries and blur must also invalidate earlier asynchronous renders.
-    text = _replace(text, 'this.requestCounter += 1;', '')
-    text = _replace(text, 'async filterOptions() {', 'async filterOptions() {\n        this.requestCounter++;')
-    text = _replace(text, 'onComboboxBlur() {', 'onComboboxBlur() {\n        this.requestCounter++;')
+        this.comboboxNode.addEventListener("input", this.onComboboxKeyUp.bind(this));''')
+    text = _span(text, '    onComboboxClick() {', '    async onComboboxFocus() {', '''
+    onComboboxClick() {
+        if (this.isClosed() && this.comboboxNode.textContent.trim()) this.onComboboxFocus();
+    }
+
+''')
+    text = _replace(text, 'onComboboxBlur() {', '''onComboboxBlur() {
+        this.requestCounter++;
+        setTimeout(() => this.close(false), 100);''')
     text = _replace(text, 'case "Escape":', 'case "Escape":\n                this.requestCounter++;')
+    text = _replace(text, '                    await this.filterOptions();', '')
     text = _replace(text, 'await this.filterOptions();\n        this.setVisualFocusCombobox();',
-                    '''await this.filterOptions();
-        if (document.activeElement !== this.comboboxNode) return;
+                    '''const pending = this.filterOptions();
+        const request = this.requestCounter;
+        await pending;
+        if (request !== this.requestCounter || document.activeElement !== this.comboboxNode) return;
         this.setVisualFocusCombobox();''')
-    needle = 'const option = await this.filterOptions();'
-    text = _replace(text, needle, '''const pending = this.filterOptions();
+    text = _replace(text, 'const option = await this.filterOptions();', '''const pending = this.filterOptions();
                     const request = this.requestCounter;
                     const option = await pending;
                     if (request !== this.requestCounter || document.activeElement !== this.comboboxNode) return;''')
-    # As on Verso's standalone search page, start snippet requests together.
-    needle = 'const shownCandidates = candidates.slice(0, 30);'
-    text = _replace(text, needle, needle + '''
+    # Invalidate old results before waiting for the worker or snippet files.
+    text = _span(text, '        const currentOptionText = opt(this.currentOption, resultToText);',
+                 '        const /** @type {HTMLLIElement[]} */ listboxResults', '''        const requestCount = ++this.requestCounter;
+        const filter = this.filter;
+        this.filteredOptions = [];
+        this.currentOption = this.firstOption = this.lastOption = null;
+        this.listboxNode.replaceChildren();
+        this.close(true);
+        if (!filter.trim()) return null;
+
+        const note = document.createElement("li");
+        note.setAttribute("role", "status");
+        note.textContent = "Searching…";
+        this.listboxNode.append(note);
+        this.open();
+        await new Promise(resolve => setTimeout(resolve, 120));
+        if (this.requestCounter !== requestCount) return null;
+        let response;
+        try {
+            response = await window.clrsSearch(filter, 30);
+        } catch {
+            note.textContent = "Search unavailable. Type to retry.";
+            return null;
+        }
+        if (this.requestCounter !== requestCount) return null;
+        const {matches: shownCandidates, total: totalCandidates, warning} = response;
+        if (!totalCandidates) {
+            note.textContent = warning || "No results";
+            return null;
+        }
         for (const hit of shownCandidates) {
             if (hit.kind === "fullText") loadBucket(hit.textMatch.ref);
-        }''')
+        }
+
+''')
+    text = _replace(text, 'let /** @type {SearchResult|null} */ newCurrentOption = null;', '')
+    text = _replace(text, '''            if (currentOptionText === resultToText(searchResult) && !newCurrentOption) {
+                newCurrentOption = searchResult;
+            }''', '')
+    text = _replace(text, '''        if (newCurrentOption) {
+            this.currentOption = newCurrentOption;
+        }''', '')
+    text = _replace(text, 'return newCurrentOption ?? this.firstOption;', 'return this.firstOption;')
+    text = _replace(text, 'listboxResults.push(moreResults);', '''if (warning) moreResults.textContent += " · " + warning;
+        if (filteredOptions.length < shownCandidates.length) {
+            moreResults.textContent += " · Some results could not load. Type to retry.";
+        }
+        listboxResults.push(moreResults);''')
+    text = _replace(text, 'const candidate = shownCandidates[i];',
+                    'if (requestCount !== this.requestCounter) return null;\n            const candidate = shownCandidates[i];')
     text = _replace(text, 'document.head.appendChild(script);', '''script.onerror = () => {
         delete docContents[bucket];
         promise.resolve({});
@@ -163,24 +263,50 @@ def _adapt_highlight(text: str) -> str:
 ''' + text[end:]
 
 
+def _adapt_page(text: str) -> str:
+    # Reuse Verso's input, URL handling, filters and accessible count region.
+    text = _span(text, 'import { domainMappers, searchPriorities }', '/** Cached references', '''
+import {domainMappers} from "./domain-mappers.js";
+import {createResultList} from "../clrs-search-page.js";
+
+''')
+    text = _span(text, '/**\n * Replace the results list', '/**\n * Update the URL', '''
+const results = createResultList({
+    filters, setCount,
+    updateFilters: counts => counts ? updateFilterDisabled(counts) : clearFilterDisabled(),
+});
+const renderResultsFor = query => results.render(query, listEl);
+
+''')
+    text = _replace(text, 'await renderResultsFor(initialQuery);', 'void renderResultsFor(initialQuery);')
+    return _replace(text, 'const q = input.value.trim();', 'results.cancel();\n        const q = input.value.trim();')
+
+
 def prepare_search_assets(site: Path) -> None:
     folder = site / '-verso-search'
     box = folder / 'search-box.js'
     if not box.is_file():
         return
     text = box.read_text()
-    if 'window.clrsAttachSearch' in text:
+    if 'export const clrsCore =' in text:
         return
     init = folder / 'search-init.js'
     index = folder / 'searchIndex.js'
     highlight = folder / 'search-highlight.js'
-    updated = _adapt_box(text)
+    page = folder / 'search-page.js'
+    core, version = _write_index(folder, index.read_text())
+    updated = _adapt_box(text, core, version, _write_names(site))
     initial = _replace(init.read_text(),
                        'const data = fetch("xref.json").then((data) => data.json());',
                        'const data = Promise.resolve({});')
+    initial = _replace(initial, '${window.searchIndex ? "Search..." : "Jump to..."}', 'Search…')
     highlights = _adapt_highlight(highlight.read_text())
-    compact = _compact_index(index.read_text())
+    standalone = _adapt_page(page.read_text())
     init.write_text(initial)
     highlight.write_text(highlights)
-    index.write_text(compact)
+    page.write_text(standalone)
     box.write_text(updated)
+    for script in ('clrs-search-engine.js', 'clrs-search-page.js'):
+        shutil.copy2(Path(__file__).resolve().parents[1] / 'docs/literate' / script, site)
+    # The generated HTML now points both search interfaces to the worker bridge.
+    index.unlink()

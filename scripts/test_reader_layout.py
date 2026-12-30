@@ -19,11 +19,14 @@ class ReaderLayoutTests(unittest.TestCase):
         self.assertIn('<a href="section/#proof">Proof</a>', result)
         self.assertEqual(result, canonical_section_title(result, '32.1. A & B'))
 
-    def test_reading_pages_defer_full_text_but_search_page_keeps_index(self):
+    def test_reader_and_standalone_search_defer_both_indexes(self):
         source = '<script defer src="-verso-search/searchIndex.js"></script>'
         self.assertIn('src="clrs-search.js"', reader_chrome(source, 'chapter/'))
-        search = source + '<main data-search-host></main>'
-        self.assertIn('src="-verso-search/searchIndex.js"', reader_chrome(search, 'search/'))
+        search = '<link rel="preload" href="xref.json" as="fetch">' + source + '<main data-search-host></main>'
+        result = reader_chrome(search, 'search/')
+        self.assertIn('src="clrs-search.js"', result)
+        self.assertNotIn('searchIndex.js', result)
+        self.assertNotIn('xref.json', result)
 
     def test_skip_link_uses_page_route_despite_document_base(self):
         source = '<html><body><header class="title-bar"></header><main>Body</main></body></html>'

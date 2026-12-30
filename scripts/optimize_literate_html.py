@@ -56,6 +56,9 @@ VERSO_HOVER_SCRIPT_RE = re.compile(
     r"\s*<script>\s*window\.onload = async \(\) => \{.*?</script>",
     re.DOTALL,
 )
+CODE_BOX_RE = re.compile(r'<div class="code-box">(.*?)</div>', re.DOTALL)
+LEAN_CODE_RE = re.compile(r'<code class="hl lean block"[^>]*>(.*?)</code>', re.DOTALL)
+INLINE_TOKEN_RE = re.compile(r'</?(?:span|a)\b[^>]*>')
 BODY_END_RE = re.compile(r"</body\s*>", re.IGNORECASE)
 HEAD_END_RE = re.compile(r"</head\s*>", re.IGNORECASE)
 GOOGLE_SITE_VERIFICATION_CONTENT = "_r82oikN7_rmuMq-yxTixWGiNVPoxC-OJcNLDlO1Atk"
@@ -83,6 +86,32 @@ NAV_BOOTSTRAP_SCRIPT_RE = re.compile(
     re.DOTALL | re.IGNORECASE,
 )
 NAV_STATE_SCRIPT = '<script id="clrs-nav-state-script" src="clrs-reader.js" defer></script>'
+
+
+def reserve_code_heights(text: str) -> str:
+    """Reserve lines for offscreen preformatted Lean without hiding any text."""
+    def reserve(match: re.Match[str]) -> str:
+        body = match[1]
+        if 'has-info' in body or 'hover-info' in body:
+            return match[0]
+        lines = end = 0
+        for block in LEAN_CODE_RE.finditer(body):
+            # Prose, output, and nested markup can change the rendered height.
+            if body[end:block.start()].strip():
+                return match[0]
+            source = INLINE_TOKEN_RE.sub('', block[1])
+            if '<' in source:
+                return match[0]
+            # Each block starts a fresh line. A final newline ends its last
+            # line without creating an empty line below it.
+            source = html.unescape(source).replace('\r\n', '\n').replace('\r', '\n')
+            lines += source.count('\n') + int(bool(source) and not source.endswith('\n'))
+            end = block.end()
+        if not lines or body[end:].strip():
+            return match[0]
+        return f'<div class="code-box" style="--clrs-lines:{lines}">{body}</div>'
+
+    return CODE_BOX_RE.sub(reserve, text)
 
 
 @dataclass

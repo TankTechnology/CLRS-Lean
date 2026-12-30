@@ -530,6 +530,19 @@ a {
     line-height: 1.62;
 }
 
+/* Only plain, preformatted Lean has a predictable number of lines. Keep the
+   same space while the browser skips layout and paint for offscreen proofs.
+   Use a shared, rounded line height so fractional pixels do not accumulate. */
+@media screen {
+    @supports (line-height: round(nearest, 1em, 0.25px)) and (contain-intrinsic-block-size: 1lh) {
+        .code-box[style^="--clrs-lines:"] {
+            line-height: round(nearest, 1.62em, 0.25px);
+            contain-intrinsic-block-size: calc(var(--clrs-lines) * 1lh);
+            content-visibility: auto;
+        }
+    }
+}
+
 .hl.lean {
     font-variant-ligatures: none;
 }
@@ -871,12 +884,13 @@ input:focus-visible {
 @media (max-width: 360px) {
     .title-bar .breadcrumbs li:first-child > :is(a, .current)::before { display: none; }
 }
-.clrs-search-status {
-    position: absolute; top: 100%; right: 0; z-index: 30;
-    padding: 8px 12px; max-width: 28ch;
-    color: var(--clrs-ink-soft); background: var(--clrs-surface);
-    border: 1px solid var(--clrs-line); font-size: 0.8rem;
+.clrs-more-results {
+    display: block; margin: 1rem auto; padding: 0.6rem 1rem; cursor: pointer;
+    color: var(--clrs-ink); background: var(--clrs-surface);
+    border: 1px solid var(--clrs-line); border-radius: 0.3rem; font: inherit;
 }
+.clrs-more-results:disabled { cursor: wait; }
+.clrs-more-results:is(:hover, :focus-visible) { border-color: currentColor; }
 /* Keep text contrast immediate when the system switches color schemes. */
 :root {
     --verso-code-const-color: var(--clrs-ink);

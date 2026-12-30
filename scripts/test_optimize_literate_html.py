@@ -20,6 +20,32 @@ SPEC.loader.exec_module(optimizer)
 
 
 class OptimizeLiterateHtmlTests(unittest.TestCase):
+    def test_plain_lean_reserves_its_preformatted_line_count(self) -> None:
+        start = '<div class="code-box">'
+        source = (
+            start + '\n  <code class="hl lean block" data-lean-context="lean">'
+            '<span id="proof">def</span> x := <a href="a/#b">f</a>\n  y\n</code>'
+            '<code class="hl lean block">\n#check &lt;foo&gt;&#10;bar</code></div>'
+        )
+        expected = source.replace(start, '<div class="code-box" style="--clrs-lines:5">')
+        actual = optimizer.reserve_code_heights(source)
+        self.assertEqual(expected, actual)
+        self.assertEqual(actual, optimizer.reserve_code_heights(actual))
+
+    def test_unpredictable_box_layouts_keep_native_rendering(self) -> None:
+        code = '<code class="hl lean block">def x := 1</code>'
+        for body in (
+            code + '<pre class="lean-output">1</pre>',
+            '<div class="md-text">Prose</div>' + code,
+            '<code class="hl lean block"><span class="has-info warning">x</span></code>',
+            '<code class="hl lean block">a<br>b</code>',
+            '<code class="hl lean inline">x</code>',
+            '<code class="hl lean block"></code>',
+        ):
+            with self.subTest(body=body):
+                box = f'<div class="code-box">{body}</div>'
+                self.assertEqual(box, optimizer.reserve_code_heights(box))
+
     def test_converts_marked_progress_matrix_to_semantic_table_once(self) -> None:
         self.assertTrue(
             hasattr(optimizer, "replace_progress_matrix"),

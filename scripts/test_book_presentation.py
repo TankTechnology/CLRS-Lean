@@ -31,6 +31,9 @@ class BookPresentationTests(unittest.TestCase):
 
     def test_middle_chapter_links_include_names_and_site_relative_routes(self):
         result = present_book_page(self.source, 'CLRSLean.FourthEdition.Chapter_26')
+        self.assertEqual(result.count('src="clrs-prefetch.js"'), 1)
+        for module in ('CLRSLean', 'CLRSLean.FourthEdition', 'CLRSLean.FourthEdition.Chapter_26.Section_26_1'):
+            self.assertNotIn('clrs-prefetch.js', present_book_page(self.source, module))
         self.assertIn('CLRSLean/FourthEdition/Chapter_25/', result)
         self.assertIn('CLRSLean/FourthEdition/Chapter_27/', result)
         self.assertIn('Online Algorithms', result)

@@ -5,6 +5,7 @@ Requires Playwright and Chromium. Set --browser to use a system installation.
 """
 import argparse
 from pathlib import Path
+from urllib.parse import urlsplit
 from playwright.sync_api import Page, sync_playwright
 
 
@@ -63,6 +64,8 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         browser = pw.chromium.launch(**options)
         context = browser.new_context(viewport={'width': 1440, 'height': 1000})
         errors = []
+        requests = []
+        context.on('request', lambda request: requests.append(Path(urlsplit(request.url).path).name))
         context.on('page', lambda page: page.on('pageerror', lambda error: errors.append(str(error))))
         context.on('response', lambda response: errors.append(f'{response.status}: {response.url}')
                    if response.url.startswith(base) and response.status >= 400 else None)
@@ -120,12 +123,18 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         results = page.get_by_role('listbox', name='Results')
         search.focus()
         page.wait_for_load_state('networkidle')
-        assert not page.evaluate('performance.getEntriesByType("resource").some(r => r.name.endsWith("/searchIndex.js"))')
+        assert not page.workers and not any(name.startswith(('clrs-core.', 'clrs-names.')) for name in requests)
         search.fill('variance decomposition')
         results.locator('.full-text').first.wait_for(state='visible', timeout=30000)
-        assert page.evaluate('Boolean(window.searchIndex)')
+        assert len(page.workers) == 1 and not page.evaluate('Boolean(window.searchIndex)')
+        assert not {'xref.json', 'searchIndex.js'}.intersection(requests)
+        shards = sorted(name.split('.')[0] for name in requests if name.startswith('clrs-') and name.endswith('.json'))
+        assert shards == ['clrs-64', 'clrs-76', 'clrs-core', 'clrs-names'], shards
         destination = results.locator('.full-text a').first.get_attribute('href')
         assert '?terms=' in destination
+        search.fill('partition')
+        search.press('Escape')
+        results.wait_for(state='hidden')
         search.fill('pMergeSort_correct')
         results.locator('[role="option"]').filter(has_text='pMergeSort').first.wait_for(
             state='visible', timeout=30000)
@@ -149,6 +158,26 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         assert not page.locator('main .text-search-results').count()
         page.goto(base + 'search/?q=variance%20decomposition', wait_until='networkidle')
         page.locator('#search-page-results .full-text').first.wait_for(state='visible')
+        assert page.locator('#search-page-results .full-text a').first.get_attribute('href') == destination
+        standalone = page.locator('.search-page-host input')
+        standalone.fill('johnson')
+        more = page.get_by_role('button', name='Show more results')
+        more.wait_for(state='visible')
+        assert page.locator('.search-page-list > li').count() == 30
+        more.click()
+        page.locator('.search-page-list > li').nth(59).wait_for(state='visible')
+        page.get_by_role('checkbox', name='Full-text').uncheck()
+        page.locator('.search-page-list > .full-text').first.wait_for(state='detached')
+        standalone.fill('')
+        page.get_by_text('Type a query in the search box', exact=False).wait_for()
+        assert not more.count()
+        fallback = context.new_page()
+        fallback.add_init_script('window.Worker = undefined')
+        fallback.goto(base, wait_until='networkidle')
+        fallback.get_by_role('searchbox', name='Search', exact=True).fill('variance decomposition')
+        fallback.locator('#cb1-listbox .full-text').first.wait_for(state='visible')
+        assert not fallback.workers
+        fallback.close()
         # Facade result lists must expose real definitions and complete proofs.
         potential = 'CLRSLean.FourthEdition.Chapter_16.Section_16_3_The_Potential_Method'
         potential_route = potential.replace('.', '/') + '/'
@@ -163,10 +192,12 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
             theorem = implementation.locator('[id$="--CLRS___Chapter17___potential_totalCost_eq_totalAmortized_sub_delta"]')
             assert theorem.count() == 1
             proof = theorem.locator('xpath=ancestor::div[contains(@class,"code-box")][1]')
-            assert 'induction n with' in proof.inner_text() and 'ring' in proof.inner_text()
+            assert 'induction n with' in proof.text_content() and 'ring' in proof.text_content()
             guide = section.locator('a[title="Definition of `CLRS.Chapter17.potential_totalCost_eq_totalAmortized_sub_delta`"]')
             guide.first.click()
             assert page.url.split('#', 1)[1] == theorem.get_attribute('id')
+            page.wait_for_function("e => e.innerText.includes('induction n with') && e.innerText.includes('ring')",
+                                   arg=proof.element_handle())
             assert theorem.evaluate('(el) => { const r = el.getBoundingClientRect(); return r.top >= -5 && r.top < innerHeight; }')
         page.screenshot(path=str(screenshots / 'potential-method-proof.png'))
         page.goto(base + 'CLRSLean/FourthEdition/Chapter_35/', wait_until='networkidle')
@@ -207,7 +238,7 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         assert nojs.locator('.module-tree a[title="CLRSLean.FourthEdition.Chapter_35"]').is_visible()
         nojs.goto(base + potential_route, wait_until='load')
         assert nojs.locator('.clrs-implementation .code-box').count() >= 5
-        assert 'induction n with' in nojs.locator('.clrs-implementation').inner_text()
+        assert 'induction n with' in nojs.locator('.clrs-implementation').text_content()
         assert nojs.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
         # Old bookmarks should lead directly to both canonical sections without scripts.
         chapter = 'CLRSLean/FourthEdition/Chapter_26/'
