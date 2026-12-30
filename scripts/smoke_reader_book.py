@@ -15,7 +15,9 @@ from scripts.literate_navigation import canonical_sections
 
 async def run(base, executable, output):
     base = base.rstrip('/') + '/'
-    modules = [f'CLRSLean.FourthEdition.Chapter_{n:02}' for n in range(1, 36)] + sorted(canonical_sections())
+    chapters = [f'CLRSLean.FourthEdition.Chapter_{n:02}' for n in range(1, 36)]
+    sections = sorted(canonical_sections())
+    modules = chapters + sections
     output.mkdir(parents=True, exist_ok=True)
     records, failures = [], []
     async with async_playwright() as pw:
@@ -52,7 +54,10 @@ async def run(base, executable, output):
                     await page.close()
                     records.append(row)
                     print(f'{len(records)}/{len(modules)} {module}: {row["status"]}', flush=True)
-        await asyncio.gather(*(visit(module) for module in modules))
+        # Keep one chapter tab open at a time while Chromium captures the mobile viewport.
+        for chapter in chapters:
+            await visit(chapter)
+        await asyncio.gather(*(visit(module) for module in sections))
         await browser.close()
     report = {'pages': len(modules), 'viewports': [1440, 390], 'javascript': False,
               'results': sorted(records, key=lambda row: row['module'])}
