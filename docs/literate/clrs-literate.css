@@ -891,6 +891,58 @@ input:focus-visible {
 }
 .clrs-more-results:disabled { cursor: wait; }
 .clrs-more-results:is(:hover, :focus-visible) { border-color: currentColor; }
+#search-wrapper li.more-results {
+    position: sticky;
+    bottom: 0;
+    border-top: 1px solid var(--clrs-line);
+    background: var(--clrs-surface);
+    color: var(--clrs-ink-soft);
+}
+#search-wrapper .clrs-all-results {
+    display: inline-block;
+    color: var(--clrs-green);
+    font-size: .82rem;
+    padding: .3rem 0;
+    text-decoration: underline;
+}
+#search-wrapper [role="listbox"] { scroll-padding-block-end: 3rem; }
+
+.clrs-code-footer details {
+    padding: .65rem 1rem;
+    border-top: 1px solid var(--clrs-line);
+    overflow-wrap: anywhere;
+}
+.clrs-code-footer summary { cursor: pointer; font-weight: 600; }
+.clrs-code-footer ul { margin: .5rem 0; padding-left: 1rem; }
+.clrs-code-footer li { margin: .3rem 0; font-family: var(--verso-code-font-family); }
+
+/* A search term can be longer than the mobile viewport. Keep navigation
+   available without letting the term push either arrow off screen. */
+#highlight-controls {
+    min-width: 0;
+    width: min(25rem, calc(100% - 20px));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    right: 10px;
+}
+#highlight-controls button {
+    flex-shrink: 0;
+    min-height: 40px;
+    min-width: 40px;
+    color: var(--clrs-ink);
+    background: var(--clrs-surface);
+    font: inherit;
+}
+#highlight-controls #highlight-current-count {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+#highlight-current { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#highlight-count { flex: none; font-variant-numeric: tabular-nums; }
+@media print { #highlight-controls { display: none; } }
+
 /* Keep text contrast immediate when the system switches color schemes. */
 :root {
     --verso-code-const-color: var(--clrs-ink);

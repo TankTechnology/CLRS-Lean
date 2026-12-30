@@ -28,6 +28,18 @@ class ReaderLayoutTests(unittest.TestCase):
         self.assertNotIn('searchIndex.js', result)
         self.assertNotIn('xref.json', result)
 
+    def test_reader_assets_are_scoped_to_their_views(self):
+        source = '<head></head><main>Guide</main>'
+        self.assertNotIn('clrs-code-reader', reader_chrome(source, './'))
+        self.assertIn('clrs-search-page.css', reader_chrome(source, 'search/'))
+        for route, doc in [('CLRSLean/FourthEdition/Chapter_33/', source),
+                           ('module/', source + '<div class="code-box"></div>')]:
+            page = reader_chrome(doc, route)
+            self.assertNotIn('clrs-search-page.css', page)
+            self.assertEqual(page.count('clrs-code-reader.js'), 1)
+            self.assertEqual(page.count('clrs-code-reader.css'), 1)
+            self.assertEqual(reader_chrome(page, route), page)
+
     def test_skip_link_uses_page_route_despite_document_base(self):
         source = '<html><body><header class="title-bar"></header><main>Body</main></body></html>'
         result = reader_chrome(source, 'CLRSLean/FourthEdition/Chapter_26/')

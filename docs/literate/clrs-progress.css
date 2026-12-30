@@ -1,0 +1,46 @@
+/* Keep the indicator out of the document flow and the search control's hit area. */
+.clrs-reading-progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--clrs-green);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+}
+
+.page-toc a[aria-current="location"],
+.clrs-chapter-contents a[aria-current="location"] {
+    color: var(--clrs-green);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    text-decoration-thickness: 2px;
+}
+
+.page-toc a[aria-current="location"] {
+    font-weight: 700;
+}
+
+.clrs-resume {
+    display: inline-block;
+    color: var(--clrs-green);
+    font: 600 .91rem/1.6 var(--verso-structure-font-family);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.clrs-chapter-header .clrs-resume {
+    margin-inline-start: 1em;
+}
+
+@media (max-width: 768px) {
+    .clrs-chapter-header .clrs-resume {
+        display: block;
+        width: fit-content;
+        margin: .35rem 0 0;
+    }
+}
+
+@media print {
+    .clrs-reading-progress, .clrs-resume { display: none; }
+}

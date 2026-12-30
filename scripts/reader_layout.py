@@ -94,6 +94,14 @@ def reader_chrome(document: str, route: str) -> str:
         r'(<script\b[^>]*src=")-verso-search/searchIndex\.js("[^>]*>)',
         r'\1clrs-search.js\2', document,
     )
+    if route == 'search/' and 'href="clrs-search-page.css"' not in document:
+        document = document.replace('</head>', '<link rel="stylesheet" href="clrs-search-page.css"></head>', 1)
+    # Chapter and section guides acquire more code in the later assembly pass.
+    if ('class="code-box"' in document or route.startswith('CLRSLean/FourthEdition/Chapter_')) and (
+            'src="clrs-code-reader.js"' not in document):
+        document = document.replace(
+            '</head>', '<link rel="stylesheet" href="clrs-code-reader.css">'
+            '<script src="clrs-code-reader.js" defer></script></head>', 1)
     if 'class="clrs-skip-link"' not in document and '<main' in document:
         match = re.search(r'<main\b([^>]*)>', document)
         assert match is not None

@@ -1,0 +1,146 @@
+/* Share the existing vertical padding between the code and controls.
+   Preserve the same total height for content-visibility and anchor offsets. */
+@media screen {
+    .code-box:has(> .clrs-code-expand) { padding-block: 26px 10px; }
+    .code-box:has(> .clrs-code-expand) > .copy-button {
+        top: 0;
+        right: 4px;
+        min-width: 60px;
+        height: 24px;
+        padding: 0 4px;
+        background: transparent;
+        color: var(--clrs-ink-soft);
+        font-size: 12px;
+        border: 0;
+        opacity: 1;
+    }
+    .code-box:has(> .clrs-code-expand) > .copy-button:hover {
+        background: var(--clrs-green-soft);
+        color: var(--clrs-green);
+    }
+}
+.clrs-code-expand {
+    position: absolute;
+    top: 0;
+    right: 64px;
+    width: 32px;
+    height: 24px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--clrs-ink-soft);
+    cursor: pointer;
+}
+.clrs-code-expand::before {
+    content: "";
+    display: block;
+    width: 13px;
+    height: 13px;
+    margin: auto;
+    background:
+        linear-gradient(currentColor 0 0) left top / 5px 2px,
+        linear-gradient(currentColor 0 0) right top / 5px 2px,
+        linear-gradient(currentColor 0 0) left bottom / 5px 2px,
+        linear-gradient(currentColor 0 0) right bottom / 5px 2px,
+        linear-gradient(currentColor 0 0) left top / 2px 5px,
+        linear-gradient(currentColor 0 0) right top / 2px 5px,
+        linear-gradient(currentColor 0 0) left bottom / 2px 5px,
+        linear-gradient(currentColor 0 0) right bottom / 2px 5px;
+    background-repeat: no-repeat;
+}
+@media (hover: hover) and (pointer: fine) {
+    .code-box:not(:hover, :focus-within):has(> .clrs-code-expand) > :is(.clrs-code-expand, .copy-button) {
+        opacity: .8;
+    }
+}
+.code-box > :is(.copy-button, .clrs-code-expand):focus-visible { outline-offset: -2px; }
+.clrs-code-reader {
+    width: min(96vw, 96rem);
+    max-width: none;
+    max-height: 94vh;
+    max-height: 94dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--clrs-line-strong);
+    border-radius: 12px;
+    background: var(--clrs-surface);
+    color: var(--clrs-ink);
+    font: .9rem/1.45 var(--verso-structure-font-family);
+}
+.clrs-code-reader[open] { display: flex; flex-direction: column; }
+.clrs-code-reader::backdrop { background: rgb(10 24 17 / 55%); }
+.clrs-code-heading, .clrs-code-tools {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .5rem;
+    padding: .75rem 1rem;
+}
+.clrs-code-heading strong {
+    flex: 1;
+    font: 600 1rem/1.5 var(--verso-code-font-family);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.clrs-code-tools {
+    flex-wrap: wrap;
+    padding-top: 0;
+    color: var(--clrs-ink-soft);
+}
+.clrs-code-tools textarea {
+    max-width: 100%;
+    vertical-align: middle;
+}
+.clrs-code-reader button {
+    padding: .35rem .7rem;
+    min-height: 2.25rem;
+    font: inherit;
+    color: var(--clrs-ink);
+    background: var(--clrs-surface);
+    border: 1px solid var(--clrs-line-strong);
+    border-radius: 7px;
+    cursor: pointer;
+}
+.clrs-code-reader button:disabled { opacity: .45; cursor: default; }
+.clrs-code-reader button[aria-pressed=true],
+.clrs-code-reader button:enabled:hover, .clrs-code-expand:hover {
+    background: var(--clrs-green-soft);
+    color: var(--clrs-green);
+    border-color: var(--clrs-green);
+}
+.clrs-code-reader .clrs-code-view {
+    margin: 0;
+    padding: 1.25rem;
+    min-height: 4rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    outline-offset: -3px;
+    border-top: 1px solid var(--clrs-line);
+    background: var(--verso-code-box-background-color);
+    color: var(--clrs-ink);
+    font: 1rem/1.65 var(--verso-code-font-family);
+}
+.clrs-code-view > code.hl.lean {
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.clrs-code-view.clrs-code-unwrapped > code.hl.lean { white-space: pre; }
+.clrs-code-selected { background: var(--verso-selected-color); }
+.clrs-code-footer:empty { display: none; }
+.clrs-code-footer {
+    flex-shrink: 0;
+    max-height: 25vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+@media screen and (max-width: 768px) {
+    .code-box:has(> .clrs-code-expand) { padding-block: 24px 4px; }
+    .clrs-code-heading, .clrs-code-tools { padding-inline: .7rem; gap: .4rem; }
+    .clrs-code-reader .clrs-code-view { padding: .8rem; }
+    .clrs-code-reader button { padding-inline: .5rem; min-height: 2.5rem; }
+}
+@media print {
+    .clrs-code-reader[open], .clrs-code-expand { display: none; }
+}

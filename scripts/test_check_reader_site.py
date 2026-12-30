@@ -1,10 +1,42 @@
 """Reader result links must reach actual code, independently of coverage metadata."""
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.check_reader_site import unresolved_visible_results
+from scripts.check_reader_site import check_budget, check_reader_assets, unresolved_visible_results
+
+
+class ReaderAssetTests(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.site = Path(work.name)
+        self.search = self.site / '-verso-search'
+        self.search.mkdir()
+        self.core = self.search / 'clrs-core.test.json'
+        self.core.write_text('{"branches":{"a":"clrs-61.test.json"}}')
+        (self.search / 'clrs-61.test.json').write_text('{}')
+        (self.search / 'clrs-names.test.json').write_text('[]')
+        (self.search / 'search-box.js').write_text('"clrs-core.test.json" "clrs-names.test.json"')
+
+    def test_budget_counts_compressed_data(self):
+        path = self.site / 'clrs-reader.js'
+        path.write_text('a' * 4096)
+        self.assertEqual(check_budget('small', [path], 1), [])
+        self.assertIn('gzip bytes', check_budget('large', [path], 0)[0])
+
+    def test_missing_fragment_even_when_manifest_and_names_are_present(self):
+        self.assertEqual(check_reader_assets(self.site), [])
+        (self.search / 'clrs-61.test.json').unlink()
+        self.assertIn('missing or empty shard', check_reader_assets(self.site)[0])
+
+    def test_bad_manifest_and_mismatched_search_adapter(self):
+        self.core.write_text('{"branches":{"a":"../index.html"}}')
+        self.assertIn('invalid shard manifest', check_reader_assets(self.site)[0])
+        (self.search / 'search-box.js').write_text('stale')
+        self.assertIn('missing reference', check_reader_assets(self.site)[0])
 
 
 class VisibleResultTests(unittest.TestCase):

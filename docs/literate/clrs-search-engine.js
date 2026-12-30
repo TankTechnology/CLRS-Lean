@@ -5,11 +5,20 @@ import {searchPriorities} from './-verso-search/domain-mappers.js';
 
 const root = new URL('-verso-search/', import.meta.url);
 const cache = new Map();
+let pending;
+
+// The first worker message starts downloads while this module is loading.
+// Consume only the names pinned in this version of the search adapter.
+export function prime(responses) {
+  pending = responses;
+}
 
 function load(file, prepare = value => value) {
   if (!cache.has(file)) {
-    const task = fetch(new URL(file, root)).then(response => {
-      if (!response.ok) throw new Error('Missing search asset');
+    const early = pending?.get(file);
+    if (early) pending.delete(file);
+    const task = (early || fetch(new URL(file, root))).then(response => {
+      if (!response?.ok) throw new Error('Missing search asset');
       return response.json();
     }).then(prepare).catch(error => {
       cache.delete(file);
@@ -21,17 +30,27 @@ function load(file, prepare = value => value) {
 }
 
 function names() {
-  return load(clrsNames, ([paths, groups]) => {
+  return load(clrsNames, ([paths, groups, categories = {}]) => {
     const mappedData = Object.create(null);
+    const book = [];
+    const kinds = new Map();
     for (const [domainId, rows] of Object.entries(groups)) {
-      for (const [searchKey, path, id] of rows) {
+      for (const [i, [searchKey, path, id]] of rows.entries()) {
         const anchor = id ?? searchKey.replace(/[^A-Za-z0-9_]/gu, '___');
         const address = paths[path] + '#' + anchor;
         (mappedData[searchKey] ??= []).push({searchKey, domainId, address});
+        if (domainId === 'VersoHtml.constant') {
+          const kind = categories.kinds?.[i];
+          if (kind === 't' || kind === 'd') kinds.set(address, kind === 't' ? 'theorem' : 'definition');
+        } else if (domainId === 'VersoHtml.module' && categories.pages?.[path]) {
+          const [category, title] = categories.pages[path];
+          kinds.set(address, category);
+          book.push({category, title, address: paths[path], domainId});
+        }
       }
     }
     const preparedData = Object.keys(mappedData).map(name => fuzzysort.prepare(name));
-    return {mappedData, preparedData};
+    return {mappedData, preparedData, kinds, book};
   });
 }
 
@@ -73,7 +92,26 @@ async function rank(query, docPriorities) {
   });
   const warning = !text.value ? 'Full-text results unavailable.' :
     !semantic.value ? 'Name results unavailable.' : '';
-  return {query, candidates, warning};
+  return {query, candidates, warning, kinds: semantic.value?.kinds};
+}
+
+// Book pages have human titles and chapter numbers, unlike the Lean module
+// identifiers in Verso's fuzzy index. Browse them in reading order.
+async function bookResults(query, page, limit) {
+  const {book} = await names();
+  const words = query.toLowerCase().replace(/^§\s*/, '').split(/[\s_-]+/).filter(Boolean);
+  const entries = book.filter(({category, title}) =>
+    category === page.category && words.every(word => {
+      if (!/^\d+(?:\.\d+)?$/.test(word)) return title.toLowerCase().includes(word);
+      const number = title.match(/\d+(?:\.\d+)?/)?.[0];
+      return number === word || number?.startsWith(word + '.');
+    }));
+  const total = entries.length;
+  const matches = entries.slice(page.offset, page.offset + limit).map(({title, domainId, address, category}) => ({
+    kind: 'semantic', category, searchable: {searchKey: title, domainId, address},
+    fuzzysortResult: {target: title, parts: [title]},
+  }));
+  return {matches, total, filtered: total, warning: '', counts: null};
 }
 
 function transferable(hit) {
@@ -87,8 +125,11 @@ function transferable(hit) {
 // page. Do not cache degraded results: failed shards should retry on next input.
 let previous;
 export async function search({query, limit, page, docPriorities}) {
+  if (page?.category === 'chapter' || page?.category === 'section') {
+    return bookResults(query, page, limit);
+  }
   const ranked = page && previous?.query === query ? previous : await rank(query, docPriorities);
-  const {candidates, warning} = ranked;
+  const {candidates, warning, kinds} = ranked;
   const total = candidates.length;
   if (!page) return {matches: candidates.slice(0, limit).map(transferable), total, warning};
   previous = warning ? undefined : ranked;
@@ -96,6 +137,8 @@ export async function search({query, limit, page, docPriorities}) {
   const matches = [];
   let filtered = 0;
   for (const hit of candidates) {
+    const category = kinds?.get(hit.kind === 'semantic' ? hit.searchable.address : hit.textMatch.ref);
+    if (page.category && category !== page.category) continue;
     if (hit.kind === 'semantic') {
       const domain = hit.searchable.domainId;
       counts.domains[domain] = (counts.domains[domain] ?? 0) + 1;
@@ -104,7 +147,9 @@ export async function search({query, limit, page, docPriorities}) {
       counts.fullText++;
       if (!page.fullText) continue;
     }
-    if (filtered++ >= page.offset && matches.length < limit) matches.push(transferable(hit));
+    if (filtered++ >= page.offset && matches.length < limit) {
+      matches.push({...transferable(hit), category});
+    }
   }
   return {matches, counts, filtered, total, warning};
 }

@@ -329,6 +329,19 @@ the chapter heading and retain their original anchor identifiers. Canonical
 section headings and their TOC labels use the same configured titles as the
 sidebar; changing a display title preserves existing fragment URLs.
 
+Chapter progress follows the scrolling text pane and marks its current section
+in both contents lists. On a return visit, **Resume reading** restores the saved
+position only when activated. A local storage entry per chapter holds a section
+ordinal and fractional position. The reader works with storage disabled. Opening
+a bookmark or search result alone leaves an earlier saved position intact.
+
+**Open Lean code reader** shows a single block in a native dialog with wrapping,
+zoom, code copying and a link to the selected declaration when available.
+Copied links omit query parameters. The dialog lists only explicit CLRS links
+from the rendered source, so it cannot establish kernel proof dependencies.
+Escape returns focus to the original block's button. The original body, anchors
+and copy controls remain in place.
+
 The old Chapter 26 index at `Section_26_2_4_Algorithms/` links to Sections 26.2
 and 26.3 in its opening paragraph. Verso derives the fragment from the source
 heading, so assembly applies the title from `literate.toml` to the heading and
@@ -359,11 +372,32 @@ Do not hide the broad `set_option` command pattern in `literate.toml`: the
 renderer matches scoped `set_option ... in` commands too, hiding the entire
 wrapped theorem. The compiled-body audit detects this loss.
 
-The pinned Verso search adapter (`prepare_search_assets.py`) handles paste and
-touch-keyboard input as well as key events. `clrs-search.js` loads the full-text
-index on first search focus; ordinary chapter reading does not fetch it. The
-standalone search page retains its full index. Failed lazy loading leaves a
-retry message and semantic declaration search available.
+The pinned Verso adapter (`prepare_search_assets.py`) handles pasted text, touch
+input and keyboard navigation. Focusing an empty search box starts no worker
+and downloads no index. A query starts a worker and loads the name table and
+core index alongside the ranking code. It requests only the matching posting
+shards and current batch of snippets. If workers are unavailable, the same
+ranking runs on the main thread. Network failures allow retries. A missing
+highlight in a valid document falls back to a plain excerpt.
+
+**All results and filters** opens the standalone search page. The `type`
+parameter selects chapters, sections, definitions or theorems. Chapter and
+section browsing uses only the name table, including for an empty query.
+`search_categories.py` classifies unambiguous `def` and `theorem` commands from
+the original Verso tokens before HTML optimization. These filters can include
+helper declarations outside the audited theorem inventory. Other results stay
+available in **All results**. Search destinations keep the browser's fragment
+position and highlight matches. Only explicit match navigation scrolls to a hit.
+
+The first sustained hover or keyboard focus on a Lean token requests the
+documentation runtime and a small bucket of nearby entries in parallel.
+The browser reuses the runtime and up to twelve buckets. Site assembly also
+combines the four Verso search stylesheets in their original order.
+`check_reader_site.py` verifies shard references and enforces gzip level 6
+budgets of 32 KiB for home HTML, 1 MiB for each chapter, 48 KiB for combined
+top-level `clrs-*` scripts and styles and 1 MiB for the name table plus core
+index. These sizes are independent of CI runner timing.
+
 The header reserves one space for either the search field or the fallback link
 to the chapter list. At narrower widths it shortens the breadcrumb trail.
 The browser check measures the inner search field and the fallback against the

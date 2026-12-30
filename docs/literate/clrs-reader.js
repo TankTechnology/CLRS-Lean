@@ -72,4 +72,49 @@
   document.querySelectorAll('.module-tree summary a').forEach(link => {
     link.addEventListener('click', event => event.stopPropagation());
   });
+
+  // List only declarations explicitly linked by Verso in the opened code.
+  // A source reference is not necessarily a dependency of the compiled proof.
+  document.addEventListener('clrs:code-open', ({ detail: { box, dialog, footer } }) => {
+    const links = new Map();
+    const root = new URL('CLRSLean/', document.baseURI);
+    for (const link of box.querySelectorAll('code a[title][href]')) {
+      const name = /^Definition of `(CLRS\.[^`]+)`$/.exec(link.title)?.[1];
+      if (!name || !link.href.startsWith(root.href) || !link.hash) continue;
+      // Keep the original chapter-scoped anchors, including embedded proofs.
+      const url = new URL(link.href);
+      if (url.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '')) {
+        let id;
+        try { id = decodeURIComponent(url.hash.slice(1)); } catch { continue; }
+        const target = document.getElementById(id);
+        if (!target || box.contains(target)) continue;
+        url.pathname = location.pathname;
+        url.search = location.search;
+      }
+      links.set(url.href, name);
+    }
+    if (!links.size) return;
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Referenced declarations (' + links.size + ')';
+    const list = document.createElement('ul');
+    for (const [href, name] of links) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = name;
+      item.append(link);
+      list.append(item);
+    }
+    const index = document.createElement('a');
+    index.href = 'CLRSLean/Status/#proof-index';
+    index.textContent = 'Browse the proof index';
+    details.append(summary, list, index);
+    details.addEventListener('click', event => {
+      if (event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        dialog.close();
+      }
+    });
+    footer.append(details);
+  });
 })();

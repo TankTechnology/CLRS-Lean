@@ -39,7 +39,11 @@ class PrepareLiterateSiteTests(unittest.TestCase):
             site = Path(tmp)
             original = site / "-verso-docs.json"
             original.write_text(json.dumps(docs))
+            for name in preparer.HOVER_LIBRARIES:
+                (site / name).write_text('// ' + name)
             preparer.prepare_hover_assets(site)
+            self.assertEqual((site / '-clrs-hover/runtime.js').read_text(),
+                             '// popper.js\n;\n// tippy.js\n;\n// marked.js')
             self.assertEqual(json.loads(original.read_text()), docs)
             self.assertTrue((site / "clrs-hover.js").is_file())
             buckets = list((site / "-clrs-hover").glob("*.json"))
@@ -53,7 +57,12 @@ class PrepareLiterateSiteTests(unittest.TestCase):
         preparer = load_preparer()
         other = '<script>window.onload = async () => { test(); }</script>'
         verso = '<script>window.onload = async () => { await fetch("-verso-docs.json"); }</script>'
-        result = preparer.prepare_reader_html(other + verso)
+        libraries = ''.join(f'<script src="{name}" defer="defer"></script>'
+                            for name in preparer.HOVER_LIBRARIES)
+        self.assertEqual(preparer.prepare_reader_html(libraries), libraries)
+        result = preparer.prepare_reader_html(other + libraries + verso)
+        for name in preparer.HOVER_LIBRARIES:
+            self.assertNotIn(name, result)
         self.assertIn(other, result)
         self.assertNotIn("-verso-docs.json", result)
         self.assertIn(f'clrs-hover.js" defer data-bucket-size="{preparer.HOVER_BUCKET_SIZE}"', result)

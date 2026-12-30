@@ -30,7 +30,7 @@ from scripts.optimize_literate_html import (
 )
 from scripts.inline_chapter_sections import compose_chapter_pages
 from scripts.reader_layout import reader_chrome, canonical_section_title
-from scripts.prepare_search_assets import prepare_search_assets
+from scripts.prepare_search_assets import prepare_search_assets, search_stylesheet
 from scripts.book_presentation import book_metadata, present_book
 from scripts.reader_implementation import enrich_sections, section_companions
 from scripts.proof_index import add_proof_index
@@ -40,6 +40,7 @@ DEFAULT_BASE_URL = "https://tanktechnology.github.io/CLRS-Lean/"
 DEFAULT_STYLESHEET = ROOT / "docs/literate/clrs-literate.css"
 DEFAULT_CONFIG = ROOT / "literate.toml"
 HOVER_BUCKET_SIZE = 256
+HOVER_LIBRARIES = ('popper.js', 'tippy.js', 'marked.js')
 LEAN_BLOCK = re.compile(r'<code class="hl lean block"[^>]*>.*?</code>', re.DOTALL)
 WHITESPACE_SPAN = re.compile(r'<span class="inter-text">([ \t\r\n]+)</span>')
 
@@ -57,6 +58,11 @@ def prepare_hover_assets(site: Path) -> None:
         buckets.setdefault(int(key) // HOVER_BUCKET_SIZE, {})[key] = value
     directory = site / "-clrs-hover"
     directory.mkdir(exist_ok=True)
+    # These classic scripts require Popper before Tippy. Serve all three in
+    # their original order in one request alongside the first documentation hit.
+    libraries = [site / name for name in HOVER_LIBRARIES]
+    if all(path.is_file() for path in libraries):
+        (directory / 'runtime.js').write_bytes(b'\n;\n'.join(path.read_bytes() for path in libraries))
     for bucket, entries in buckets.items():
         (directory / f"{bucket}.json").write_text(
             json.dumps(entries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -79,7 +85,9 @@ def prepare_reader_html(text: str) -> str:
         text = VERSO_HOVER_SCRIPT_RE.sub(replace_hover, text)
         if 'fetch("-verso-docs.json")' in text:
             raise ValueError("Verso hover bootstrap changed")
-    return reserve_code_heights(LEAN_BLOCK.sub(compact_block, text))
+        for name in HOVER_LIBRARIES:
+            text = text.replace(f'<script src="{name}" defer="defer"></script>', '')
+    return reserve_code_heights(LEAN_BLOCK.sub(compact_block, search_stylesheet(text)))
 
 
 @dataclass(frozen=True)
@@ -124,12 +132,12 @@ def prepare_site(
         shutil.rmtree(destination)
     shutil.copytree(source, destination)
     shutil.copy2(stylesheet, destination / "clrs-literate.css")
-    shutil.copy2(ROOT / "docs/literate/clrs-reader.js", destination / "clrs-reader.js")
-    shutil.copy2(ROOT / "docs/literate/clrs-prefetch.js", destination / "clrs-prefetch.js")
-    shutil.copy2(ROOT / "docs/literate/clrs-book.css", destination / "clrs-book.css")
+    for asset in ("clrs-reader.js", "clrs-prefetch.js", "clrs-book.css", "clrs-search.js",
+                  "clrs-progress.js", "clrs-progress.css", "clrs-code-reader.js",
+                  "clrs-code-reader.css", "clrs-search-page.css"):
+        shutil.copy2(ROOT / "docs/literate" / asset, destination / asset)
     shutil.copytree(ROOT / "docs/literate/assets", destination / "assets", dirs_exist_ok=True)
 
-    shutil.copy2(ROOT / "docs/literate/clrs-search.js", destination / "clrs-search.js")
     prepare_search_assets(destination)
     prepare_hover_assets(destination)
 

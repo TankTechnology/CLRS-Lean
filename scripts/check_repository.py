@@ -49,6 +49,8 @@ CHECK_COMMANDS = [
     ("scripts/test_audit_reader_book.py",),
     ("scripts/test_reader_layout.py",),
     ("scripts/test_reader_prefetch.py",),
+    ("scripts/test_reader_progress.py",),
+    ("scripts/test_code_reader.py",),
     ("scripts/test_book_presentation.py",),
     ("scripts/test_optimize_literate_html.py",),
     ("scripts/test_check_literate_rendering.py",),

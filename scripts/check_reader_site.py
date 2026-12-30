@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import html
 import json
 import re
@@ -45,15 +46,55 @@ def unresolved_visible_results(body: str, route: str) -> list[str]:
     return unresolved
 
 
+def check_budget(label: str, files: list[Path], kib: int) -> list[str]:
+    """Use reproducible transfer sizes instead of wall time on shared CI runners."""
+    size = sum(len(gzip.compress(path.read_bytes(), compresslevel=6)) for path in files)
+    if size > kib * 1024:
+        return [f'{label}: {size} gzip bytes exceeds {kib} KiB budget']
+    return []
+
+
+def check_reader_assets(site: Path) -> list[str]:
+    assets = [*site.glob('clrs-*.js'), *site.glob('clrs-*.css')]
+    errors = check_budget('reader scripts and styles', assets, 48)
+    search = site / '-verso-search'
+    names = list(search.glob('clrs-names.*.json'))
+    core = list(search.glob('clrs-core.*.json'))
+    if len(names) != 1 or len(core) != 1:
+        return errors + ['search: expected one name table and one core index']
+    errors.extend(check_budget('search names and core', names + core, 1024))
+    box = search / 'search-box.js'
+    script = box.read_text() if box.is_file() else ''
+    for path in names + core:
+        if f'"{path.name}"' not in script:
+            errors.append(f'search: missing reference to {path.name}')
+    try:
+        branches = json.loads(core[0].read_bytes())['branches']
+        if not isinstance(branches, dict) or not branches:
+            raise ValueError
+        for name in branches.values():
+            if not isinstance(name, str) or not re.fullmatch(r'clrs-[a-f0-9]+\.[\w-]+\.json', name):
+                raise ValueError
+            if not (search / name).is_file() or not (search / name).stat().st_size:
+                errors.append(f'search: missing or empty shard {name}')
+    except (ValueError, KeyError, TypeError):
+        errors.append('search: invalid shard manifest')
+    return errors
+
+
 def check_reader_site(site: Path) -> list[str]:
-    errors: list[str] = []
+    errors = check_reader_assets(site)
     orders = parse_order_children((ROOT / 'literate.toml').read_text())
     section_titles = parse_module_titles((ROOT / 'literate.toml').read_text())
     coverage_path = site / 'reader-implementation-coverage.json'
     coverage = json.loads(coverage_path.read_text()) if coverage_path.is_file() else {}
     chapters = [f'CLRSLean.FourthEdition.Chapter_{n:02d}' for n in range(1, 36)]
     expected_nav = set(chapters) | canonical_sections()
-    for asset in ('clrs-book.css', 'assets/clrs-lean-cover.webp', 'assets/book-closing.svg',
+    for asset in ('clrs-book.css', 'clrs-progress.js', 'clrs-progress.css',
+                  'clrs-code-reader.js', 'clrs-code-reader.css', 'clrs-search-engine.js',
+                  'clrs-search-page.js', 'clrs-search-page.css', 'clrs-search.js',
+                  'clrs-reader.js', 'clrs-hover.js', '-clrs-hover/runtime.js', '-verso-search/reader.css',
+                  'assets/clrs-lean-cover.webp', 'assets/book-closing.svg',
                   'assets/clrs-lean-social.jpg', 'assets/favicon.ico',
                   'assets/clrs-lean-icon.png', 'assets/apple-touch-icon.png'):
         if not (site / asset).is_file():
@@ -61,12 +102,17 @@ def check_reader_site(site: Path) -> list[str]:
     homepage = (site / 'index.html').read_text() if (site / 'index.html').is_file() else ''
     if 'class="clrs-book-cover"' not in homepage:
         errors.append('homepage: missing book cover')
+    if homepage:
+        errors.extend(check_budget('homepage', [site / 'index.html'], 32))
     for module in chapters:
         path = site.joinpath(*module.split('.'), 'index.html')
         if not path.is_file():
             errors.append(f'{module}: missing chapter page')
             continue
         text = path.read_text()
+        errors.extend(check_budget(module, [path], 1024))
+        if 'src="clrs-progress.js"' not in text:
+            errors.append(f'{module}: missing chapter progress script')
         if 'class="clrs-book-pagination"' not in text:
             errors.append(f'{module}: missing sequential chapter navigation')
         if module.endswith('Chapter_35') and 'id="clrs-book-colophon"' not in text:

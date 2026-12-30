@@ -9,10 +9,24 @@
       self.postMessage({unavailable: true});
       return null;
     });
+    // Fetch the index in parallel with the worker's module imports. The reader
+    // passes only the filenames from the same generated Verso search adapter.
     self.onmessage = async ({data}) => {
+      let pending;
+      if (data.files) {
+        const browse = ['chapter', 'section'].includes(data.page?.category);
+        pending = new Map();
+        for (const file of data.files) {
+          if (!/^clrs-(names|core)\.[\w-]+\.json$/.test(file)) continue;
+          if (browse && file.startsWith('clrs-core.')) continue;
+          const response = fetch('-verso-search/' + file).catch(() => null);
+          pending.set(file, response);
+        }
+      }
       const module = await engine;
       if (!module) return;
       try {
+        if (pending) module.prime?.(pending);
         const result = await module.search(data);
         self.postMessage({id: data.id, result});
       } catch {
@@ -83,6 +97,7 @@
     }
     return new Promise((resolve, reject) => {
       request.id = ++sequence;
+      if (sequence === 1) request.files = window.clrsSearchFiles;
       pending.set(request.id, {request, resolve, reject});
       worker.postMessage(request);
     });

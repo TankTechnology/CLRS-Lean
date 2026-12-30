@@ -131,6 +131,7 @@ class DeployTests(unittest.TestCase):
                 (['docs/clrs-fourth-edition-map.csv'], 'presentation'),
                 (['docs/audits/theorem-roles.csv'], 'presentation'),
                 (['docs/literate/contents.json'], 'presentation'),
+                (['scripts/search_categories.py'], 'presentation'),
                 (['tests/Proof.lean'], 'full'), (['docs/Foo.lean'], 'full'),
                 (['scripts/unknown.py'], 'full'), (['lake-manifest.json'], 'full'),
                 (['literate.toml'], 'render'), (['unknown'], 'full')]:

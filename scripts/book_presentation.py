@@ -116,7 +116,10 @@ def present_book_page(document: str, module: str) -> str:
         number = int(chapter.group(1))
         if not 1 <= number <= 35:
             raise ValueError(f'Chapter out of range: {number}')
-        document = document.replace('</head>', '<script src="clrs-prefetch.js" defer></script></head>', 1)
+        document = document.replace(
+            '</head>', '<link rel="stylesheet" href="clrs-progress.css">'
+            '<script src="clrs-prefetch.js" defer></script>'
+            '<script src="clrs-progress.js" defer></script></head>', 1)
         ending = (colophon() if number == 35 else '') + chapter_navigation(number)
     if ending:
         _, _, end, _ = _code_content_bounds(document, module)

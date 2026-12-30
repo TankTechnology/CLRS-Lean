@@ -1,0 +1,52 @@
+/* Standalone search keeps the quick-jump menu's shared styles untouched. */
+.search-page .search-page-host {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem 1rem;
+}
+.search-page .search-page-input {
+    flex: 1 1 19rem;
+    min-width: 0;
+}
+.search-page .clrs-result-type {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font: 500 .95rem var(--clrs-ui-font-family);
+    color: var(--clrs-ink-soft);
+}
+.clrs-result-type select {
+    background-color: var(--clrs-surface);
+    border: 1px solid var(--clrs-line-strong);
+    border-radius: 8px;
+    min-height: 42px;
+    padding: .35rem .65rem;
+    color: var(--clrs-ink);
+    font: inherit;
+}
+.search-page .search-page-filters[hidden] { display: none; }
+.search-page .search-page-filter {
+    color: var(--clrs-ink-soft);
+    min-height: 2rem;
+    accent-color: var(--clrs-green);
+}
+.search-page .search-page-list .search-result {
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+.search-page-list .search-result[data-result-type] .domain {
+    font: 500 .85rem var(--clrs-ui-font-family);
+    color: var(--clrs-green);
+    direction: ltr;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.search-page-list .search-result[data-result-type="chapter"] a p:first-child,
+.search-page-list .search-result[data-result-type="section"] a p:first-child {
+    font: 600 1.1rem/1.45 var(--verso-text-font-family);
+}
+@media (max-width: 600px) {
+    .search-page .clrs-result-type { width: 100%; }
+    .clrs-result-type select { flex: 1; }
+}

@@ -4,6 +4,22 @@
   const buckets = new Map();
   let pending, timer, visible;
   let highlighted = [];
+  let runtime;
+
+  function loadRuntime() {
+    if (window.tippy) return Promise.resolve(true);
+    runtime ??= new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = '-clrs-hover/runtime.js';
+      script.onload = script.onerror = () => {
+        script.remove();
+        if (!window.tippy) runtime = undefined;
+        resolve(Boolean(window.tippy));
+      };
+      document.head.append(script);
+    });
+    return runtime;
+  }
 
   function loadBucket(id) {
     const key = Math.floor(Number(id) / bucketSize);
@@ -22,6 +38,7 @@
   }
 
   async function contentFor(target) {
+    const ready = loadRuntime();
     const content = document.createElement('span');
     content.className = 'hl lean';
     const id = target.dataset.versoHover;
@@ -40,6 +57,7 @@
     if (!info) return;
     info.style.display = 'block';
     content.append(info);
+    if (!(await ready)) return;
     if (window.marked) {
       for (const code of info.querySelectorAll('code.docstring, pre.docstring')) {
         const prose = document.createElement('div');
@@ -85,7 +103,7 @@
     }
     const target = node.closest('.has-info') || node.closest('[data-verso-hover]') ||
       link?.querySelector('[data-verso-hover]');
-    if (!target || target === visible?.reference || !window.tippy) return;
+    if (!target || target === visible?.reference) return;
     cancel();
     const request = pending = { target };
     timer = setTimeout(async () => {
@@ -104,7 +122,7 @@
         }
       });
       visible.show();
-    }, 150);
+    }, 120);
   }
 
   function leave(event) {

@@ -5,7 +5,7 @@ Requires Playwright and Chromium. Set --browser to use a system installation.
 """
 import argparse
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import Page, sync_playwright
 
 
@@ -20,10 +20,12 @@ def check_reading_requests(page: Page) -> None:
 def check_hover(page: Page) -> None:
     token = page.locator('main .code-box [data-verso-hover]').first
     assert not token.evaluate('t => Boolean(t._tippy)')
+    assert not page.evaluate('Boolean(window.tippy || window.Popper || window.marked)')
     token.hover()
     popup = page.locator('.tippy-box[data-state="visible"] .hover-info')
     popup.wait_for(state='visible')
     assert popup.inner_text().strip() and 'unavailable' not in popup.inner_text()
+    assert page.evaluate('Boolean(window.tippy && window.Popper && window.marked)')
     assert page.evaluate('performance.getEntriesByType("resource").some(r => r.name.includes("/-clrs-hover/"))')
     page.keyboard.press('Escape')
     popup.wait_for(state='hidden')
@@ -52,6 +54,98 @@ def check_header(page: Page, *, javascript: bool = True) -> None:
         }""")
         assert metrics['crumbs'] and metrics['overlap'] <= 1 and metrics['overflow'] <= 1, (where, metrics)
     page.set_viewport_size(viewport)
+
+
+def check_resume(page: Page, base: str, url: str, screenshots: Path) -> None:
+    reader = page.locator('main .content-wrapper > .code-content')
+    page.wait_for_function("""() => document.querySelector('.page-toc a[aria-current="location"]')
+        ?.hash === location.hash""")
+    position = reader.evaluate('el => el.scrollTop')
+    assert position > 0 and page.locator('.clrs-reading-progress').count() == 1
+    page.goto(base)
+    page.goto(url, wait_until='networkidle')
+    resume = page.locator('.clrs-resume')
+    assert resume.is_visible() and reader.evaluate('el => el.scrollTop') == 0
+    page.screenshot(path=str(screenshots / 'resume-chapter.png'))
+    resume.press('Enter')
+    assert abs(reader.evaluate('el => el.scrollTop') - position) <= 2
+    assert reader.evaluate('el => el === document.activeElement')
+
+
+def check_proof_reader(page: Page, screenshots: Path) -> None:
+    """A search destination must stay on the named proof until the reader acts."""
+    assert page.locator(':target').evaluate('el => Math.abs(el.getBoundingClientRect().top) < 240')
+    assert page.locator('#highlight-count').inner_text().startswith('1/')
+    opener = page.locator('.code-box:has(:target) .clrs-code-expand')
+    opener.click()
+    dialog = page.locator('dialog.clrs-code-reader[open]')
+    view = dialog.locator('.clrs-code-view')
+    assert 'sumSqDist_eq_add_card_mul' in view.inner_text()
+    assert not view.locator('[id]').count()
+    wrap = dialog.locator('[data-action=wrap]')
+    wrap.click()
+    assert wrap.get_attribute('aria-pressed') == 'false'
+    wrap.click()
+    dialog.locator('[data-action=larger]').click()
+    assert dialog.get_by_role('status').inner_text() == '110%'
+    page.keyboard.press('Escape')
+    dialog.wait_for(state='detached')
+    assert opener.evaluate('el => el === document.activeElement')
+    opener.click()
+    dialog.locator('.clrs-code-footer summary').click()
+    reference = dialog.get_by_role('link', name='CLRS.KMeans.mean', exact=True)
+    assert reference.is_visible()
+    page.screenshot(path=str(screenshots / 'code-reader.png'))
+    reference.click()
+    dialog.wait_for(state='detached')
+    assert page.locator(':target').get_attribute('id') == 'CLRS___KMeans___mean'
+    page.emulate_media(reduced_motion='reduce')
+    page.locator('#highlight-current-count').click()
+    assert page.locator('.text-search-results.focused').evaluate(
+        'el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom < innerHeight')
+    page.emulate_media(reduced_motion='no-preference')
+
+
+def check_categories(page: Page, base: str, requests: list[str], screenshots: Path) -> None:
+    """Book browsing needs the title table alone. Proof filters keep real source links."""
+    first_request = len(requests)
+    page.goto(base + 'search/?type=chapter', wait_until='networkidle')
+    count = page.locator('#search-page-count')
+    field = page.locator('#search-page-input')
+    category = page.locator('#clrs-search-type')
+    items = page.locator('.search-page-list > li')
+    for kind, total in (('chapter', 35), ('section', 136)):
+        category.select_option(kind)
+        page.locator(f'li[data-result-type="{kind}"]').nth(29).wait_for()
+        assert count.inner_text() == f'{total} results'
+    field.fill('johnson')
+    items.filter(has_text='Johnson').first.wait_for()
+    field.evaluate("""input => {
+        input.value = "33.1";
+        input.dispatchEvent(new Event("input", {bubbles: true}));
+        if (document.querySelector('.search-page-list a')) throw Error('Stale search links');
+    }""")
+    page.get_by_text('1 result', exact=True).wait_for()
+    assert items.count() == 1 and 'Clustering' in items.first.inner_text()
+    assert '/Chapter_33/Section_33_1_' in items.first.locator('a').get_attribute('href')
+    assert not [name for name in requests[first_request:] if name.startswith('clrs-')
+                and name.endswith('.json') and not name.startswith('clrs-names.')], requests[first_request:]
+    for kind, query in (('definition', 'kMeansCost'), ('theorem', 'pMergeSort_correct')):
+        category.select_option(kind)
+        field.fill(query)
+        page.locator(f'li[data-result-type="{kind}"]').filter(has_text=query).first.wait_for()
+        assert items.count() == page.locator(f'li[data-result-type="{kind}"]').count()
+        assert parse_qs(urlsplit(page.url).query) == {'type': [kind], 'q': [query]}
+    page.reload(wait_until='networkidle')
+    assert category.input_value() == 'theorem' and field.input_value() == 'pMergeSort_correct'
+    page.screenshot(path=str(screenshots / 'theorem-search.png'))
+    # Hyphenated terms used to make one missing snippet hide the entire result list.
+    field.fill('binary search')
+    items.nth(29).wait_for()
+    category.select_option('')
+    field.fill('k-means')
+    page.locator('.search-page-list .full-text').filter(has_text='K-Means').first.wait_for()
+    assert not page.get_by_role('button', name='Retry search').count()
 
 
 def run(base: str, browser_path: str | None, screenshots: Path) -> None:
@@ -118,6 +212,8 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
             page.screenshot(path=str(screenshots / f'chapter-{n}-section.png'))
             if n == 26:
                 check_hover(page)
+            if n == 33:
+                check_resume(page, base, url, screenshots)
         # Use the real search component and select a result with the keyboard.
         search = page.get_by_role('searchbox', name='Search', exact=True)
         results = page.get_by_role('listbox', name='Results')
@@ -132,6 +228,15 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         assert shards == ['clrs-64', 'clrs-76', 'clrs-core', 'clrs-names'], shards
         destination = results.locator('.full-text a').first.get_attribute('href')
         assert '?terms=' in destination
+        assert results.locator('.clrs-all-results').is_visible()
+        search.fill('johnson')
+        results.locator('[role="option"]').nth(29).wait_for()
+        search.press('ArrowUp')
+        assert search.evaluate("""field => {
+            const active = document.getElementById(field.getAttribute('aria-activedescendant'));
+            return active?.matches('[aria-selected=true]') && active.getBoundingClientRect().bottom <=
+                document.querySelector('#search-wrapper .more-results').getBoundingClientRect().top + 1;
+        }""")
         search.fill('partition')
         search.press('Escape')
         results.wait_for(state='hidden')
@@ -154,9 +259,13 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         assert page.locator('main .text-search-results').count()
         assert not page.locator('.text-search-results .text-search-results').count()
         assert not page.evaluate('document.activeElement.matches("[role=searchbox]")')
+        check_proof_reader(page, screenshots)
         page.locator('#highlight-close').click()
         assert not page.locator('main .text-search-results').count()
-        page.goto(base + 'search/?q=variance%20decomposition', wait_until='networkidle')
+        search.fill('variance decomposition')
+        results.locator('.clrs-all-results').click()
+        page.wait_for_load_state('networkidle')
+        assert urlsplit(page.url).path.endswith('/search/')
         page.locator('#search-page-results .full-text').first.wait_for(state='visible')
         assert page.locator('#search-page-results .full-text a').first.get_attribute('href') == destination
         standalone = page.locator('.search-page-host input')
@@ -171,6 +280,7 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         standalone.fill('')
         page.get_by_text('Type a query in the search box', exact=False).wait_for()
         assert not more.count()
+        check_categories(page, base, requests, screenshots)
         fallback = context.new_page()
         fallback.add_init_script('window.Worker = undefined')
         fallback.goto(base, wait_until='networkidle')
@@ -223,6 +333,16 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         mobile.emulate_media(color_scheme='dark')
         mobile.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
         mobile.screenshot(path=str(screenshots / 'chapter-26-dark.png'))
+        mobile.set_viewport_size({'width': 320, 'height': 844})
+        mobile.goto(destination, wait_until='networkidle')
+        assert mobile.locator('#highlight-controls').evaluate("""el => {
+            const box = el.getBoundingClientRect();
+            return box.left >= 0 && box.right <= innerWidth && el.scrollWidth <= el.clientWidth;
+        }""")
+        mobile.locator('.code-box:has(:target) .clrs-code-expand').click()
+        assert mobile.locator('.clrs-code-view').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+        mobile.screenshot(path=str(screenshots / 'code-reader-mobile.png'))
+        mobile.keyboard.press('Escape')
         # No script may be required to show chapters, section bodies or contents.
         offline = browser.new_context(java_script_enabled=False, viewport={'width': 390, 'height': 844})
         nojs = offline.new_page()

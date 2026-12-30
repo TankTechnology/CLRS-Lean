@@ -9,7 +9,10 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.prepare_search_assets import _adapt_highlight, _compact_index, _write_index, _write_names
+from scripts.prepare_search_assets import (
+    SEARCH_STYLES, _adapt_highlight, _compact_index, _write_index, _write_names,
+    combine_search_styles, search_stylesheet,
+)
 
 LITERATE = ROOT / 'docs/literate'
 
@@ -54,6 +57,18 @@ class SearchAssetTests(unittest.TestCase):
         }
         (self.site / 'xref.json').write_text(json.dumps(self.domains))
 
+    def test_search_styles_keep_order_and_partial_pages(self):
+        links = []
+        for name in SEARCH_STYLES:
+            (self.folder / name).write_text(name)
+            links.append(f'<link rel="stylesheet" href="-verso-search/{name}">')
+        combine_search_styles(self.folder)
+        self.assertEqual((self.folder / 'reader.css').read_text().splitlines(), list(SEARCH_STYLES))
+        self.assertEqual(search_stylesheet(links[0]), links[0])
+        doc = search_stylesheet(''.join(links))
+        self.assertEqual(doc, '<link rel="stylesheet" href="-verso-search/reader.css">')
+        self.assertEqual(doc, search_stylesheet(doc))
+
     def test_interning_preserves_posting_order_scores_and_original_links(self):
         data, refs, version = _compact_index(index_script(self.data))
         self.assertEqual(refs, self.refs)
@@ -90,7 +105,8 @@ class SearchAssetTests(unittest.TestCase):
 
     def test_names_deduplicate_paths_preserve_custom_ids_and_version_changes(self):
         names = _write_names(self.site)
-        paths, groups = json.loads((self.folder / names).read_text())
+        paths, groups, metadata = json.loads((self.folder / names).read_text())
+        self.assertEqual(metadata, {'pages': {}, 'kinds': '--'})
         self.assertEqual(paths, ['/shared/', '/module/'])
         self.assertEqual(groups['VersoHtml.constant'], [['X.δ', 0, 'private___42'], ['X.y', 0]])
         self.assertEqual(groups['VersoHtml.module'], [['X.δ', 1]])
@@ -101,6 +117,40 @@ class SearchAssetTests(unittest.TestCase):
         (self.site / 'xref.json').write_text('{"unexpected": {}}')
         with self.assertRaisesRegex(ValueError, 'name domain'):
             _write_names(self.site)
+
+    def test_category_index_uses_exact_routes_and_declaration_tokens(self):
+        chapter = 'CLRSLean.FourthEdition.Chapter_33'
+        section = chapter + '.Section_33_1_Clustering'
+        route = '/' + section.replace('.', '/') + '/'
+        modules = self.domains['VersoHtml.module']['contents']
+        for module in (chapter, section, section + '.Rational', 'CLRSLean.Chapter_33'):
+            modules[module] = [{'address': '/' + module.replace('.', '/') + '/', 'id': module}]
+        modules['CLRSLean.FourthEdition.Chapter_32'] = [{'address': '/other/', 'id': 'x'}]
+        constants = self.domains['VersoHtml.constant']['contents']
+        for name in ('d', 't', 'unknown', 'mismatch', 'ambiguous'):
+            constants[name] = [{'address': route, 'data': {'userName': name}, 'id': name}]
+
+        def declaration(command, keyword, name, anchor):
+            return (f'<span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.{command}-12">'
+                    f'{keyword}</span><span class="inter-text"> </span>'
+                    f'<span class="const token" data-binding="const-{name}" id="{anchor}">{name}</span>')
+
+        page = self.site / route.strip('/') / 'index.html'
+        page.parent.mkdir(parents=True)
+        page.write_text(declaration('definition', 'def', 'd', 'd') +
+                        declaration('theorem', 'theorem', 't', 't') +
+                        declaration('theorem', 'theorem', 'unknown', 'different') +
+                        declaration('definition', 'def', 'other', 'mismatch') +
+                        declaration('theorem', 'theorem', 'ambiguous', 'ambiguous') +
+                        declaration('definition', 'def', 'ambiguous', 'ambiguous'))
+        (self.site / 'xref.json').write_text(json.dumps(self.domains))
+        paths, _, metadata = json.loads((self.folder / _write_names(self.site)).read_text())
+        self.assertEqual(metadata['kinds'], '--dt---')
+        self.assertEqual(metadata['pages'], {
+            str(paths.index('/CLRSLean/FourthEdition/Chapter_33/')): [
+                'chapter', 'Chapter 33. Machine-Learning Algorithms'],
+            str(paths.index(route)): ['section', '33.1. Clustering'],
+        })
 
     def test_malformed_assets_fail_during_build(self):
         for bad in ('', 'const __verso_searchIndexData = {', index_script({}),
@@ -245,6 +295,75 @@ const textOnly = await fresh.search({query: 'a'});
 assert.match(textOnly.warning, /Name/);
 assert.equal(textOnly.total, 12);
 assert.equal((await fresh.search({query: 'a'})).total, 14);
+// Early responses are consumed once. Failed ones can be loaded again.
+const early = await import('./clrs-search-engine.js?early');
+const before = requests.length;
+early.prime(new Map([[core, Promise.resolve(null)], [names, Promise.resolve({
+  ok: true, json: () => JSON.parse(readFileSync('-verso-search/' + names, 'utf8')),
+})]]));
+assert.match((await early.search({query: 'a'})).warning, /Full-text/);
+assert.equal(requests.length, before);
+assert.equal((await early.search({query: 'a'})).total, 14);
+assert.deepEqual(requests.slice(before), [core, branches.a]);
+''', cwd=self.site)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is needed to exercise the worker bridge')
+    def test_reader_categories_keep_ranking_and_route_book_titles_without_index_requests(self):
+        (self.site / 'package.json').write_text('{"type": "module"}')
+        shutil.copy2(LITERATE / 'clrs-search-engine.js', self.site)
+        (self.folder / 'domain-mappers.js').write_text('export const searchPriorities = {};')
+        (self.folder / 'search-box.js').write_text('''
+export const clrsCore = 'core', clrsNames = 'names';
+export function computeCandidates(query, {mappedData}) {
+  const named = key => ({
+    kind: 'semantic', searchable: mappedData[key][0],
+    fuzzysortResult: {target: key, highlight: () => [key]},
+  });
+  const text = ref => ({kind: 'fullText', textMatch: {ref}});
+  return [named('thm'), text('/a/#unknown'), named('def'), text('/a/#actual'), named('odd')];
+}
+''')
+        run_js('''
+import assert from 'node:assert/strict';
+import {search} from './clrs-search-engine.js';
+const requests = [];
+const names = [
+  ['/a/', '/ch3/', '/ch33/', '/sec/'],
+  {'VersoHtml.constant': [['thm', 0, 'actual'], ['def', 0], ['odd', 0]],
+   'VersoHtml.module': [['chapter3', 1], ['chapter33', 2], ['section', 3]]},
+  {kinds: 'td-', pages: {
+    1: ['chapter', 'Chapter 3. Growth'], 2: ['chapter', 'Chapter 33. Machine-Learning Algorithms'],
+    3: ['section', '33.1. Clustering'],
+  }}
+];
+globalThis.fetch = async url => {
+  const file = url.pathname.split('/').pop();
+  requests.push(file);
+  return {ok: true, json: () => file === 'names' ? names : {index: {}, refs: [], branches: {}}};
+};
+globalThis.elasticlunr = {
+  tokenizer: q => [q],
+  Index: {load: () => ({search() {}, pipeline: {run: terms => terms}})},
+};
+globalThis.fuzzysort = {prepare: name => name};
+const query = (category, query = 'x', options = {}) => search({query, limit: 1, page: {
+  offset: 0, domains: ['VersoHtml.constant', 'VersoHtml.module'], fullText: true, category, ...options,
+}});
+assert.equal((await query('chapter', '3')).total, 1);
+assert.equal((await query('chapter', '')).total, 2);
+assert.equal((await query('chapter', '', {offset: 1})).matches[0].searchable.address, '/ch33/');
+assert.equal((await query('chapter', 'Machine Learning')).matches[0].searchable.address, '/ch33/');
+assert.equal((await query('section', '§33.1')).matches[0].searchable.searchKey, '33.1. Clustering');
+assert.deepEqual(requests, ['names']);
+assert.equal((await query('')).total, 5);
+assert.equal((await query('theorem')).filtered, 2);
+assert.equal((await query('theorem')).matches[0].searchable.searchKey, 'thm');
+assert.equal((await query('theorem', 'x', {offset: 1})).matches[0].textMatch.ref, '/a/#actual');
+assert.equal((await query('theorem', 'x', {fullText: false})).filtered, 1);
+assert.equal((await query('definition')).filtered, 1);
+assert.equal((await query('definition')).matches[0].searchable.searchKey, 'def');
+assert.equal((await query('', 'x', {offset: 4})).matches[0].category, undefined);
+assert.deepEqual(requests, ['names', 'core']);
 ''', cwd=self.site)
 
     @unittest.skipUnless(shutil.which('node'), 'Node is needed to exercise the worker bridge')
@@ -256,7 +375,7 @@ assert.equal((await fresh.search({query: 'a'})).total, 14);
 import assert from 'node:assert/strict';
 const src = new URL('./clrs-search.js', import.meta.url).href;
 globalThis.document = {currentScript: {src}};
-globalThis.window = {docPriorities: {x: 1}};
+globalThis.window = {docPriorities: {x: 1}, clrsSearchFiles: ['names', 'core']};
 const jobs = [];
 let worker, terminated = false;
 globalThis.Worker = class {
@@ -269,6 +388,8 @@ assert.equal(worker, undefined);
 const first = window.clrsSearch('first', 30);
 const second = window.clrsSearch('second');
 assert.equal(jobs[0].limit, 30);
+assert.deepEqual(jobs[0].files, ['names', 'core']);
+assert.equal(jobs[1].files, undefined);
 assert.deepEqual(jobs[1].docPriorities, {x: 1});
 assert.notEqual(jobs[0].id, jobs[1].id);
 worker.onmessage({data: {id: jobs[1].id, result: 2}});
