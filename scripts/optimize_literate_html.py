@@ -178,7 +178,6 @@ class VersoHtmlOptimizer(HTMLParser):
             if (
                 attr_value(attrs, "type") != "module"
                 and not has_attr(attrs, "async")
-                and asset_name(script_src) not in HOVER_SCRIPT_SRCS
             ):
                 attrs = [*attrs, ("defer", "defer")]
                 self.deferred_scripts += 1

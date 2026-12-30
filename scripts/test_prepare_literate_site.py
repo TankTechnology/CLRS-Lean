@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -30,6 +31,44 @@ def write_module(site_root: Path, module_name: str, html: str) -> Path:
 
 
 class PrepareLiterateSiteTests(unittest.TestCase):
+    def test_hover_buckets_keep_ids_across_merged_shards(self) -> None:
+        preparer = load_preparer()
+        size = preparer.HOVER_BUCKET_SIZE
+        docs = {str(key): f"<code>ℕ {key}</code>" for key in (0, size - 1, size, 3_000_000_012)}
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            original = site / "-verso-docs.json"
+            original.write_text(json.dumps(docs))
+            preparer.prepare_hover_assets(site)
+            self.assertEqual(json.loads(original.read_text()), docs)
+            self.assertTrue((site / "clrs-hover.js").is_file())
+            buckets = list((site / "-clrs-hover").glob("*.json"))
+            self.assertEqual(len(buckets), 3)
+            for bucket in buckets:
+                self.assertEqual(json.loads(bucket.read_text()), {
+                    key: value for key, value in docs.items() if int(key) // size == int(bucket.stem)
+                })
+
+    def test_reader_replaces_only_the_verso_hover_bootstrap(self) -> None:
+        preparer = load_preparer()
+        other = '<script>window.onload = async () => { test(); }</script>'
+        verso = '<script>window.onload = async () => { await fetch("-verso-docs.json"); }</script>'
+        result = preparer.prepare_reader_html(other + verso)
+        self.assertIn(other, result)
+        self.assertNotIn("-verso-docs.json", result)
+        self.assertIn(f'clrs-hover.js" defer data-bucket-size="{preparer.HOVER_BUCKET_SIZE}"', result)
+        self.assertEqual(preparer.prepare_reader_html(result), result)
+
+    def test_compacts_only_plain_whitespace_in_lean_blocks(self) -> None:
+        preparer = load_preparer()
+        space = '<span class="inter-text">  \n\t</span>'
+        token = '<span class="inter-text" id="x"> </span><span class="inter-text">:=</span>'
+        block = '<code class="hl lean block" data-lean-context="lean">'
+        diagnostic = block + '<span class="has-info warning">' + space + '</span></code>'
+        other = '<script>' + space + '</script>' + diagnostic + space
+        actual = preparer.prepare_reader_html(other + block + token + space + '</code>')
+        self.assertEqual(actual, other + block + token + '  \n\t</code>')
+
     def test_parallel_algorithm_index_keeps_its_anchor_and_links_to_both_sections(self) -> None:
         preparer = load_preparer()
         chapter = "CLRSLean.FourthEdition.Chapter_26"

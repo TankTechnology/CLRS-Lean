@@ -534,6 +534,12 @@ a {
     font-variant-ligatures: none;
 }
 
+.tippy-content > .hl.lean {
+    display: block;
+    max-height: min(300px, 60vh);
+    overflow: auto;
+}
+
 .code-box .hl.lean {
     padding-right: 36px;
 }

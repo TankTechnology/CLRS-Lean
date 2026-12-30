@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import shutil
 import sys
 from dataclasses import dataclass
@@ -24,7 +25,7 @@ from scripts.generate_sitemap import (
     page_url,
     render_sitemap,
 )
-from scripts.optimize_literate_html import iter_html_files, optimize_file
+from scripts.optimize_literate_html import VERSO_HOVER_SCRIPT_RE, iter_html_files, optimize_file
 from scripts.inline_chapter_sections import compose_chapter_pages
 from scripts.reader_layout import reader_chrome, canonical_section_title
 from scripts.prepare_search_assets import prepare_search_assets
@@ -36,6 +37,47 @@ from scripts.proof_index import add_proof_index
 DEFAULT_BASE_URL = "https://tanktechnology.github.io/CLRS-Lean/"
 DEFAULT_STYLESHEET = ROOT / "docs/literate/clrs-literate.css"
 DEFAULT_CONFIG = ROOT / "literate.toml"
+HOVER_BUCKET_SIZE = 256
+LEAN_BLOCK = re.compile(r'<code class="hl lean block"[^>]*>.*?</code>', re.DOTALL)
+WHITESPACE_SPAN = re.compile(r'<span class="inter-text">([ \t\r\n]+)</span>')
+
+
+def prepare_hover_assets(site: Path) -> None:
+    """Keep the original Verso endpoint and serve small groups of nearby IDs."""
+    shutil.copy2(ROOT / "docs/literate/clrs-hover.js", site / "clrs-hover.js")
+    docs = site / "-verso-docs.json"
+    if not docs.is_file():
+        return
+    buckets: dict[int, dict[str, str]] = {}
+    for key, value in json.loads(docs.read_bytes()).items():
+        if not key.isdecimal() or not isinstance(value, str):
+            raise ValueError(f"Unexpected Verso hover entry: {key!r}")
+        buckets.setdefault(int(key) // HOVER_BUCKET_SIZE, {})[key] = value
+    directory = site / "-clrs-hover"
+    directory.mkdir(exist_ok=True)
+    for bucket, entries in buckets.items():
+        (directory / f"{bucket}.json").write_text(
+            json.dumps(entries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def prepare_reader_html(text: str) -> str:
+    """Trim inert markup before combining sections into the long chapter pages."""
+    def compact_block(match: re.Match[str]) -> str:
+        block = match.group()
+        if 'class="has-info' in block or '<script' in block or '<style' in block:
+            return block
+        return WHITESPACE_SPAN.sub(r'\1', block)
+
+    def replace_hover(match: re.Match[str]) -> str:
+        if 'fetch("-verso-docs.json")' not in match.group():
+            return match.group()
+        return f'\n    <script src="clrs-hover.js" defer data-bucket-size="{HOVER_BUCKET_SIZE}"></script>'
+
+    if 'fetch("-verso-docs.json")' in text:
+        text = VERSO_HOVER_SCRIPT_RE.sub(replace_hover, text)
+        if 'fetch("-verso-docs.json")' in text:
+            raise ValueError("Verso hover bootstrap changed")
+    return LEAN_BLOCK.sub(compact_block, text)
 
 
 @dataclass(frozen=True)
@@ -86,6 +128,7 @@ def prepare_site(
 
     shutil.copy2(ROOT / "docs/literate/clrs-search.js", destination / "clrs-search.js")
     prepare_search_assets(destination)
+    prepare_hover_assets(destination)
 
     html_files = list(iter_html_files([destination]))
     optimized_pages = 0
@@ -105,7 +148,7 @@ def prepare_site(
         if route.endswith("index.html"):
             route = route[:-len("index.html")] or "./"
         text = html_file.read_text(encoding="utf-8")
-        updated = book_metadata(reader_chrome(text, route), base_url)
+        updated = book_metadata(reader_chrome(prepare_reader_html(text), route), base_url)
         if updated != text:
             html_file.write_text(updated, encoding="utf-8")
 

@@ -8,6 +8,28 @@ from pathlib import Path
 from playwright.sync_api import Page, sync_playwright
 
 
+def check_reading_requests(page: Page) -> None:
+    """Opening a book page must not fetch whole-book search or hover tables."""
+    costly = page.evaluate(r"""performance.getEntriesByType('resource')
+        .map(r => new URL(r.name).pathname)
+        .filter(p => /\/(?:xref\.json|-verso-docs\.json|searchIndex\.js)$/.test(p))""")
+    assert not costly, (page.url, costly)
+
+
+def check_hover(page: Page) -> None:
+    token = page.locator('main .code-box [data-verso-hover]').first
+    assert not token.evaluate('t => Boolean(t._tippy)')
+    token.hover()
+    popup = page.locator('.tippy-box[data-state="visible"] .hover-info')
+    popup.wait_for(state='visible')
+    assert popup.inner_text().strip() and 'unavailable' not in popup.inner_text()
+    assert page.evaluate('performance.getEntriesByType("resource").some(r => r.name.includes("/-clrs-hover/"))')
+    page.keyboard.press('Escape')
+    popup.wait_for(state='hidden')
+    page.mouse.move(0, 0)
+    check_reading_requests(page)
+
+
 def check_header(page: Page, *, javascript: bool = True) -> None:
     """Measure the inner field, since Verso can size it independently of its wrapper."""
     viewport = page.viewport_size
@@ -50,7 +72,7 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         cover = page.locator('.clrs-book-cover img')
         assert cover.is_visible() and cover.evaluate('(img) => img.complete && img.naturalWidth > 0')
         assert cover.get_attribute('width') and cover.get_attribute('height')
-        assert not page.evaluate('performance.getEntriesByType("resource").some(r => /searchIndex\.js$/.test(r.name))')
+        check_reading_requests(page)
         for n in range(1, 36):
             link = page.locator(f'.module-tree a[title="CLRSLean.FourthEdition.Chapter_{n:02d}"]')
             assert link.count() == 1 and link.is_visible(), n
@@ -74,6 +96,7 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
             initial_headings = page.locator('main h1, main h2').all_text_contents()
             initial_open = page.locator('.module-tree details[open] > summary').all_text_contents()
             page.wait_for_load_state('networkidle')
+            check_reading_requests(page)
             assert page.url == url
             assert initial_headings == page.locator('main h1, main h2').all_text_contents()
             assert initial_open == page.locator('.module-tree details[open] > summary').all_text_contents()
@@ -90,12 +113,19 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
             assert page.locator(f'[id="{target}"]').is_visible()
             assert page.evaluate('id => { const e = document.getElementById(id); const r = e.getBoundingClientRect(); return r.top >= -5 && r.top < innerHeight; }', target)
             page.screenshot(path=str(screenshots / f'chapter-{n}-section.png'))
+            if n == 26:
+                check_hover(page)
         # Use the real search component and select a result with the keyboard.
         search = page.get_by_role('searchbox', name='Search', exact=True)
         results = page.get_by_role('listbox', name='Results')
+        search.focus()
+        page.wait_for_load_state('networkidle')
+        assert not page.evaluate('performance.getEntriesByType("resource").some(r => r.name.endsWith("/searchIndex.js"))')
         search.fill('variance decomposition')
         results.locator('.full-text').first.wait_for(state='visible', timeout=30000)
         assert page.evaluate('Boolean(window.searchIndex)')
+        destination = results.locator('.full-text a').first.get_attribute('href')
+        assert '?terms=' in destination
         search.fill('pMergeSort_correct')
         results.locator('[role="option"]').filter(has_text='pMergeSort').first.wait_for(
             state='visible', timeout=30000)
@@ -110,6 +140,15 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         search.press('Enter')
         page.wait_for_load_state('networkidle')
         assert 'ParallelMergeSort' in page.url, page.url
+        page.goto(destination, wait_until='networkidle')
+        check_reading_requests(page)
+        assert page.locator('main .text-search-results').count()
+        assert not page.locator('.text-search-results .text-search-results').count()
+        assert not page.evaluate('document.activeElement.matches("[role=searchbox]")')
+        page.locator('#highlight-close').click()
+        assert not page.locator('main .text-search-results').count()
+        page.goto(base + 'search/?q=variance%20decomposition', wait_until='networkidle')
+        page.locator('#search-page-results .full-text').first.wait_for(state='visible')
         # Facade result lists must expose real definitions and complete proofs.
         potential = 'CLRSLean.FourthEdition.Chapter_16.Section_16_3_The_Potential_Method'
         potential_route = potential.replace('.', '/') + '/'
