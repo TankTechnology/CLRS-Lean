@@ -268,7 +268,7 @@ jobs:
 
   merge:
     needs: [prepare, render]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -354,7 +354,7 @@ jobs:
   refresh:
     needs: plan
     if: needs.plan.outputs.mode == 'assets' || needs.plan.outputs.mode == 'presentation'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
