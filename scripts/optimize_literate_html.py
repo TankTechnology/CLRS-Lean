@@ -60,11 +60,14 @@ VERSO_HOVER_SCRIPT_RE = re.compile(
 CODE_BOX_RE = re.compile(r'<div class="code-box">(.*?)</div>', re.DOTALL)
 LEAN_CODE_RE = re.compile(r'<code class="hl lean block"[^>]*>(.*?)</code>', re.DOTALL)
 INLINE_TOKEN_RE = re.compile(r'</?(?:span|a)\b[^>]*>')
-SYNTAX_BINDING = re.compile(r'<(?:a|span)\b[^>]*? data-binding="(kw-occ-[^"]+)"')
+LOCAL_BINDING = r'(kw-occ-[^"]+|var-_uniq\.[0-9]+)'
+SYNTAX_BINDING = re.compile(rf'<(?:a|span)\b[^>]*? data-binding="{LOCAL_BINDING}"')
 SYNTAX_TOKEN = re.compile(
-    r'(<span class="(?:keyword|punctuation (?:bracket|operator|separator)|built-in delim) token"'
-    r' data-binding=")(kw-occ-[^"]+)(">)'
+    r'(<span class="(?:keyword|var|punctuation (?:bracket|operator|separator)|built-in delim) token"'
+    rf' data-binding="){LOCAL_BINDING}("(?: data-verso-hover="[0-9]+")?>)'
 )
+PLAIN_VALUE = re.compile(r'<span class="(?:unknown|literal number) token"(?: data-binding="")?>([^<>]*)</span>')
+EMPTY_BINDING = re.compile(r'(<span class="(?:unknown|literal number) token") data-binding=""( data-verso-hover="[0-9]+">)')
 PLAIN_SYNTAX = re.compile(
     r'<span class="(?:punctuation (?:bracket|operator|separator)|built-in delim|wildcard) token"'
     r'(?: data-binding="(kw-occ-[^"]+|)")?>([^<>]*)</span>'
@@ -111,15 +114,19 @@ def compact_lean_box(body: str) -> str:
     counts = Counter(SYNTAX_BINDING.findall(body))
     body = PLAIN_SYNTAX.sub(
         lambda m: m[0] if counts[m[1]] > 1 else m[2], body)
+    # Numeric literals and unknown tokens use the surrounding Lean font.
+    # A typed value keeps its hover target even when the binding is empty.
+    body = PLAIN_VALUE.sub(r'\1', body)
+    body = EMPTY_BINDING.sub(r'\1\2', body)
     # A definition link can carry the token attributes itself. The actual
     # declaration (span.const[id]) remains intact, as do its native bookmarks.
     body = REFERENCE_TOKEN.sub(r'\1 \2>\3</a>', body)
     # Keep command identifiers used by the declaration index. The remaining
-    # parser occurrence names are local equality keys, often longer than the
+    # parser occurrences and variable IDs are local keys, often longer than the
     # highlighted code itself. Avoid collisions with an unfamiliar producer.
     if counts and ' data-binding="k:' not in body:
         # Keep the original name on every member of a group if even one
-        # carries additional markup, e.g. a hover target or an anchor.
+        # carries unfamiliar markup or a public anchor.
         candidates = Counter(m[2] for m in SYNTAX_TOKEN.finditer(body))
         keys = {name: i for i, name in enumerate(candidates)
                 if candidates[name] == counts[name] and not name.startswith('kw-occ-Lean.Parser.Command.')}

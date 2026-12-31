@@ -53,6 +53,17 @@ class OptimizeLiterateHtmlTests(unittest.TestCase):
             with self.subTest(body=body):
                 self.assertEqual(body, optimizer.compact_lean_box(body))
 
+    def test_typed_tokens_keep_hover_ids_and_distinct_local_bindings(self):
+        var = '<span class="var token" data-binding="var-_uniq.308" data-verso-hover="7">n</span>'
+        keyword = '<span class="keyword token" data-binding="kw-occ-a" data-verso-hover="8">by</span>'
+        number = '<span class="literal number token" data-binding="" data-verso-hover="9">2</span>'
+        source = (var + keyword + var + number + '<span class="unknown token">&lt;</span>'
+                  '<span class="literal number token" data-binding="">3</span>')
+        short = var.replace('var-_uniq.308', 'k:0')
+        self.assertEqual(optimizer.compact_lean_box(source),
+                         short + keyword.replace('kw-occ-a', 'k:1') + short
+                         + number.replace(' data-binding=""', '') + '&lt;3')
+
     def test_only_plain_references_merge_into_their_link(self):
         link = '<a href="A/#a" title="Definition of A.a"'
         token = 'class="const token" data-binding="const-A.a" data-verso-hover="17"'

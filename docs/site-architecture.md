@@ -197,9 +197,10 @@ the same position in the document head to preserve the cascade. A page
 without a base URL keeps its inline styles. Rules that use URL references
 or imports stay inline too.
 
-In plain Lean blocks, the preparer unwraps unpaired punctuation, delimiters
-and wildcards while preserving their text. Related syntax tokens share short
-keys scoped to their code box, even across commands. Definition links carry
+In plain Lean blocks, the preparer unwraps unpaired punctuation, delimiters,
+wildcards and unannotated numeric or unknown tokens while preserving their
+text. Related syntax tokens and local variable occurrences share short keys
+scoped to their code box, even across commands. Definition links carry
 their own token attributes. Declaration IDs and hover targets stay available.
 Within diagnostics only adjacent plain text fragments are combined. All
 source text remains in the HTML for browser search, direct links and reading
