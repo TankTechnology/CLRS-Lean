@@ -6,6 +6,78 @@
   let highlighted = [];
   let runtime;
 
+  const TOKEN_CLASSES = ['var', 'keyword', 'punctuation bracket', 'literal number',
+    'built-in delim', 'punctuation separator', 'const', 'const anon-ctor'];
+  // The static chapter already contains every code character, ID and link.
+  // Rebuild only anonymous token spans as their boxes approach the viewport.
+  function highlight(code) {
+    // Preserve a browser Find match or text selection across a jump.
+    const selection = window.getSelection();
+    if (selection?.rangeCount && !selection.isCollapsed && selection.containsNode(code, true)) return;
+    const tokens = JSON.parse(code.dataset.clrsTokens);
+    let offset = 0, next = 0, previous = 0;
+    const edits = [];
+    for (const node of code.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
+      const text = node.data, end = offset + text.length;
+      let cursor = 0;
+      const fragment = document.createDocumentFragment();
+      while (next < tokens.length && previous + tokens[next][0] < end) {
+        const [gap, width, kind, key, hover] = tokens[next++];
+        const start = previous + gap;
+        const from = start - offset;
+        previous = start + width;
+        // A browser extension may already have rewritten this text.
+        if (from < cursor || start + width > end) return;
+        if (cursor < from) fragment.append(text.slice(cursor, from));
+        const span = document.createElement('span');
+        span.className = (typeof kind === 'number' ? TOKEN_CLASSES[kind] : kind) + ' token';
+        if (key != null) span.dataset.binding = typeof key === 'number' ? 'k:' + key : key;
+        if (hover != null) span.dataset.versoHover = hover;
+        cursor = from + width;
+        span.textContent = text.slice(from, cursor);
+        fragment.append(span);
+      }
+      if (cursor) {
+        if (cursor < text.length) fragment.append(text.slice(cursor));
+        edits.push([node, fragment]);
+      }
+      offset = end;
+    }
+    if (next !== tokens.length) return;
+    for (const [node, fragment] of edits) node.replaceWith(fragment);
+    code.removeAttribute('data-clrs-tokens');
+  }
+
+  function highlightBox(box) {
+    for (const code of box.querySelectorAll('[data-clrs-tokens]')) highlight(code);
+  }
+
+  if (document.querySelector('[data-clrs-tokens]')) {
+    // Verso's search highlighter subsequently splits text nodes.
+    if (!window.IntersectionObserver || new URLSearchParams(location.search).has('terms')) {
+      highlightBox(document);
+    } else {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          highlightBox(entry.target);
+        }
+      }, {rootMargin: '700px 0px'});
+      for (const box of document.querySelectorAll('.code-box')) observer.observe(box);
+      // A jump or a fast pointer can reach a box before the observer callback.
+      document.addEventListener('pointerover', event => {
+        const box = event.target.closest('.code-box');
+        if (box && !box.contains(event.relatedTarget)) highlightBox(box);
+      });
+      document.addEventListener('focusin', event => {
+        const box = event.target.closest('.code-box');
+        if (box) highlightBox(box);
+      });
+    }
+  }
+
   function loadRuntime() {
     if (window.tippy) return Promise.resolve(true);
     runtime ??= new Promise(resolve => {

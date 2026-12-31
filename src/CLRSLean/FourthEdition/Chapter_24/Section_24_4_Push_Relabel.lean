@@ -3,8 +3,8 @@ import CLRSLean.FourthEdition.Chapter_24.Section_24_2_Edmonds_Karp.Ford_Fulkerso
 /-!
 # 24.4. Push-Relabel Algorithms
 
-This section formalizes the generic preflow-push (push-relabel) maximum-flow
-algorithm from CLRS §24.4.  Instead of maintaining a feasible flow throughout,
+This supplement follows the push-relabel material of third-edition Section 26.4.
+The number 24.4 is a local identifier. Instead of maintaining a feasible flow throughout,
 push-relabel works with a *preflow* — a capacity-respecting, skew-symmetric
 function that may create *excess* (net inflow) at internal vertices — together
 with a *height function* that certifies admissible edges and eventual
@@ -23,9 +23,9 @@ Main results:
   preflow and valid-height invariants.
 - `exists_residualEdge_of_overflowing`: an overflowing vertex has a residual
   edge leaving it, so a relabel (or push) is always possible.
-- `exists_residualPath_to_source_of_overflowing` (Lemma 24.13): an overflowing
+- `exists_residualPath_to_source_of_overflowing`: an overflowing
   vertex can reach the source in the residual network.
-- `height_le_of_overflowing` (Lemma 24.14): every height is bounded by
+- `height_le_of_overflowing`: every height is bounded by
   `2|V| - 1`; combined with `relabel_height_increase` this bounds the number of
   relabel operations by `O(V²)`.
 - `maximal_of_no_overflow`: a preflow with a valid height function and no
@@ -33,7 +33,7 @@ Main results:
   theorem (`Flow.maximal_of_noAugmentingPath`).
 
 **Current gaps**: the fine-grained saturating/nonsaturating push count
-(`O(V²E)`) and the relabel-to-front discharge ordering (`O(V³)`, §24.5) are
+(`O(V²E)`) and the relabel-to-front discharge ordering (`O(V³)`, Supplement 24.5) are
 formalized in the companion section `Section_24_5_Relabel_To_Front`.
 
 Notation conventions used in this section:
@@ -619,7 +619,7 @@ lemma height_le_of_reachability {V : Type*} [Fintype V] [DecidableEq V]
   have hlen_sub : ys.length - 1 ≤ Fintype.card V - 1 := by omega
   omega
 
-/-- **Lemma 24.13 (CLRS).** An overflowing vertex `u ≠ s` can reach the source
+/-- An overflowing vertex `u ≠ s` can reach the source
 in the residual network. -/
 theorem exists_residualPath_to_source_of_overflowing {V : Type*} [Fintype V]
     [DecidableEq V] {G : FlowNetwork V} (φ : Preflow V G) (u : V) (hu_ne_s : u ≠ G.s)
@@ -685,7 +685,7 @@ theorem exists_residualPath_to_source_of_overflowing {V : Type*} [Fintype V]
     linarith
   linarith
 
-/-- **Lemma 24.14 (CLRS).** The height of any overflowing vertex `u ≠ s` is at
+/-- The height of any overflowing vertex `u ≠ s` is at
 most `2|V| - 1`. -/
 theorem height_le_of_overflowing {V : Type*} [Fintype V] [DecidableEq V]
     {G : FlowNetwork V} (φ : Preflow V G) (h : V → ℕ) (hvalid : IsValidHeight φ h)

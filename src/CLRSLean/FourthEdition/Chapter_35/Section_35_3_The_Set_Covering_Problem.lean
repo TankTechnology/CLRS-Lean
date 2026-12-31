@@ -43,8 +43,8 @@ cover `C` and using `|S| ≤ d` gives the `H(d)`-approximation (Theorem 35.3).
 Theorem 35.4's logarithmic bound uses a different argument: a size-`k` cover of
 the current uncovered set `U` forces the greedy pick to cover at least `|U| / k`
 elements, so the uncovered set shrinks by the factor `(1 - 1/k)` each step
-(`pickSet_sdiff_shrink`).  Iterating, after `k · ⌈ln |X|⌉` steps the uncovered
-set has size below `1` (`greedyCost_le_fuel` with `1 - 1/k ≤ e^{-1/k}`), giving
+(`pickSet_sdiff_shrink`).  For nonempty `X` and `k > 0`, after `k · (⌈ln |X|⌉ + 1)`
+steps the uncovered set has size below `1` (`greedyCost_le_fuel` with `1 - 1/k ≤ e^{-1/k}`), giving
 `greedyCost ≤ |C| · (⌈ln |X|⌉ + 1)`.
 
 Notation conventions used in this section:
@@ -703,7 +703,7 @@ for every cover `C` of `X`, the greedy cost is at most `|C| · (⌈ln |X|⌉ + 1
 (CLRS §35.3, Theorem 35.4).
 
 The proof iterates the multiplicative shrink `|U_{i+1}| ≤ |U_i| · (1 - 1/|C|)`:
-after `|C| · ⌈ln |X|⌉` steps the uncovered set has size below `1`, so the loop
+after `|C| · (⌈ln |X|⌉ + 1)` steps the uncovered set has size below `1`, so the loop
 has terminated.  The comparison `1 - 1/k ≤ e^{-1/k}` turns the iterated shrink
 into the exponential bound `|X| · (1 - 1/k)^{k·L} ≤ |X| · e^{-L} < 1`, where
 `L = ⌈ln |X|⌉ + 1`.

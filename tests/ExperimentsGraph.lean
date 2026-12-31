@@ -20,6 +20,8 @@ open CLRS.Experiments.Graph
 #assert_axioms CLRS.Experiments.Graph.dijkstraRun_checked
 #assert_axioms CLRS.Experiments.Graph.check_sound
 #assert_axioms CLRS.Experiments.Graph.parent_rank
+#assert_axioms CLRS.Experiments.Graph.Dense.dijkstra_spec
+#assert_axioms CLRS.Experiments.Graph.Dense.dijkstra_correct
 
 private def tied : List Edge := [(0,1,0),(0,2,0),(1,2,0),(2,1,0)]
 
@@ -28,6 +30,15 @@ example : (CLRS.Experiments.Graph.dijkstra 4 0 tied).map (fun r =>
     some ([some 0,some 0,some 0,none],[none,some 0,some 0,none],16) := by native_decide
 
 private def decrease : List Edge := [(0,1,5),(0,2,2),(1,3,1),(2,1,1),(2,3,7)]
+
+-- Equal labels remove the first pending vertex. The descending chain must
+-- visit every pending entry on every deletion, including the source.
+example : (parse 4 tied).map (fun g => (Dense.dijkstra g 0).2) =
+      some ⟨0,4,16,3,4,0⟩ ∧
+    (parse 4 [(3,2,1),(2,1,1),(1,0,1)]).map (fun g => (Dense.dijkstra g 3).2) =
+      some ⟨0,3,16,3,10,0⟩ ∧
+    (parse 5 decrease).map (fun g => (Dense.dijkstra g 0).2) =
+      some ⟨0,5,25,6,6,0⟩ := by native_decide
 
 example : (CLRS.Experiments.Graph.dijkstra 5 0 decrease).map Run.paths =
     some [some [0],some [0,2,1],some [0,2],some [0,2,1,3],none] := by native_decide
@@ -89,6 +100,16 @@ example : (parse 4 signed).map CLRS.Experiments.Graph.johnsonRun = some
 example : (parse 2 isolated).map CLRS.Experiments.Graph.johnsonRun = some (none,9) ∧
     johnson 0 [] = some (some []) ∧ johnson 3 [(0,4,9)] = none := by native_decide
 
+#assert_axioms CLRS.Experiments.Graph.Dense.johnson_spec
+#assert_axioms CLRS.Experiments.Graph.Dense.johnson_projection
+#assert_axioms CLRS.Experiments.Graph.Dense.johnson_correct
+
+private def johnsonWork {n : Nat} (g : Network (Fin n)) : Dense.Work := (Dense.johnson g).2
+
+example : (parse 4 signed).map johnsonWork = some ⟨40,4,64,12,26,16⟩ ∧
+    (parse 2 isolated).map johnsonWork = some ⟨9,0,0,0,0,0⟩ ∧
+    (parse 0 []).map johnsonWork = some ⟨0,0,0,0,0,0⟩ := by native_decide
+
 -- Exhaust all 729 loopless graphs on three vertices with possible weights
 -- zero and two, from every source. Also check the generated certificates.
 private def tinyGraphs : List (List Edge) :=
@@ -101,8 +122,12 @@ private def agrees (es : List Edge) : Bool :=
   | some g =>
     let rs := List.ofFn fun s => dijkstraRun g s
     (johnsonRun g).1 == some (rs.map Run.distances) &&
+      (Dense.johnson g).1 == (johnsonRun g).1 &&
       (List.finRange 3).all fun s =>
         let d := dijkstraRun g s
+        let (indexed,w) := Dense.dijkstra g s
+        indexed.order == d.order && indexed.frames == d.frames && indexed.paths == d.paths &&
+        w.comparisons == 1 && decide (w.removals ≤ 6) &&
         check g s d.row && (bellmanFordRun g s).1.map Run.distances == some d.distances
 
 example : tinyGraphs.length = 729 ∧ tinyGraphs.all agrees := by native_decide

@@ -3365,10 +3365,10 @@ title = "Executable BFS"
 title = "24.3. Maximum Bipartite Matching"
 
 [modules."CLRSLean.FourthEdition.Chapter_24.Section_24_4_Push_Relabel"]
-title = "24.4. Push-Relabel Algorithms"
+title = "24.4. Push-Relabel Algorithms (Supplement)"
 
 [modules."CLRSLean.FourthEdition.Chapter_24.Section_24_5_Relabel_To_Front"]
-title = "24.5. Relabel-to-Front"
+title = "24.5. Relabel-to-Front (Supplement)"
 
 [modules."CLRSLean.FourthEdition.Chapter_24.Section_24_6_MaxFlow_MinCut"]
 title = "Theorem 24.6. Max-Flow Min-Cut"

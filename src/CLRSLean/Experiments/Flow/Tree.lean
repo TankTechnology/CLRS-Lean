@@ -48,13 +48,18 @@ def column (M : Matching V P.G) {l : V} (h : l ∈ M.matchedLeft) : V :=
     obtain ⟨r,hr⟩ := (M.mem_matchedLeft_iff l).mp h
     exact ⟨r,hr,fun r' hr' => M.h_unique_left l r' r hr' hr⟩)
 
-def grow (t : Tree P y M) (l r : V) (hl : l ∈ t.S) (hr : r ∈ P.G.R)
-    (hout : r ∉ t.T) (ht : P.model.Tight (labels y) l r) (hm : r ∈ M.matchedRight) :
+/-- Use the row returned by a matching lookup directly in the tree and rank updates. -/
+def growWith (t : Tree P y M) (l r : V) (hl : l ∈ t.S) (hr : r ∈ P.G.R)
+    (hout : r ∉ t.T) (ht : P.model.Tight (labels y) l r) (u : V) (hu : (u,r) ∈ M.edges) :
     Tree P y M := by
-  let u := partner (P := P) M hm
+  have hm := (M.mem_matchedRight_iff r).mpr ⟨u,hu⟩
+  have he : u = matchedPartner (P := P.model) M hm :=
+    M.h_unique_right _ _ _ hu (matchedPartner_mem (P := P.model) M hm)
   refine ⟨t.u,insert u t.S,insert r t.T,?_,?_,?_,?_,?_,?_,?_,?_,
     fun v => if v = r then l else t.treeParent v,?_,?_,?_,fun v => if v = u ∨ v = r then t.rank l + 1 else t.rank v,?_,?_,?_⟩
-  all_goals let next := growTree t l r hl hr hout ht hm
+  all_goals
+    let next := growTree t l r hl hr hout ht hm
+    try rw [he]
   · exact next.hS_subset
   · exact next.hT_subset
   · exact next.hu_mem
@@ -69,6 +74,12 @@ def grow (t : Tree P y M) (l r : V) (hl : l ∈ t.S) (hr : r ∈ P.G.R)
   · exact next.hrank_u
   · exact next.hrank_lt
   · exact next.hrank_match
+
+/-- Grow the tree using the unique partner of the matched column. -/
+def grow (t : Tree P y M) (l r : V) (hl : l ∈ t.S) (hr : r ∈ P.G.R)
+    (hout : r ∉ t.T) (ht : P.model.Tight (labels y) l r) (hm : r ∈ M.matchedRight) :
+    Tree P y M :=
+  growWith t l r hl hr hout ht (partner (P := P) M hm) (matchedPartner_mem (P := P.model) M hm)
 
 def shift (y : V → ℤ) (δ : ℤ) (S T : Finset V) (v : V) :=
   if v ∈ S then y v + δ else if v ∈ T then y v - δ else y v

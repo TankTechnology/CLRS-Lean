@@ -387,6 +387,17 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         url = base + 'CLRSLean/FourthEdition/Chapter_26/'
         mobile.goto(url, wait_until='networkidle')
         assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+        # Deferred token markup must preserve native text, links and declaration IDs.
+        late = mobile.locator('.code-box:has([data-clrs-tokens])').last.element_handle()
+        assert late is not None
+        snapshot = '''box => [box.textContent, [...box.querySelectorAll('[id],a')].map(
+            n => [n.id, n.getAttribute('href')])]'''
+        original = late.evaluate(snapshot)
+        late.scroll_into_view_if_needed()
+        mobile.wait_for_function("box => !box.querySelector('[data-clrs-tokens]')", arg=late)
+        assert late.evaluate(snapshot) == original
+        assert late.query_selector('span.token')
+        mobile.evaluate('window.scrollTo(0, 0)')
         mobile.locator('.hamburger').click()
         assert mobile.locator('.menu-toggle').is_checked()
         mobile.keyboard.press('Escape')
@@ -418,6 +429,9 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         nojs.goto(url, wait_until='load')
         assert nojs.locator('.clrs-chapter-contents a').count() == 3
         assert nojs.locator('.clrs-inline-section').count() == 3
+        deferred = nojs.locator('main .code-box [data-clrs-tokens]').last
+        assert deferred.text_content().strip()
+        assert nojs.locator('main .code-box span.const[id]').last.text_content().strip()
         nojs.locator('.hamburger').click()
         assert nojs.locator('.module-tree a[title="CLRSLean.FourthEdition.Chapter_35"]').is_visible()
         nojs.goto(base + potential_route, wait_until='load')

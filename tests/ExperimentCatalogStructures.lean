@@ -1,6 +1,7 @@
 import CLRSLean.Audit.Axioms
 import CLRSLean.Experiments.CatalogStack
 import CLRSLean.Experiments.CatalogUnion
+import CLRSLean.Experiments.ForestWork
 import CLRSLean.FourthEdition.Chapter_06
 import CLRSLean.FourthEdition.Chapter_10
 import CLRSLean.FourthEdition.Chapter_11
@@ -148,3 +149,27 @@ example (pre post : List (Operation (Fin 4))) (x : Fin 4) :
   WeightedExecution.find_reply_spec _ (State.singleton_headInvariant 4) pre post x
 
 end ExperimentCatalog.Structures
+
+open CLRS.Chapter21.Analysis.Costed
+
+#assert_axioms CLRS.Chapter21.Analysis.Costed.Fused.compress_spec
+#assert_axioms CLRS.Chapter21.Analysis.Costed.Fused.union_spec
+#assert_axioms CLRS.Chapter21.Analysis.Costed.Fused.execute_spec
+#assert_axioms CLRS.Chapter21.Analysis.Costed.Fused.execute_refines_spec
+#assert_axioms CLRS.Chapter21.Analysis.Costed.Fused.execute_bound
+
+-- Start with two nontrivial components. A repeated FIND must see compression.
+private def compressionTest : List (Operation 4) :=
+  [.union 0 1, .union 2 3, .union 0 2, .find 3, .find 3, .union 3 3]
+
+#guard (Fused.execute (Fused.initial 0) []).cost == 0
+#guard (Fused.execute (Fused.initial 1) [.union 0 0, .find 0]).cost == 4
+#guard (Fused.execute (Fused.initial 4) compressionTest).outputs ==
+  (Observed.execute (Machine.initial 4) compressionTest).outputs
+#guard (Fused.execute (Fused.initial 4) compressionTest).cost ==
+  (Observed.execute (Machine.initial 4) compressionTest).result.cost
+
+example : let r := CLRS.Chapter21.Analysis.Costed.Fused.execute
+              (Fused.initial 4)
+              [.find 0, .union 0 1, .find 0, .union 2 3, .union 1 3, .find 0]
+    r.outputs = [some 0, none, some 1, none, none, some 3] ∧ r.cost = 15 := by native_decide

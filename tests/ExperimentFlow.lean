@@ -29,6 +29,9 @@ attribute [local instance] Bipartite.sumOrder
 #assert_axioms CLRS.Experiments.Bipartite.direct_agrees
 #assert_axioms CLRS.Experiments.Assignment.hungarian_correct
 #assert_axioms CLRS.Experiments.Assignment.hungarian_work
+#assert_axioms CLRS.Experiments.Assignment.hungarian_operation_bound
+#assert_axioms CLRS.Experiments.Assignment.probe_spec
+#assert_axioms CLRS.Experiments.Assignment.patch_spec
 #assert_axioms CLRS.Experiments.Assignment.hungarian_checked
 #assert_axioms CLRS.Experiments.Assignment.check_sound
 #assert_axioms CLRS.Experiments.Assignment.update_valid
@@ -95,9 +98,21 @@ example :
     let s := x.state
     Bipartite.pairs s.M.edges = [(0,1),(1,0),(2,2)] ∧ Assignment.primal costs s.M.edges = 5 ∧
     Assignment.dual costs s.y = 5 ∧ Assignment.scans x.events = 11 ∧
+    Assignment.scans x.events + x.charges.total = 38 ∧
     Assignment.check costs s.M.edges s.y ∧ Assignment.check costs ∅ s.y = false ∧
     Assignment.check costs s.M.edges (fun _ => 0) = false ∧
     Assignment.check costs s.M.edges (fun v => s.y v + 1) = false := by
+  native_decide
+
+-- Row 1 displaces row 0. The second phase erases one edge and inserts two.
+example :
+    let p := Assignment.fromRows [[0,1],[0,9]] (by decide)
+    let r := Assignment.hungarian p
+    Bipartite.pairs r.state.M.edges = [(0,1),(1,0)] ∧
+    Assignment.scans r.events = 5 ∧
+    r.charges = { seeded := 4, filtered := 2, refreshed := 1, labels := 5,
+                  probes := 2, reverseProbes := 1, edits := 4 } ∧
+    Assignment.check p r.state.M.edges r.state.y := by
   native_decide
 
 example :
@@ -110,7 +125,8 @@ example :
 example :
     let p := Assignment.fromRows [] (by decide)
     let r := Assignment.hungarian p
-    Assignment.scans r.events = 0 ∧ Assignment.check p r.state.M.edges r.state.y := by
+    Assignment.scans r.events = 0 ∧ r.charges.total = 0 ∧
+    Assignment.check p r.state.M.edges r.state.y := by
   native_decide
 
 end ExperimentFlow

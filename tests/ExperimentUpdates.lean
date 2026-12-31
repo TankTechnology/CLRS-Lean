@@ -1,6 +1,7 @@
 import CLRSLean.Experiments.Dictionary
 import CLRSLean.Audit.Axioms
 import CLRSLean.Experiments.Updates
+import CLRSLean.Experiments.UpdateWork
 
 /-! # Equal answers and separate charges for three dictionary implementations -/
 
@@ -14,6 +15,12 @@ open CLRS.Experiments.Updates
 #assert_axioms CLRS.Experiments.Updates.Chain.run_bound
 #assert_axioms CLRS.Experiments.Updates.RedBlack.run_bound
 #assert_axioms CLRS.Experiments.Updates.Pages.run_bound
+#assert_axioms CLRS.Experiments.Updates.RedBlack.buildStep_spec
+#assert_axioms CLRS.Experiments.Updates.RedBlack.constructor_bound
+#assert_axioms CLRS.Experiments.Updates.RedBlack.constructor_log
+#assert_axioms CLRS.Experiments.Updates.Pages.insertEvents_spec
+#assert_axioms CLRS.Experiments.Updates.Pages.deleteEvents_spec
+#assert_axioms CLRS.Experiments.Updates.Pages.action_bound
 
 -- Force every dictionary key into the same bucket, including duplicates.
 private def collision (_ : Nat) : Fin 2 := 0
@@ -33,6 +40,41 @@ example : let r := run RedBlack.step .empty mixed
 
 example : let r := run (Pages.step 2) (.node [] []) mixed
     r.replies = answers ∧ r.state.keysOf = [] ∧ r.charges.sum = 56 := by native_decide
+
+example : let r := run RedBlack.buildStep .empty mixed
+    r.replies = answers ∧ r.state = .empty ∧ r.charges.sum = 25 ∧
+    r.charges = [0,2,3,3,6,3,0,3,0,0,3,2,0,0,0] := by native_decide
+
+-- A red-red grandchild forces the three-node reconstruction. An otherwise
+-- identical descent that reuses a black subtree builds just the parent.
+example :
+    let a := CLRS.Chapter13.RBTree.node .red .empty 1 .empty
+    let b := CLRS.Chapter13.RBTree.node .red a 2 .empty
+    (RedBlack.fixLeft a 3 .empty).nodes = 1 ∧
+    (RedBlack.fixLeft b 3 .empty).nodes = 3 := by decide
+
+example :
+    let as := Pages.logActions 2 (.node [] []) mixed
+    as.map (fun xs => (Pages.io xs).total) = (run (Pages.step 2) (.node [] []) mixed).charges ∧
+    Pages.io as.flatten = ⟨38,17,1⟩ ∧ (as.flatten.map Pages.Action.repair).sum = 4 ∧
+    as[4]? = some [.search 1,.splitRoot,.descend,.leaf] ∧
+    as[5]? = some [.search 1] ∧ as[10]? = some [.deleteRoot 1,.merge 1,.leaf] := by
+  native_decide
+
+-- Underfull middle child. The right sibling decides whether to borrow or merge.
+example :
+    let t := fun ks => CLRS.Chapter18.BTree.node [2,4] [.node [1] [],.node [3] [],.node ks []]
+    Pages.actions 2 (t [5,6]) (.erase 3) = [.deleteRoot 0,.borrow 2,.leaf] ∧
+    Pages.actions 2 (t [5]) (.erase 3) = [.deleteRoot 0,.merge 2,.leaf] := by
+  native_decide
+
+-- Internal deletion follows the replacement key down the selected subtree.
+example :
+    Pages.actions 2 (.node [3] [.node [1,2] [],.node [4] []]) (.erase 3) =
+      [.deleteRoot 0,.replace true 1,.leaf] ∧
+    Pages.actions 2 (.node [3] [.node [1] [],.node [4,5] []]) (.erase 3) =
+      [.deleteRoot 0,.replace false 1,.leaf] := by
+  native_decide
 
 -- All prefixes. This uses no assumption about the hash distribution.
 example (n : Nat) (h : Nat → Fin 8) :

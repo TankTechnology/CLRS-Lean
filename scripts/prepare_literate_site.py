@@ -30,6 +30,8 @@ from scripts.optimize_literate_html import (
     READER_PARENT_ROUTES, VERSO_HOVER_SCRIPT_RE, iter_html_files, optimize_file, reserve_code_heights,
 )
 from scripts.inline_chapter_sections import compose_chapter_pages
+from scripts.reader_assets import ReaderAssets
+from scripts.reader_tokens import compact_pages
 from scripts.literate_navigation import SidebarCache
 from scripts.reader_layout import reader_chrome, canonical_section_title
 from scripts.prepare_search_assets import prepare_search_assets, search_stylesheet
@@ -182,6 +184,7 @@ def prepare_site(
     html_files = list(iter_html_files([destination]))
     optimized_pages = 0
     sidebar_cache = SidebarCache(READER_PARENT_ROUTES)
+    assets = ReaderAssets(destination)
     for html_file in html_files:
         canonical_url = (
             None
@@ -201,6 +204,7 @@ def prepare_site(
         text = html_file.read_text(encoding="utf-8")
         updated = book_metadata(reader_chrome(prepare_reader_html(text), route), base_url)
         updated = share_stylesheet(updated, destination)
+        updated = assets.prepare(updated)
         if updated != text:
             html_file.write_text(updated, encoding="utf-8")
 
@@ -236,6 +240,7 @@ def prepare_site(
     present_book(destination)
     if config == DEFAULT_CONFIG.resolve():
         add_proof_index(destination, reader_sections)
+    compact_pages(destination, assets)
 
     failures = check_site(destination)
     if failures:

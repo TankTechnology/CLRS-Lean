@@ -73,6 +73,29 @@ class GraphRunnerTest(unittest.TestCase):
             self.assertEqual(mst["weight"], 2)
         self.assertEqual([a["status"] for a in answers[7:]], ["disconnected"] * 2)
 
+    def test_indexed_execution_preserves_output_and_counts_each_branch(self):
+        requests = [
+            {"algorithm": "dijkstra", "n": 5, "source": 0,
+             "edges": [[0, 1, 5], [0, 2, 2], [1, 3, 1], [2, 1, 1], [2, 3, 7]]},
+            {"algorithm": "johnson", "n": 4,
+             "edges": [[0, 1, 3], [0, 2, 1], [1, 2, -6], [2, 3, 2]]},
+            {"algorithm": "johnson", "n": 2, "edges": [[1, 1, -1]]},
+            {"algorithm": "johnson", "n": 0, "edges": []},
+        ]
+        fields = ["edgeVisits", "tableWrites", "targetProbes", "minimumComparisons",
+                  "removalTests", "restorations", "total"]
+        expected = [
+            [0, 5, 25, 6, 6, 0, 42],
+            [40, 4, 64, 12, 26, 16, 162],
+            [9, 0, 0, 0, 0, 0, 9],
+            [0, 0, 0, 0, 0, 0, 0],
+        ]
+        runs = run_graph(json.dumps(requests + [dict(r, details=True) for r in requests]))
+        mid = len(requests)
+        for plain, measured, values in zip(runs[:mid], runs[mid:], expected, strict=True):
+            self.assertEqual(measured.pop("details"), dict(zip(fields, values, strict=True)))
+            self.assertEqual(measured, plain)
+
     def test_invalid_requests_do_not_hide_following_results(self):
         base = {"algorithm": "dijkstra", "n": 2, "source": 0, "edges": [[0, 1, 5]]}
         invalid = [
@@ -82,6 +105,8 @@ class GraphRunnerTest(unittest.TestCase):
             dict(base, edges=[[0, 1, 1]] * 513),
             dict(base, algorithm="unknown"),
             dict(base, source=2),
+            dict(base, details="yes"),
+            dict(base, algorithm="johnson", details=1),
             dict(base, edges=[[0, 1]]),
             dict(base, edges=[[0, 2, 1]]),
             dict(base, edges=[[0, 1, 0.5]]),

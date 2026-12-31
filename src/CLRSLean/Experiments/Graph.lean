@@ -1,6 +1,7 @@
 import CLRSLean.Experiments.Graph.Frames
 import CLRSLean.Experiments.Graph.Input
 import CLRSLean.Experiments.Graph.Certificate
+import CLRSLean.Experiments.Graph.DenseWork
 import CLRSLean.Experiments.Graph.Spanning
 
 /-!

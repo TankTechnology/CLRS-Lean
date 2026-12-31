@@ -1,3 +1,8 @@
+import CLRSLean.Experiments.Aggregate
+import CLRSLean.Experiments.QuickTape
+import CLRSLean.Experiments.OfflineLRU
+import CLRSLean.Experiments.UpdateWork
+import CLRSLean.Experiments.ForestWork
 import CLRSLean.Experiments.Operations
 import CLRSLean.Experiments.SpanningReplay
 import CLRSLean.Experiments.Comparisons

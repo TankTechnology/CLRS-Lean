@@ -1,6 +1,7 @@
 import CLRSLean.Experiments.Dictionary
 import CLRSLean.Experiments.Lloyd
 import CLRSLean.Experiments.JsonInput
+import CLRSLean.Experiments.QuickTape
 
 /-!
 # Run an experiment on a local input
@@ -35,6 +36,28 @@ private def varied (j : Json) : Except String Bool := do
   | "first" => return false
   | "varied" => return true
   | _ => throw "Choose first or varied for schedule."
+
+private def quickTape (j : Json) : Except String Replay.Sample := do
+  checkFields j ["values", "schedule", "words"]
+  let xs ← values j
+  let a := xs.toArray
+  let n := a.size
+  let maxWord := QuickTape.capacity n - 1
+  let raw ← (← array j "words" 256).mapM fun w => number w maxWord
+  match h : QuickTape.sample a raw with
+  | none =>
+    throw s!"Insufficient tape. Supply at least {n-1} words below {QuickTape.cutoff n}."
+  | some out =>
+    let r := out.result
+    let count := out.events.length
+    let metric := Replay.upper r.comparisons (n * (n-1) / 2)
+      "key comparisons" "n(n − 1) / 2" (by
+        have hc : 2 * r.comparisons + n ≤ n * n := (QuickTape.sample_correct h).1.comparisons
+        rw [Nat.mul_sub, Nat.mul_one]
+        omega)
+    return ⟨"Fixed-width tape", Replay.values xs,
+      s!"{Replay.values r.array.toList} · {r.swaps} swaps · {count} pivots",
+      Replay.drawFrames out.events, metric⟩
 
 private def stackCommand (j : Json) : Except String (CLRS.Chapter17.StackExecution.Command Nat) := do
   match ← j.getArr? with
@@ -79,6 +102,7 @@ private def sample (name : String) (j : Json) : Except String Replay.Sample := d
       | _ => Replay.eviction
     return build "Custom input" xs
   | "quick-sort" =>
+    if (← j.getObjValAs? String "schedule") == "tape" then return ← quickTape j
     checkFields j ["values", "schedule"]
     return Replay.quick "Custom input" (← values j) (← varied j)
   | "counting-sort" =>

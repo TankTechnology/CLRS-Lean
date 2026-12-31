@@ -61,12 +61,21 @@ A measurement covers the stated operations on the full run. It excludes
 machine time and any work listed under limitations.
 
 The [section audit](sections.md) answers a different question. It picks
-one representative contract in each of 135 theorem-bearing sections,
+one representative contract in each of 133 theorem-bearing printed sections
+and two local supplements,
 classifying 74 as executable, 30 as models and 31 as theorem statements.
-The two expository sections of Chapter 1 bring the main-text ledger to
-137 rows. Section counts follow the edition map, independent of how
+The two expository sections of Chapter 1 bring the [project ledger](../audits/printed-coverage.md)
+to 137 rows. Section counts follow the edition map, independent of how
 the reader groups material on a page. The existing inventory of 1,689
-selected textbook theorems has its own [scope](../scope.md).
+selected declarations has its own [scope](../scope.md).
+
+The [union-find experiment](../../src/CLRSLean/Experiments/ForestWork.lean)
+counts parent edges in the recursion that compresses each path. The
+section contract still checks the original reference calculation.
+`Fused.execute_spec` proves agreement on array state, total charges and the
+sequence of replies after erasing the reference model's rank budget.
+`Fused.execute_bound` transfers the inverse-Ackermann estimate from singleton
+initialization. Allocation and array copying remain outside the cost unit.
 
 ## When should two results agree?
 

@@ -8,6 +8,12 @@ They are evidence records rather than the live completion ledger.
 
 ## Whole-book audits
 
+- [Printed scope](printed-coverage.md) reconciles the independent contents
+  scan with the ledger. [Errata](printed-errata.md) covers the 23 high-severity
+  publisher corrections in the reviewed snapshot.
+- [Individual family review](family-review/README.md) records decisions on 567
+  compiled statement types, with independent checks of the priority findings.
+
 - [Theorem contracts and execution proofs](../plans/theorem-contract-depth/results.md)
   summarizes the ten phases and links the chapter results, the
   [declaration ledger](theorem-roles.csv) and its [review scopes](review-families.csv).

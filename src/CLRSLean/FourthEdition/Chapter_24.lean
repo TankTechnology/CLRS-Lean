@@ -22,16 +22,18 @@ period.
 
 ## Current source
 
-Sections 24.1--24.5 and Theorem 24.6 have native fourth-edition sources (flow networks, the
+The fourth edition ends this chapter at Section 24.3. Supplements 24.4 and 24.5
+use local labels for the push-relabel topics from third-edition Sections 26.4
+and 26.5. The chapter and supplements cover flow networks, the
 Ford–Fulkerson method with the Edmonds-Karp correctness and work-analysis
 development, maximum bipartite matching, the push-relabel preflow model and its
 operation count, an initialized relabel-to-front execution, and the max-flow min-cut
-theorem), imported directly from
+theorem. The Lean sources are
 [Section 24.1](CLRSLean/FourthEdition/Chapter_24/Section_24_1_Flow_Networks/),
 [Section 24.2](CLRSLean/FourthEdition/Chapter_24/Section_24_2_Edmonds_Karp/),
 [Section 24.3](CLRSLean/FourthEdition/Chapter_24/Section_24_3_Bipartite_Matching/),
-[Section 24.4](CLRSLean/FourthEdition/Chapter_24/Section_24_4_Push_Relabel/),
-[Section 24.5](CLRSLean/FourthEdition/Chapter_24/Section_24_5_Relabel_To_Front/),
+[Supplement 24.4](CLRSLean/FourthEdition/Chapter_24/Section_24_4_Push_Relabel/),
+[Supplement 24.5](CLRSLean/FourthEdition/Chapter_24/Section_24_5_Relabel_To_Front/),
 and
 [Theorem 24.6](CLRSLean/FourthEdition/Chapter_24/Section_24_6_MaxFlow_MinCut/).
 Theorem 24.6 belongs to Section 24.2. Declarations
@@ -53,7 +55,7 @@ The supporting implementation pages remain available outside the main sidebar:
 
 ## Coverage boundary
 
-The native sections prove the flow/cut identities, maximum bipartite matching,
+The sections and supplements prove the flow/cut identities, maximum bipartite matching,
 push-relabel invariants, and max-flow min-cut. Two constructed executions now
 connect maximum-flow output and work to their own state traces.
 

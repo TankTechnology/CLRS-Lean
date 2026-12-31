@@ -11,25 +11,25 @@ bounds.
 
 The book has 35 chapter guides. Chapter 1 is expository. Chapters 2–35
 account for [1,689 named theorems](docs/clrs-theorems.csv) in the selected
-inventory. The
-[chapter audit](docs/audits/2026-09-08-chapter-review/index.md) identified interface,
-implementation, and execution-cost issues; the
+inventory. The [print audit](docs/audits/printed-coverage.md) places 1,677
+of them under fourth-edition section numbers and 12 in two Chapter 24 supplements.
+The [chapter audit](docs/audits/2026-09-08-chapter-review/index.md) identified
+interface, implementation and execution-cost issues. The
 [repair record](docs/plans/2026-09-08-chapter-repairs/index.md) links the fixes,
-verification, and remaining model boundaries. This is a proof-library milestone,
-not a claim that every textbook statement or implementation has been formalized.
-See the [scope](docs/scope.md).
+verification and remaining model boundaries. The [scope](docs/scope.md)
+explains how the selected inventory was assembled.
 
-The [368 proof contracts](docs/literate/proof-contracts.csv) cover all
-[135 theorem-bearing sections](docs/plans/theorem-contract-depth/results.md).
+The [368 proof contracts](docs/literate/proof-contracts.csv) cover
+[133 printed sections and two supplements](docs/audits/printed-coverage.md).
 They protect 248 selected theorems and 120 supplemental declarations.
-The [review ledger](docs/audits/theorem-roles.csv) records the role and
-evidence for each of the 1,909 declarations reviewed.
 Each connects a claim and its assumptions to a Lean declaration, a cost model,
-a typed test and a regression. The book's Proof Status page links every
-selected theorem to its proof and marks additional chapter checks separately.
-The named selection uses the earlier chapter counts and descriptions as its
-starting point.
-See [how the selection was made](docs/scope.md#named-theorem-inventory).
+a typed test and a regression. The [review ledger](docs/audits/theorem-roles.csv)
+records the role and evidence for all 1,909 reviewed declarations.
+The [family review](docs/audits/family-review/README.md) gives individual
+decisions for the 567 selected declarations previously reviewed in groups.
+
+The book's Proof Status page links every selected theorem to its proof
+and marks additional chapter checks separately.
 The [semantic review guide](docs/audits/semantic-review.md) explains how to
 check statements against the returned values, costs and boundary examples.
 

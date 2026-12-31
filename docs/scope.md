@@ -2,7 +2,10 @@
 
 CLRS-Lean has a reader guide for each of the 35 chapters of *Introduction to
 Algorithms*, fourth edition. Chapter 1 is expository. Chapters 2–35 contain
-checked Lean definitions and theorems for selected main-text material.
+checked Lean definitions and theorems for selected material. The
+[print audit](audits/printed-coverage.md) separates 135 printed sections
+from two Chapter 24 supplements. Of 1,689 selected declarations, 1,677
+are assigned to printed section numbers and 12 to those supplements.
 Representation measures the scope of these guides and models. Exercises,
 problems and machine-level refinements require separate evidence.
 
@@ -22,7 +25,7 @@ main entry points for readers.
 ## Named theorem inventory
 
 The [inventory](clrs-theorems.csv) gives each selected theorem one primary
-fourth-edition section, a fully qualified name, a defining module, a source
+section or supplement, a fully qualified name, a defining module, a source
 line and a hash of its elaborated type. A source module can support several
 sections. A theorem is counted once, even when it appears on multiple pages.
 

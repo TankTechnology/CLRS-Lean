@@ -5,7 +5,7 @@ section,scope
 3.1,"Check eventual thresholds, positive constants, symmetry and translation to the textbook growth relations."
 3.2,Keep real and natural growth relations distinct. Transitivity preserves the strict eventually quantified condition.
 3.3,"Use the domains on rounding, powers and logarithms. Separate finite identities, iterated logs and asymptotics of factorial, Fibonacci and harmonic sequences."
-3.3/rounding,"Floors, ceilings and their nested quotients require the stated signs and nonzero divisors."
+3.3/rounding,"Nested real quotients use natural divisors, including zero under Lean's total division. Keep the strict and weak rounding endpoints distinct."
 3.3/fibonacci,Transfer recurrence and closed form to the rounding estimate and growth rate.
 3.3/local-analysis,"Log and exponential inequalities, expansions and limits retain their local domains."
 3.3/remainder,Keep integer floor division distinct from natural remainder identities.

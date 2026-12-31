@@ -15,6 +15,8 @@ Run these commands in the project root with the pinned Lean toolchain.
 ```sh
 python3 scripts/check_repository.py
 python3 scripts/check_theorem_roles.py
+python3 scripts/check_printed_sections.py
+lake env python3 scripts/check_family_review.py --lean
 lake build CLRSLean CLRSLean.FourthEdition.Chapter_23.Section_23_3_Johnsons_Algorithm.DijkstraCore
 python3 scripts/check_v1_trust_gate.py
 lake env python3 scripts/check_lean_tests.py --review --prebuilt

@@ -36,6 +36,7 @@ fields shown in the second column.
 | --- | --- | --- |
 | `insertion-sort`, `merge-sort`, `heap-sort` | `values` | Natural keys in input order |
 | `quick-sort` | `values`, `schedule` | Whole array, with `first` or `varied` pivots |
+| `quick-sort` | `values`, `schedule`, `words` | Set `schedule` to `tape` for fixed-width input words |
 | `counting-sort` | `values`, `maxKey` | Every key must be at most `maxKey`, which is at most 63 |
 | `select` | `values`, `rank` | Deterministic selection by zero-based rank |
 | `randomized-select` | `values`, `rank`, `schedule` | Zero-based rank with `first` or `varied` pivots |
@@ -59,11 +60,49 @@ echo '{"algorithm":"dictionary","hash":"collision","commands":[["insert",4],["in
 ```
 
 The command limit is 32. The lists `values`, `left` and `right` may each
-contain up to 64 entries. Except for coordinate numerators, use unsigned decimal integers
+contain up to 64 entries. Except for tape words and coordinate numerators, use unsigned decimal integers
 at most 1,000,000, without exponents. Use a single UTF-8 object of up to
 4,096 bytes including whitespace. Up to three levels of nesting are
 accepted, counting the outer object. These bounds keep trace generation
 small. They do not restrict the general Lean theorems.
+
+## Replay a finite random tape
+
+For three keys, supply three-bit words. The sampler keeps values 0 through
+5, rejects 6 and 7, and reserves two accepted words before sorting.
+
+```sh
+echo '{"algorithm":"quick-sort","values":[1,2,3],"schedule":"tape","words":[7,0,6,5]}' \
+  | lake env lean --run scripts/run_experiment.lean
+```
+
+The first pivot uses offset `0 mod 3 = 0`. The next uses `5 mod 2 = 1`.
+The run makes three key comparisons and five swaps. Using `[1,5]` selects
+the median first and finishes in two comparisons with one unused word.
+The frames show the pivots actually used.
+
+For `n` keys, let `M` be the least common multiple of 1 through `n`,
+using 1 for the empty array. Each raw word must be a natural number below
+the smallest power of two at least `M`. The runner accepts up to 256 words,
+subject to the total request size. It discards values at least `M` and
+requires `max(n−1, 0)` accepted words. A shorter reserve returns an input
+error even if a lucky pivot could finish early. This keeps the chance of
+admission independent of the pivot choices.
+
+In [QuickTape](../../src/CLRSLean/Experiments/QuickTape.lean),
+`sample_correct` certifies every successful result and bounds its pivot
+count. `sample_erase` recovers Chapter 7's indexed result, the comparison
+and swap counters, and every draw in the corresponding replay.
+`conditional_mean` proves that, for equally likely raw tapes of a
+fixed sufficient length, the average of any result statistic over admitted
+tapes agrees with Chapter 7's fresh uniform pivot model. This assumption
+concerns the supplied words. The runner does not generate randomness.
+The comparison counter excludes the cost of preparing the reserve.
+
+The [finite regression](../../tests/ExperimentsQuickTape.lean) checks
+all 64 two-word tapes on `[1,2,3]`. The 36 admitted tapes average `8/3`
+comparisons. Taking every raw word modulo the pivot arity would skew the
+mean to `21/8`.
 
 ## Exact clustering inputs
 

@@ -103,6 +103,7 @@ and dual objectives.
 | Edmonds–Karp | Logical residual tests in reached-set expansion | `(C + 1) n³` for total outgoing source capacity `C` | 60 / 384 |
 | Matching | Same tests in the unit network with two extra vertices | `(left + 1) (left + right + 2)³` | 150 / 648 |
 | Hungarian | Active columns inspected in minimum-slack scans | `n³` for `n` rows | 11 / 27 |
+| Hungarian, expanded Lean count | Scans, slack table operations, label targets, partner probes and matching edits | `7 n³ + 3 n²` | 38 / 216 |
 
 The Edmonds–Karp runner displays the capacity-based limit. A
 [second theorem](../../src/CLRSLean/Experiments/Flow/Bounds.lean),
@@ -115,10 +116,23 @@ residual tests. Either bound can be tighter on a particular input.
 A dense expansion charges one test for each reached vertex paired with
 each possible destination. A search takes at most `n` expansions. The
 bound includes the last search for a cut. Route reconstruction, flow
-updates, network construction and decoding are separate. The Hungarian
-algorithm uses at most `n²` pivots. Its counter excludes initialization,
-partner lookup, slack refresh, label updates and path edits. All counts
-exclude certificate checks, representation overhead and rendering.
+updates, network construction and decoding are separate. All counts exclude certificate checks, representation overhead and rendering.
+
+The Hungarian runner reports minimum-slack scans across at most `n²`
+pivots. In Lean, `hungarian_operation_bound` adds the fields of
+`result.charges` to that same scan count. For the example above, the
+solver seeds 9 slack entries, tests 3 entries for retention, refreshes
+2 survivors, targets 6 labels, probes 4 matching edges and inserts 3
+edges. Those 27 operations plus 11 scans give 38.
+
+The [measured partner searches and edits](../../src/CLRSLean/Experiments/Flow/HungarianOperations.lean)
+use the same edge list throughout a phase. A partner search tests one
+endpoint per visited edge and stops on a match. The input
+`[[0,1],[0,9]]` forces reassignment. Its second phase follows a reverse
+link, erases one edge and inserts two. A label target counts one vertex
+in either shifted set even when the shift is zero. These are logical
+targets of a functional update. The bound excludes the evaluation cost of
+label functions, initial row minima, root selection and sorting.
 
 ## Reproduce the checks
 

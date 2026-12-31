@@ -56,9 +56,47 @@ implementations by elapsed time. The proofs exclude hash computation,
 functional storage overhead, allocation, pointer writes, physical disk
 latency and recording the trace.
 
+## Inspect the repairs
+
+[UpdateWork.lean](../../src/CLRSLean/Experiments/UpdateWork.lean) gives two
+additional views of the same command stream.
+
+```lean
+import CLRSLean.Experiments.UpdateWork
+open CLRS.Experiments.Updates
+
+def edits : List Command :=
+  [.insert 4, .insert 2, .insert 6, .insert 8, .insert 4, .erase 4, .erase 6]
+
+#eval (run RedBlack.buildStep .empty edits).charges
+#eval Pages.logActions 2 (.node [] []) edits
+```
+
+The [red-black refinement](../../src/CLRSLean/Experiments/UpdateWork/RedBlack.lean)
+counts each construction of a functional tree node. A left insertion repair
+builds one node when it simply reattaches the children and three when it
+resolves a red-red conflict. The deletion code includes the successor walk,
+nested balancing, intermediate recoloring and final repaint. Queries construct
+zero nodes. `RedBlack.constructor_bound` proves that any starting tree yields
+the same final tree and replies as the original run, with at most three times
+its step count in node constructions across the stream. The 15-command
+regression builds 25 nodes. Storage reuse by a compiler can change the
+number of physical allocations.
+
+The [B-tree trace](../../src/CLRSLean/Experiments/UpdateWork/Pages.lean)
+distinguishes splits, descents, sibling borrowing, merges, replacement-key
+walks and root contraction. Each trace starts at the root. Its first deletion
+event includes the root pointer write determined after the recursive update.
+For each command, `Pages.actions_spec` recovers the page charge from the
+events. The 15-command regression records 38 reads, 17 writes and one helper
+read. Its four structural repairs are a root split, a successor replacement,
+a merge and a root contraction. `Pages.action_bound` limits the number of
+repairs to half the page budget above. This applies to the dictionary's
+`deleteRootIO` backend. The standalone fused deletion uses a separate traversal.
+
 ## Reproduce locally
 
 ```sh
-lake build CLRSLean.Experiments.Dictionary CLRSLean.Audit.Axioms
+lake build CLRSLean.Experiments.Dictionary CLRSLean.Experiments.UpdateWork CLRSLean.Audit.Axioms
 lake env lean tests/ExperimentUpdates.lean
 ```

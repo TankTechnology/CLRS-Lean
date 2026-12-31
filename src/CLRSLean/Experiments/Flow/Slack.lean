@@ -121,10 +121,10 @@ theorem update_valid (h : Valid t es) (δ : ℤ) (l r : V) (hl : l ∈ t.S) (hr 
   refine ⟨?_,?_,?_⟩
   · rw [hs]
     exact hz.nodup
-  · dsimp only [grow,changeTree]
+  · dsimp only [grow,growWith,changeTree]
     rw [hs]
     exact hz.covers
-  · dsimp only [grow,changeTree]
+  · dsimp only [grow,growWith,changeTree]
     rw [hs]
     exact hz.best
 

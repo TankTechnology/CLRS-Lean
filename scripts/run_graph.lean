@@ -32,6 +32,24 @@ private def row {n : Nat} (name unit : String) (g : Network (Fin n)) (s : Fin n)
     ("predecessors",toJson r.predecessors),("checked",toJson (check g s r.row)),
     ("frames",toJson r.frames),("order",toJson r.order)]
 
+private def wantsDetails (input : Json) : Except String Bool :=
+  match input.getObjVal? "details" with
+  | .ok value => value.getBool?
+  | .error _ => pure false
+
+private def withDetails (out : Json) (w : Dense.Work) : Json :=
+  out.setObjVal! "details" (Json.mkObj [
+    ("edgeVisits",toJson w.edgeVisits), ("tableWrites",toJson w.tableWrites),
+    ("targetProbes",toJson w.probes), ("minimumComparisons",toJson w.comparisons),
+    ("removalTests",toJson w.removals), ("restorations",toJson w.restorations),
+    ("total",toJson w.total)])
+
+private def allPairs (out : Option Dense.Matrix) (work : Nat) : Json :=
+  let unit := "augmented edge visits and dense target probes"
+  match out with
+  | some m => result "johnson" "ok" work unit [("matrix",toJson m)]
+  | none => result "johnson" "negative-cycle" work unit [("scope",toJson "whole graph")]
+
 private def tree (name : String) (input : Json) (n : Nat) (edges : List Edge) :
     Except String Json := do
   if n = 0 then throw "A spanning tree requires a nonempty graph."
@@ -61,6 +79,9 @@ private def dispatch (input : Json) : Except String Json := do
   | "dijkstra" =>
     let s ← readSource input n
     if !g.nonnegative then throw "Dijkstra requires nonnegative weights."
+    if ← wantsDetails input then
+      let (run,w) := Dense.dijkstra g s
+      return withDetails (row name "dense target probes" g s run) w
     return row name "dense target probes" g s (dijkstraRun g s)
   | "bellman-ford" =>
     let s ← readSource input n
@@ -71,11 +92,11 @@ private def dispatch (input : Json) : Except String Json := do
     | none => return result name "negative-cycle" work unit [
         ("source",toJson s.val),("scope",toJson "reachable from source")]
   | "johnson" =>
-    let (out,work) := johnsonRun g
-    let unit := "augmented edge visits and dense target probes"
-    match out with
-    | some m => return result name "ok" work unit [("matrix",toJson m)]
-    | none => return result name "negative-cycle" work unit [("scope",toJson "whole graph")]
+    if ← wantsDetails input then
+      let (out,w) := Dense.johnson g
+      return withDetails (allPairs out (w.edgeVisits + w.probes)) w
+    let (out,w) := johnsonRun g
+    return allPairs out w
   | _ => throw "Unknown algorithm. Choose dijkstra, bellman-ford, johnson, prim or kruskal."
 
 private def errorJson (reason : String) : Json :=

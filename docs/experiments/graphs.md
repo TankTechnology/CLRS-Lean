@@ -115,15 +115,54 @@ Names below are in the namespace `CLRS.Experiments.Graph`.
 | [Prim](../../src/CLRSLean/Experiments/Graph/Spanning.lean) · `prim_count` | At most `(2n + 2m)(⌈log₂ n⌉ + 2)` initializations, settlements, incidences and queue update frames |
 | [Kruskal](../../src/CLRSLean/Experiments/Graph/Spanning.lean) · `kruskal_count` | Merge comparisons, edge visits and union-find operations bounded by the chapter's sort budget plus `m + 18(m + n) α(n)` |
 
-The concrete integer Dijkstra uses a linear minimum scan and dense rows.
-This model excludes finding the minimum and the internal list searches of
-a target probe. The separate real-valued sparse Dijkstra theorem uses a
-tournament queue. Its bound applies to that implementation only. Counters
-exclude input conversion, building adjacency, allocation, route copying,
-certificate checking, serialization and machine arithmetic costs.
+The default Dijkstra counter counts target cells. It omits the linear
+minimum scan and list searches inside a target probe. The separate
+real-valued sparse Dijkstra theorem uses a tournament queue. Its bound
+applies to that implementation only.
 [Input preservation](../../src/CLRSLean/Experiments/Graph/Input.lean)
 and `links_preserves` recover the original lists and weights after
 successful parsing. The JSON adapter is tested separately.
+
+## Measure the queue and adjacency table
+
+Add `"details": true` to a Dijkstra or Johnson request to run the
+[indexed implementation](../../src/CLRSLean/Experiments/Graph/DenseWork.lean).
+It builds a vector of adjacency rows and materializes the current label
+row at every settlement. Johnson builds the potential vector and reweighted
+table once, runs one queue per source, and restores distances from those
+stored results. No second solver run is needed. `Dense.dijkstra_spec`
+preserves the entire original run, including paths, frames and tie breaks.
+`Dense.johnson_projection` preserves the matrix or failure and the original
+`work` field. The example above keeps `work = 25` and adds this object.
+
+```json
+{
+  "details": {
+    "edgeVisits": 0, "tableWrites": 5, "targetProbes": 25,
+    "minimumComparisons": 6, "removalTests": 6, "restorations": 0,
+    "total": 42
+  }
+}
+```
+
+The first settlement uses the supplied source. Each later settlement
+compares the first pending label with all remaining candidates, then removes
+the winner by scanning from the front. Ties favor the first candidate.
+For `k` sources, the queue makes exactly `k · choose(n−1, 2)` distance
+comparisons, at most `k · choose(n+1, 2)` removal tests including the
+source, and `k n²` target probes. Each input arc incurs one table write.
+
+* `Dense.dijkstra_correct` proves shortest distances, checker success and
+  `total ≤ m + 2n²` for nonnegative weights.
+* `Dense.johnson_correct` proves the cycle decision and matrix specification.
+  The augmented Bellman–Ford pass always charges `(n+1)(n+m)` edge visits.
+  On success the table, queues and restored output cells add at most
+  `m + 2n³ + n²` operations. On failure all five other counters are zero.
+
+The counters measure logical operations. They exclude blank-table
+initialization, the implementation of vector updates, list lookups inside
+the input weight callback or Bellman–Ford, route and frame copying,
+allocation, integer bit costs, validation and JSON processing.
 
 ## Compare the results
 

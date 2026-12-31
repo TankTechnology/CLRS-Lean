@@ -67,6 +67,17 @@ class ExperimentRunnerTest(unittest.TestCase):
         self.assertEqual(sample["metric"]["count"], 13)
         self.assertEqual(self.sample("select", values=[1], rank=1)["output"], "No such rank")
 
+    def test_quicksort_tape(self):
+        # For three keys only words below six are accepted. The second
+        # pivot uses the residue of five modulo two after another rejection.
+        sample = self.sample("quick-sort", values=[1, 2, 3], schedule="tape", words=[7, 0, 6, 5])
+        self.assertEqual(sample["output"], "[1, 2, 3] · 5 swaps · 2 pivots")
+        self.assertEqual(sample["metric"]["count"], 3)
+        self.assertEqual([f["cells"] for f in sample["frames"]], [["[0]", "1", "2"], ["0", "[1]"]])
+        middle = self.sample("quick-sort", values=[1, 2, 3], schedule="tape", words=[1, 5])
+        self.assertEqual(middle["metric"]["count"], 2)
+        self.assertEqual(len(middle["frames"]), 1)
+
     def test_dynamic_programming_and_cache(self):
         lcs = self.sample("lcs", left=[1, 2, 3, 4], right=[2, 4, 3])
         self.assertEqual((lcs["output"], lcs["metric"]["count"]), ("Length 2", 20))
@@ -108,6 +119,9 @@ class ExperimentRunnerTest(unittest.TestCase):
             '{"algorithm":"kmeans","points":[],"centers":[[0,1]],"iterations":33}',
             '{"algorithm":"counting-sort","values":[4],"maxKey":3}',
             '{"algorithm":"quick-sort","values":[1],"schedule":"random"}',
+            '{"algorithm":"quick-sort","values":[1,2,3],"schedule":"tape","words":[1,6]}',
+            '{"algorithm":"quick-sort","values":[1,2,3],"schedule":"tape","words":[1,8]}',
+            '{"algorithm":"quick-sort","values":[1,2,3],"schedule":"varied","words":[1,2]}',
             '{"algorithm":"stack","commands":[["pop",2]]}',
             '{"algorithm":"select","values":[1e999999],"rank":0}',
             '{"algorithm":"btree-search","key":7,"unexpected":3}',

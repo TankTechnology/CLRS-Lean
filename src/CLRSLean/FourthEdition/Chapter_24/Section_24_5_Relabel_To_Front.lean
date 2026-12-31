@@ -3,7 +3,7 @@ import CLRSLean.FourthEdition.Chapter_24.Section_24_4_Push_Relabel
 /-!
 # 24.5. Relabel-to-Front
 
-This section completes the push-relabel maximum-flow analysis begun in
+This supplement to third-edition Section 26.5 completes the analysis begun in
 {lit}`CLRSLean.FourthEdition.Chapter_24.Section_24_4_Push_Relabel`.  There we
 established the *preflow* model, the *height function*, and the two local
 operations {lit}`CLRS.Chapter26.push` and {lit}`CLRS.Chapter26.relabel`, together

@@ -675,33 +675,41 @@
     "sha256": "d2b166669c82b0922827fafc9b71d5a2e977e9580d56f818dd435296a9975429",
     "typeHash": 1426200278
   },
-  "CLRS.Chapter21.Analysis.Costed.Observed.execute": {
-    "end": 42,
+  "CLRS.Chapter21.Analysis.Costed.Fused.execute": {
+    "end": 118,
     "entries": [],
-    "line": 37,
-    "module": "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.ForestOutputs",
-    "sha256": "8bece6c65c1841960ed15cd9158a7c1c964ad93e5bbc3dde9f4089edd3660daf",
-    "typeHash": 2344708332
+    "line": 106,
+    "module": "CLRSLean.Experiments.ForestWork",
+    "sha256": "7271ab0ed3a48f3fe130ecd89f6b17311f462c6168dfcd81cebaef3036f3e2ed",
+    "typeHash": 1526203875
   },
-  "CLRS.Chapter21.Analysis.Costed.Observed.execute_bound": {
-    "end": 80,
+  "CLRS.Chapter21.Analysis.Costed.Fused.execute_bound": {
+    "end": 147,
     "entries": [
-      "CLRS.Chapter21.Analysis.Costed.Observed.execute"
+      "CLRS.Chapter21.Analysis.Costed.Fused.execute"
     ],
-    "line": 75,
-    "module": "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.ForestOutputs",
-    "sha256": "83a862546df259af4fc120076543a3690283262f9db2eb3113ee5c96cf26d2be",
-    "typeHash": 2366562011
+    "line": 144,
+    "module": "CLRSLean.Experiments.ForestWork",
+    "sha256": "06599e71c57fa9c541033ae14460a55dec723be348028aa3fe4f78296de7b4b3",
+    "typeHash": 455807516
   },
-  "CLRS.Chapter21.Analysis.Costed.Observed.execute_refines_spec": {
-    "end": 21,
+  "CLRS.Chapter21.Analysis.Costed.Fused.execute_refines_spec": {
+    "end": 153,
     "entries": [
-      "CLRS.Chapter21.Analysis.Costed.Observed.execute"
+      "CLRS.Chapter21.Analysis.Costed.Fused.execute"
     ],
-    "line": 16,
-    "module": "CLRSLean.Experiments.CatalogUnion",
-    "sha256": "86ddd1cd6f5ec2c0ffc37cd6ab4bfcc3c89fdf787df56202cf48677cc2dbe52b",
-    "typeHash": 2769230100
+    "line": 149,
+    "module": "CLRSLean.Experiments.ForestWork",
+    "sha256": "bb4d65757c95fa14f60eb735dea23562274f858ce9f31c4676c81fdbc2344acb",
+    "typeHash": 1787119426
+  },
+  "CLRS.Chapter21.Analysis.Costed.Fused.execute_spec": {
+    "end": 139,
+    "entries": [],
+    "line": 123,
+    "module": "CLRSLean.Experiments.ForestWork",
+    "sha256": "458e5b4c2b3cb96088202d98ecbf87a895eef95524146faf7e7fb5a29904c1cd",
+    "typeHash": 3857193963
   },
   "CLRS.Chapter21.LinkedList.WeightedExecution.execute": {
     "end": 205,
@@ -740,37 +748,45 @@
     "typeHash": 4161101321
   },
   "CLRS.Experiments.Assignment.hungarian": {
-    "end": 106,
+    "end": 150,
     "entries": [],
-    "line": 104,
+    "line": 148,
     "module": "CLRSLean.Experiments.Flow.Hungarian",
     "sha256": "078d211c49dee1adfb2fcc9277452714c988266a3b11dd4d5abf61be47126b46",
     "typeHash": 1015064530
   },
   "CLRS.Experiments.Assignment.hungarian_checked": {
-    "end": 110,
+    "end": 154,
     "entries": [],
-    "line": 108,
+    "line": 152,
     "module": "CLRSLean.Experiments.Flow.Hungarian",
     "sha256": "f4b98e93ec634d771952bbf95eb191b9dd530d9e8318692917170d1717f3cd43",
     "typeHash": 1267894750
   },
   "CLRS.Experiments.Assignment.hungarian_correct": {
-    "end": 118,
+    "end": 162,
     "entries": [
       "CLRS.Experiments.Assignment.hungarian"
     ],
-    "line": 112,
+    "line": 156,
     "module": "CLRSLean.Experiments.Flow.Hungarian",
     "sha256": "1e19ff1547fa66d606a9f174f4170b47afe1c8581ce96f97fc45dbeb8a0611a9",
     "typeHash": 560979029
   },
+  "CLRS.Experiments.Assignment.hungarian_operation_bound": {
+    "end": 180,
+    "entries": [],
+    "line": 170,
+    "module": "CLRSLean.Experiments.Flow.Hungarian",
+    "sha256": "d2feb2dd24e5549e677e214842b05789f9b7d7dd99f885726dbbd55d279a1ab5",
+    "typeHash": 2708558890
+  },
   "CLRS.Experiments.Assignment.hungarian_work": {
-    "end": 124,
+    "end": 168,
     "entries": [
       "CLRS.Experiments.Assignment.hungarian"
     ],
-    "line": 120,
+    "line": 164,
     "module": "CLRSLean.Experiments.Flow.Hungarian",
     "sha256": "caa5141c518b0b1e4da1aa1c9299506ce132bf83c99e8fe3ba18473f953bf849",
     "typeHash": 3880317387
@@ -914,6 +930,30 @@
     "module": "CLRSLean.Experiments.Graph.Frames",
     "sha256": "17d52839713d02cc035bee542e632d938ba2572303fe1a5fc8e82362625f154d",
     "typeHash": 3937414796
+  },
+  "CLRS.Experiments.Graph.Dense.dijkstra_correct": {
+    "end": 302,
+    "entries": [],
+    "line": 291,
+    "module": "CLRSLean.Experiments.Graph.DenseWork",
+    "sha256": "6fb28ebbe06c072e1c5b9941ee15f4b6d260223a0118b72c5f46d0e78eb8fec2",
+    "typeHash": 3017030699
+  },
+  "CLRS.Experiments.Graph.Dense.johnson_correct": {
+    "end": 409,
+    "entries": [],
+    "line": 389,
+    "module": "CLRSLean.Experiments.Graph.DenseWork",
+    "sha256": "578a5d780bdd48384544f708abe844e2625614b846087cfc138cbc3c87aa913b",
+    "typeHash": 1103558879
+  },
+  "CLRS.Experiments.Graph.Dense.johnson_projection": {
+    "end": 387,
+    "entries": [],
+    "line": 373,
+    "module": "CLRSLean.Experiments.Graph.DenseWork",
+    "sha256": "6d380550ef29b15077049d21f9c9b077d4e8044008ad5d733a2e463497d97dbb",
+    "typeHash": 1185670214
   },
   "CLRS.Experiments.Graph.bellmanFordRun": {
     "end": 145,
@@ -1202,6 +1242,38 @@
     "module": "CLRSLean.Experiments.Lloyd",
     "sha256": "9a48d9c1c1b7cb560235ad56be89504534694eaee7d0ebe15ab3561fb2ff5351",
     "typeHash": 2966511228
+  },
+  "CLRS.Experiments.OfflineLRU.miss_bounds": {
+    "end": 48,
+    "entries": [],
+    "line": 38,
+    "module": "CLRSLean.Experiments.OfflineLRU",
+    "sha256": "5a8848546ae66f4b7c859517cff2f923cbb0d274f094d69d42afc47e86095fb1",
+    "typeHash": 3519569719
+  },
+  "CLRS.Experiments.QuickTape.conditional_mean": {
+    "end": 446,
+    "entries": [],
+    "line": 439,
+    "module": "CLRSLean.Experiments.QuickTape",
+    "sha256": "12672cb2cee3bec9a2ec5dd926b06dac9f00ecabacf09bbad102c504921acdf7",
+    "typeHash": 3874482185
+  },
+  "CLRS.Experiments.QuickTape.sample_correct": {
+    "end": 380,
+    "entries": [],
+    "line": 376,
+    "module": "CLRSLean.Experiments.QuickTape",
+    "sha256": "9e9a5a2d04c0557a6046950f85e5b08ffed12fd4978b7cae4991f9fe7d29399e",
+    "typeHash": 3347698922
+  },
+  "CLRS.Experiments.QuickTape.sample_erase": {
+    "end": 374,
+    "entries": [],
+    "line": 368,
+    "module": "CLRSLean.Experiments.QuickTape",
+    "sha256": "870b16b73831f82dfa86989dea095f96366ba726662c999944a55c304913896b",
+    "typeHash": 791412269
   },
   "CLRS.Experiments.Ring.correct": {
     "end": 55,
@@ -1650,6 +1722,22 @@
     "module": "CLRSLean.Experiments.Operations",
     "sha256": "baaed199f2278f615d852a3e327ddc76845211961028431757cb59ce5fa1f2ba",
     "typeHash": 2136374454
+  },
+  "CLRS.Experiments.Updates.Pages.action_bound": {
+    "end": 121,
+    "entries": [],
+    "line": 110,
+    "module": "CLRSLean.Experiments.UpdateWork",
+    "sha256": "475b8f0c24688512e991617fcc9ae4a10c3ff59903b4632d04b6124d041b26de",
+    "typeHash": 3760447773
+  },
+  "CLRS.Experiments.Updates.RedBlack.constructor_bound": {
+    "end": 32,
+    "entries": [],
+    "line": 19,
+    "module": "CLRSLean.Experiments.UpdateWork",
+    "sha256": "e41a9331eb12ffa9d83de5ad491311ee0878a2586e34bb234ab50acaf1994642",
+    "typeHash": 1681028082
   },
   "CLRS.Experiments.heapRepair": {
     "end": 40,

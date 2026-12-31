@@ -1,0 +1,136 @@
+section,page,review_question,representative,evidence
+1.1,5,Separate an algorithm specification from its particular implementation.,,prose
+1.2,12,Explain how growth affects the value of faster hardware.,,prose
+2.1,17,Check that the inserted prefix is ordered and keeps every occurrence.,insertion-order,executable
+2.2,25,Relate loop tests to the input order and cost assumptions.,insertion-guard-counts,executable
+2.3,34,Include both recursive calls and the merge in the work bound.,merge-work,executable
+3.1,50,Check lower and upper witnesses on a common tail.,theta-threshold,theorem
+3.2,53,Distinguish eventual strict inequalities from non-strict bounds.,little-o-strict,theorem
+3.3,63,Track the domain and base in each growth comparison.,growth-hierarchy,theorem
+4.1,80,Count the recursive subproducts as well as block additions.,recursive-product,executable
+4.2,85,Recombine the seven products to recover every output block.,strassen-product,executable
+4.3,90,Check initial cases and the inductive inequality separately.,substitution-sandwich,theorem
+4.4,95,Handle the unequal heights of the two subtrees.,uneven-tree,model
+4.5,101,State where the regularity hypothesis enters the comparison.,master-regularity,theorem
+4.6,107,Justify extension from powers to intermediate input sizes.,power-step-transfer,theorem
+4.7,115,Record the restrictions on perturbations and toll functions.,akra-bazzi,theorem
+5.1,126,Distinguish a fixed arrival order from a random permutation.,hiring-indicators,theorem
+5.2,130,Check the distribution used to sum marginal probabilities.,permutation-fixed-points,theorem
+5.3,134,Count permutations produced by the actual random choices.,shuffle-uniform,executable
+5.4,140,Attach probability estimates to an explicit sampling process.,hiring-success,theorem
+6.1,161,Use the heap order to compare the root to any descendant.,heap-root,theorem
+6.2,164,Isolate the displaced node and the two valid child heaps.,heap-repair,executable
+6.3,167,Sum repairs by height to account for a linear build.,heap-build,executable
+6.4,170,Keep the sorted suffix outside the active heap.,heapsort-run,executable
+6.5,172,Check returned extremes and preservation of the remaining keys.,heap-queue-trace,executable
+7.1,183,Verify a partition and recursion on strictly smaller ranges.,quicksort-result,executable
+7.2,187,Account for the unbalanced split at each recursive call.,quicksort-upper,executable
+7.3,191,Identify the law on indices used by the running program.,quicksort-traces,executable
+7.4,193,Separate comparison counts for equal keys and distinct keys.,quicksort-theta,theorem
+8.1,205,Relate decision-tree leaves to all permitted input orders.,finite-comparison-run,executable
+8.2,208,Check stability as well as the key range used to allocate counts.,counting-indexed-work,executable
+8.3,211,Ensure each pass retains the order induced by earlier digits.,radix-indexed-charge,executable
+8.4,215,Separate bucket occupancy assumptions from work on a fixed input.,bucket-work,executable
+9.1,228,Count comparisons for both odd and even input lengths.,minmax-comparisons,executable
+9.2,230,Keep the target rank valid after each random split.,select-traces,executable
+9.3,236,Bound the surviving side even with an incomplete last group.,measured-select,executable
+10.1,252,Test wraparound and explicit capacity failure for array operations.,circular-fifo,executable
+10.2,258,Specify how duplicates affect search and removal.,list-first-match,executable
+10.3,265,Recover the traversal order encoded by child and sibling links.,forest-preorder,executable
+11.1,273,Preserve values at every other address on deletion.,direct-address-delete,executable
+11.2,275,State the sampling law on keys for a successful lookup.,chaining-success-mean,model
+11.3,282,Check the allowed multipliers and the probability space.,affine-universality,executable
+11.4,293,Relate successful insertion to subsequent probe discovery.,open-insert-search,executable
+11.5,301,Compare practical implementation tradeoffs to the separate perfect-hashing model.,external-perfect-lookup,executable
+12.1,312,Track the ordering invariant and the chosen duplicate policy.,bst-search,executable
+12.2,316,Bound descent using the tree height.,bst-search-descent,executable
+12.3,321,Check parent links when a successor replaces the root.,parent-pointer-delete,executable
+13.1,331,Relate black height to minimum size and ordinary height.,red-black-height,executable
+13.2,335,Preserve the traversal and all pointer connections on rotation.,rotation-left-writes,executable
+13.3,338,Count repairs under insertion while preserving black height.,red-black-insertion,executable
+13.4,346,Distinguish successor removal from the subsequent color repairs.,red-black-delete-work,executable
+14.1,363,Prove optimal revenue while charging repeated subproblem requests.,memo-rod-execution,executable
+14.2,373,Count split candidates and recover a minimizing parenthesization.,matrix-chain-visits,executable
+14.3,382,Identify the dependencies that justify the subproblem order.,dp-layers,executable
+14.4,393,Check subsequence membership in both inputs as well as maximal length.,lcs-traceback,executable
+14.5,400,Compare search cost against every admissible tree.,optimal-bst-plan,executable
+15.1,418,Tie the first compatible finish to a maximum schedule.,activity-selection,executable
+15.2,426,Explain why an optimal solution can include the greedy choice.,greedy-optimality,model
+15.3,431,Separate tree optimality from queue construction costs.,huffman-heap-work,executable
+15.4,440,Compare actual eviction decisions to a capacity-respecting optimum.,indexed-belady-trace,executable
+16.1,449,Bound every prefix of the measured operation trace.,stack-trace,executable
+16.2,453,Record deposited and spent credit with a nonnegative balance.,stack-conservation,executable
+16.3,456,Retain initial and final potentials until their signs are justified.,potential-endpoints,theorem
+16.4,460,Check expansion and contraction workloads across both thresholds.,dynamic-array-budget,executable
+17.1,480,Check rank and selection against the order represented by cached sizes.,os-rank-path,executable
+17.2,486,Bound the metadata affected by each local change.,cached-delete-work,executable
+17.3,489,Justify the pruned branch in interval search.,interval-static-witness,executable
+18.1,501,Distinguish page probes from comparisons within one page.,btree-binary-pages,executable
+18.2,504,Check child occupancy after a split and a root height change.,btree-insertion,executable
+18.3,513,Cover borrowing and merging before descent and root contraction.,btree-fused,executable
+19.1,520,Specify the partition after a sequence of abstract operations.,partition-union,theorem
+19.2,523,Charge representative changes to the smaller component.,weighted-partition-trace,executable
+19.3,527,Check that a compressed path keeps its representative.,forest-compression,executable
+19.4,531,Charge actual parent traversals over mixed finds and unions.,forest-response-bound,executable
+20.1,549,Compare graph representations on loops and isolated vertices.,singleton-cycle,theorem
+20.2,554,Relate reached layers to minimum unweighted path lengths.,bfs-work,model
+20.3,563,Check the ancestor characterization using both timestamps.,dfs-interval-ancestor,model
+20.4,573,Show each edge points forward under the acyclicity hypothesis.,topological-order,model
+20.5,576,Verify mutual reachability and account for both passes.,linear-scc,model
+21.1,586,Prove a light crossing edge can extend an optimal forest.,safe-cut-edge,theorem
+21.2,591,Connect the choices and operation counts of both spanning-tree algorithms.,prim-indexed-tree,executable
+22.1,612,Distinguish reachable negative cycles from unreachable ones.,bellman-certified-outcome,model
+22.2,616,Prove relaxation order suffices even with negative edge weights.,dag-work,model
+22.3,620,Use nonnegative weights to justify each settled distance.,sparse-dijkstra-budget,model
+22.4,626,Relate a feasible assignment to the absence of negative cycles.,difference-feasibility,theorem
+22.5,633,Check that predecessor paths attain the claimed distances.,shortest-path-tree,model
+23.1,648,Relate each distance product to a bound on allowed path lengths.,squaring-distances,model
+23.2,655,Verify the permitted intermediates and reconstruct a witness path.,floyd-reconstruction,model
+23.3,662,Check reweighting and distance restoration for every source.,johnson-sparse-result,model
+24.1,671,Bound a feasible flow by the capacity of every cut.,flow-cut-bound,theorem
+24.2,676,Use residual reachability to produce a matching cut certificate.,residual-index-cut,model
+24.3,693,Extract a matching using integrality and unit capacities.,integral-matching,model
+25.1,705,Prove maximal cardinality using the absence of augmenting paths.,maximum-matching,model
+25.2,716,Check both termination of proposals and absence of a blocking pair.,queued-acceptance-work,executable
+25.3,723,Relate each augmentation to a tight matching and feasible dual.,hungarian-counters,model
+26.1,750,Separate work from span under a stated scheduling model.,greedy-scheduling,executable
+26.2,770,Account for padding and disjointness of concurrent writes.,padded-product,executable
+26.3,775,Charge both partition search and parallel merge recursion.,parallel-merge-work,executable
+27.1,792,Compare the waiting threshold to a clairvoyant decision.,ski-rental-threshold,theorem
+27.2,795,Count both the search and list rearrangement.,physical-list-trace,executable
+27.3,802,Compare legal schedules with identical starting conditions.,cache-lru-ratio,executable
+28.1,819,Specify pivot failures as well as successful solutions.,lup-success,executable
+28.2,833,Check that solving for the basis vectors produces an inverse.,shared-inverse,executable
+28.3,838,Separate factorization hypotheses from least-squares conclusions.,cholesky-execution,model
+29.1,853,Check both directions of conversion to a constrained normal form.,slack-extension,theorem
+29.2,860,Translate a feasible combinatorial solution into a feasible linear program.,flow-lp-cut,theorem
+29.3,866,Identify the conditions for attainment and equality of optima.,lp-strong-duality,theorem
+30.1,879,Check conversion between coefficient and evaluation representations.,coefficient-round-trip,model
+30.2,885,Distinguish exact inverse identities from finite precision arithmetic.,fft-fixed-work,model
+30.3,894,Connect the circuit output to the transform on each input.,fft-network-evaluation,executable
+31.1,904,Check the domain and uniqueness of quotient and remainder.,division-remainder,theorem
+31.2,911,Record the cost unit used by the existing division-count statement.,euclid-divisions,executable
+31.3,916,Check the documented preconditions of the modular inverse identity.,inverse-existence,theorem
+31.4,924,Identify the domain of the stated linear congruence.,congruence-solvability,theorem
+31.5,928,Check the coprimality assumption in the stated correspondence.,chinese-remainder,theorem
+31.6,932,Check the unit hypothesis in the stated power identity.,euler-identity,theorem
+31.7,936,Restrict coverage to functional round trips on the declared message domain.,rsa-round-trip,executable
+31.8,942,Record the assumptions of the existing primality decision statement.,primality-error,model
+32.1,960,Check all offsets including the final possible alignment.,naive-completeness,executable
+32.2,962,Distinguish a fingerprint match from a verified text occurrence.,rolling-work,executable
+32.3,967,Track the longest suffix matched after each character.,dfa-resume,executable
+32.4,975,Check fallback on an overlapping occurrence of the pattern.,kmp-prefix-cell,executable
+32.5,985,Check the suffix order and the first entry of the adjacent-prefix array.,suffix-index-batch,executable
+33.1,1005,Relate each assignment and mean update to the same objective.,rational-lloyd,executable
+33.2,1015,State the loss range and learning rate in the expert comparison.,expert-loss,model
+33.3,1022,Check the iterate index and horizon in the averaged guarantee.,gradient-finite-horizon,model
+34.1,1048,Specify the input encoding and running-time convention.,decider-union,theorem
+34.2,1056,Bound witness length separately from verification time.,bounded-verification,theorem
+34.3,1061,Compose both the decision equivalence and polynomial resource estimates.,reduction-composition,theorem
+34.4,1072,Relate the compiled circuit to the initial machine configuration.,compiler-circuit-budget,model
+34.5,1080,Review each problem reduction independently of a single example.,clique-cover-map,executable
+35.1,1106,Charge the returned cover to disjoint edges.,vertex-cover-size,model
+35.2,1109,Check where shortcutting uses the triangle inequality.,metric-tour,model
+35.3,1115,Preserve the additive allowance for a singleton universe.,set-cover-cardinality,model
+35.4,1119,Separate the randomized guarantee from its deterministic realization.,conditional-max-sat,executable
+35.5,1124,Track cumulative rounding error across successive trimming steps.,subset-list-erasure,model

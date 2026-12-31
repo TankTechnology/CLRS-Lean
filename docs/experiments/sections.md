@@ -1,12 +1,12 @@
 # Section execution audit
 
-[The section ledger](sections.csv) follows all 137 main-text sections in
-[fourth-edition order](../clrs-fourth-edition-map.csv). Each of the 135
-theorem-bearing sections has a representative [proof contract](../literate/proof-contracts.csv).
+[The section ledger](sections.csv) follows 135 printed sections plus two
+[local supplements](../audits/printed-coverage.md) in Chapter 24. The 133
+theorem-bearing printed sections and both supplements each have a representative [proof contract](../literate/proof-contracts.csv).
 The contract ID identifies the exact statement, model and regression. Its
 assumptions and cost notes are repeated in the ledger so readers can filter
 one file. A change to either field requires a fresh review of that row.
-The two introductory sections have no contract. Online supplements have
+The two introductory sections have no contract. Ten additional online topics have
 their own [inventory](../clrs-online-material.csv).
 
 | Mode | Sections | What the evidence supports |
@@ -16,7 +16,8 @@ their own [inventory](../clrs-online-material.csv).
 | `theorem` | 31 | The chosen contract studies a relation, estimate or logical implication. No execution entry is attributed to it. |
 | `prose` | 2 | Chapter 1 introduces the subject without theorem or execution claims. |
 
-These are **section counts**. Sections 16.1 and 16.2 study two properties
+These are **ledger counts**. Printed sections alone give 74 executable,
+29 model, 30 theorem and two expository representatives. Sections 16.1 and 16.2 study two properties
 of one stack machine. Section 21.2 covers two algorithms and uses Prim as
 its representative. A section may contain other executable definitions
 or support a separate implementation in the experiments. The ledger does

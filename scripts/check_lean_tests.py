@@ -22,6 +22,10 @@ CASES = (
     "Chapter_27_CacheValidity.lean",
 )
 BOUNDARY_CASES = (
+    "FamilyReviewAggregate.lean",
+    "ExperimentErrata.lean",
+    "FamilyReviewBoundaries.lean",
+    "FamilyReviewPriority.lean",
     "Chapter_05_HiringThreshold.lean",
     "Chapter_06_IndexedMin_Interface.lean",
     "Chapter_16_AccountingBoundaries.lean",

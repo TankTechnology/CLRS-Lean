@@ -14,6 +14,7 @@ Soundness,matching,CLRS.Experiments.Bipartite.check_sound,A matching and an equa
 Acceptance,matching,CLRS.Experiments.Bipartite.matching_checked,The returned edges and cover pass the checker.
 Soundness,hungarian,CLRS.Experiments.Assignment.check_sound,A perfect matching and feasible dual labels with equal objectives certify minimum cost.
 Acceptance,hungarian,CLRS.Experiments.Assignment.hungarian_checked,The returned assignment and labels pass the checker.
+Accounting,hungarian,CLRS.Experiments.Assignment.hungarian_operation_bound,Slack scans and table maintenance plus label targets and partner probes and matching edits total at most 7 n³ + 3 n².
 Projection,dijkstra,CLRS.Experiments.Graph.dijkstraRun_frames,The tentative distances satisfy the invariant after each settlement.
 Projection,bellman-ford,CLRS.Experiments.Graph.BF.frames_refine,The distance rows follow the relaxation rounds. The final scan label summarizes the result.
 Projection,kmp,CLRS.Experiments.Strings.kmp_state,Each boundary shows the longest pattern prefix that ends at that position.
@@ -25,3 +26,13 @@ Distribution,shuffle,CLRS.Experiments.shuffle_uniform,Uniform schedules give eac
 Projection,floyd-warshall,CLRS.Experiments.Traversal.Floyd.frames,The matrices show the initial state and the table after each successive pivot.
 Accounting,bfs,CLRS.Experiments.Traversal.bfs_queue,Including the initial source there are equally many enqueues and dequeues. Together they cost at most twice the number of vertices in abstract queue operations.
 Accounting,edmonds-karp,CLRS.Experiments.EK.edmondsKarp_sparse_work,With n vertices and m positive arcs there are at most 2mn augmentations. Including the final search gives at most (2mn + 1)n³ dense residual probes.
+Agreement,union-find,CLRS.Chapter21.Analysis.Costed.Fused.execute_spec,One pass counts the parent edges while compressing each path and preserves the reference forest and all intermediate replies.
+Accounting,dijkstra,CLRS.Experiments.Graph.Dense.dijkstra_correct,On nonnegative networks the indexed run passes the checker and charges at most m + 2n² table writes and queue tests and target cells.
+Accounting,johnson,CLRS.Experiments.Graph.Dense.johnson_correct,The augmented pass visits (n+1)(n+m) edges and a successful run adds at most m + 2n³ + n² indexed operations.
+Projection,johnson,CLRS.Experiments.Graph.Dense.johnson_projection,Indexing preserves the matrix or cycle report and the original counts for edge visits and target cells.
+Accounting,quick-sort,CLRS.Experiments.QuickTape.sample_correct,Every completed finite tape returns a certified array and uses at most n−1 accepted pivots.
+Distribution,quick-sort,CLRS.Experiments.QuickTape.conditional_mean,Given a uniform fixed-width tape and a full pivot budget the mean conditioned on successful reservation agrees with fresh uniform pivots for every result statistic.
+Accounting,offline-cache,CLRS.Experiments.OfflineLRU.miss_bounds,From empty caches of positive capacity k the indexed optimum is at most LRU's miss count and LRU incurs at most k times that optimum.
+Accounting,dictionary,CLRS.Experiments.Updates.RedBlack.constructor_bound,The refined updates return identical trees and replies and use at most three node constructions per original recorded step in aggregate.
+Accounting,dictionary,CLRS.Experiments.Updates.Pages.action_bound,Per-command B-tree events reproduce the recorded page charges and bound repairs over mixed dictionary histories.
+Projection,quick-sort,CLRS.Experiments.QuickTape.sample_erase,Successful sampling preserves the replayed draw sequence and the exact array result with both counters.
