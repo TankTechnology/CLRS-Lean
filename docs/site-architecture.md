@@ -58,8 +58,10 @@ successful `main` run. The planner validates archive revisions and checks cache
 provenance separately. Renames are
 checked as deletion plus addition, so moving a file cannot bypass classification.
 Workflow edits also require a full build. The September 14 routing and
-render-only migrations have narrow exceptions pinned to exact old/new workflow
-content hashes in `scripts/site_deploy.py`; any other version invalidates them.
+render-only migrations and the packaging migration from `445584c6` have
+narrow exceptions pinned to exact old/new workflow content hashes in
+`scripts/site_deploy.py`. Each preserves the Lean inputs and renderer.
+Only the deploy job receives Pages and identity-token write access.
 
 ```sh
 # Choose the least expensive safe path automatically.
@@ -78,13 +80,19 @@ limits and billing configuration unchanged.
 
 | Payload | Previous retention | Current retention | Purpose |
 | --- | ---: | ---: | --- |
-| `reader-site` | 90 days | 30 days | Reuse a verified site for asset changes |
-| `literate-raw` | 90 days | 14 days | Reassemble the reader after presentation changes |
-| `literate-inputs` | 90 days | 14 days | Re-render from compiled JSON and the patched executable |
+| `reader-site` | 90 days | 30 days | Save a new baseline after full, render and presentation builds |
+| `literate-raw` | 90 days | 14 days | Save raw HTML after full and render builds |
+| `literate-inputs` | 90 days | 14 days | Save a full build or a recovered cache pair |
+| `literate-inputs` repacked from an existing archive | 14 days | 1 day | Transfer a new shard plan for rendering |
 | Plan, four shard outputs and Pages deployment artifact | 1 day | 1 day | Transfer between jobs in one workflow |
 
-The planner prefers a compatible site and raw pages when available. An asset
-refresh needs only a verified site. If a presentation refresh has lost its
+Reusable snapshots and individual shards use a single tar stream compressed
+with `zstd -T2 -9`. Recovery also accepts legacy gzip snapshots and unpacked
+shards. Ambiguous snapshots and failed extractions stop the run.
+An asset refresh applies the cumulative changes since a verified site and
+uploads only the short-lived Pages payload and plan. A presentation refresh
+downloads only raw pages when a raw snapshot is available. Neither path
+renews the retention of the original inputs. If a presentation refresh has lost its
 raw HTML, a compatible input archive can still rebuild the pages. A render
 refresh replans four shards with the current configuration and skips Lean
 setup and compilation. Local rendering runs sequentially to bound memory use.
@@ -112,9 +120,13 @@ save. Standalone test shards only restore the project cache. A full build may
 use a project or JSON prefix hit to accelerate an incremental build. Lake
 still checks the sources, and orphan JSON is pruned before saving.
 
-Each key includes the runner OS, architecture, a fingerprint of the committed
-toolchain, lockfile, Lake configuration, patch files and patch script, and the
-source commit. `python3 scripts/site_deploy.py cache-key` prints the fingerprint
+Each key includes the runner OS, architecture and a fingerprint of the committed
+toolchain, lockfile, Lake configuration, patch files and patch script. The
+project and JSON keys include the source commit. The JSON and renderer keys
+include the SHA-256 digest of the patched executable, so identical renderers
+can be shared across revisions. Recovery recomputes the digest before use.
+Legacy revision keys are accepted only as a complete pair.
+`python3 scripts/site_deploy.py cache-key` prints the fingerprint
 without contacting GitHub. The planner consults the cache inventory for
 recovery only after compatible archives are exhausted. Recovery requires
 both exact Linux x64 keys for the renderer and JSON from the same verified
@@ -162,7 +174,6 @@ in force.
 
 ### Full build pipeline
 
-The cache policy change requires a full build before subsequent refreshes.
 For a compatible revision, the planner can recover from the `github-pages`
 artifact, four shards and immutable inputs while those are available.
 The full build follows these steps.
@@ -186,10 +197,13 @@ the same position in the document head to preserve the cascade. A page
 without a base URL keeps its inline styles. Rules that use URL references
 or imports stay inline too.
 
-In Lean blocks, the preparer unwraps plain punctuation and delimiter
-spans while preserving their text. It retains attributes that carry names,
-anchors and hover data, and leaves blocks with diagnostics intact. The
-whole-book audit compares the visible code with compiled commands.
+In plain Lean blocks, the preparer unwraps unpaired punctuation, delimiters
+and wildcards while preserving their text. Related syntax tokens share short
+keys scoped to their code box, even across commands. Definition links carry
+their own token attributes. Declaration IDs and hover targets stay available.
+Within diagnostics only adjacent plain text fragments are combined. All
+source text remains in the HTML for browser search, direct links and reading
+without JavaScript. The whole-book audit compares it with compiled commands.
 
 ## Algorithm experiments
 
@@ -319,6 +333,9 @@ same post-processing step prunes non-reader modules from the static sidebar
 HTML.  Any visible disclosure that loses all visible children becomes an
 ordinary leaf row, avoiding empty arrows.  On a hidden implementation page,
 the static navigation rewrite marks the nearest visible parent as current.
+Within one build, the preparer reuses up to 320 pruned sidebars for matching
+Verso templates and current entries. A changed template invalidates the
+cache. Unrecognized markup uses the normal parser.
 
 Both repository workflows are `workflow_dispatch` only.  Commits and pull
 requests do not start Lean or Pages builds automatically; a maintainer manually
@@ -374,9 +391,11 @@ When a new CLRS section is added, update these files together:
 
 ## Public entry pages
 
-The homepage introduces the project, its qualified completion milestone, and
-three paths: read the chapters, inspect proof coverage, or contribute. Detailed
-build instructions belong in this runbook and the contributor documents.
+The cover offers three starting points for reading chapters, exploring
+experiments and browsing the proof index. Its layout follows the available
+column width. Short phones show the links before the artwork. Browser checks
+require all three links to fit the initial viewport with 44-pixel touch
+targets at seven sizes, with and without JavaScript.
 
 The chapter index groups Chapters 1–35 into foundations, sorting, data
 structures, design techniques, advanced data structures, graph algorithms, and
@@ -489,9 +508,10 @@ documentation runtime and a small bucket of nearby entries in parallel.
 The browser reuses the runtime and up to twelve buckets. Site assembly also
 combines the four Verso search stylesheets in their original order.
 `check_reader_site.py` verifies shard references and enforces gzip level 6
-budgets of 32 KiB for home HTML, 1 MiB for each chapter, 48 KiB for combined
+budgets of 32 KiB for home HTML, 512 KiB for each chapter, 48 KiB for combined
 top-level `clrs-*` scripts and styles and 1 MiB for the name table plus core
-index. These sizes are independent of CI runner timing.
+index. Each chapter also has a 10 MiB limit before compression. These sizes
+are independent of CI runner timing.
 
 The header reserves one space for either the search field or the fallback link
 to the chapter list. At narrower widths it shortens the breadcrumb trail.

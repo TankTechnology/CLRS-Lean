@@ -1,11 +1,14 @@
 """Reader result links must reach actual code, independently of coverage metadata."""
 from pathlib import Path
+import random
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.check_reader_site import check_budget, check_reader_assets, unresolved_visible_results
+from scripts.check_reader_site import (
+    check_budget, check_chapter_budget, check_reader_assets, unresolved_visible_results,
+)
 
 
 class ReaderAssetTests(unittest.TestCase):
@@ -26,6 +29,21 @@ class ReaderAssetTests(unittest.TestCase):
         path.write_text('a' * 4096)
         self.assertEqual(check_budget('small', [path], 1), [])
         self.assertIn('gzip bytes', check_budget('large', [path], 0)[0])
+
+    def test_chapter_html_limit_counts_utf8_bytes_even_when_gzip_is_small(self):
+        chapter = self.site / 'index.html'
+        chapter.write_bytes('α'.encode() * (5 * 1024 * 1024))
+        self.assertEqual(check_chapter_budget('chapter', chapter), [])
+        with chapter.open('ab') as stream:
+            stream.write(b'!')
+        error, = check_chapter_budget('chapter', chapter)
+        self.assertIn('chapter: 10485761 uncompressed HTML bytes exceeds 10 MiB', error)
+
+    def test_chapter_transfer_limit_applies_to_smaller_documents(self):
+        chapter = self.site / 'index.html'
+        chapter.write_text(random.Random(42).randbytes(512 * 1024).hex())
+        error, = check_chapter_budget('chapter', chapter)
+        self.assertIn('gzip bytes exceeds 512 KiB', error)
 
     def test_missing_fragment_even_when_manifest_and_names_are_present(self):
         self.assertEqual(check_reader_assets(self.site), [])

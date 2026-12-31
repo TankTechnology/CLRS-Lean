@@ -11,6 +11,7 @@ removing heavyweight proof-state DOM and editor attributes from large pages.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import html
 import os
 import re
@@ -25,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.literate_navigation import load_reader_parent_routes, prune_reader_sidebar
+from scripts.literate_navigation import SidebarCache, load_reader_parent_routes
 
 
 READER_PARENT_ROUTES = load_reader_parent_routes()
@@ -59,6 +60,20 @@ VERSO_HOVER_SCRIPT_RE = re.compile(
 CODE_BOX_RE = re.compile(r'<div class="code-box">(.*?)</div>', re.DOTALL)
 LEAN_CODE_RE = re.compile(r'<code class="hl lean block"[^>]*>(.*?)</code>', re.DOTALL)
 INLINE_TOKEN_RE = re.compile(r'</?(?:span|a)\b[^>]*>')
+SYNTAX_BINDING = re.compile(r'<(?:a|span)\b[^>]*? data-binding="(kw-occ-[^"]+)"')
+SYNTAX_TOKEN = re.compile(
+    r'(<span class="(?:keyword|punctuation (?:bracket|operator|separator)|built-in delim) token"'
+    r' data-binding=")(kw-occ-[^"]+)(">)'
+)
+PLAIN_SYNTAX = re.compile(
+    r'<span class="(?:punctuation (?:bracket|operator|separator)|built-in delim|wildcard) token"'
+    r'(?: data-binding="(kw-occ-[^"]+|)")?>([^<>]*)</span>'
+)
+REFERENCE_TOKEN = re.compile(
+    r'(<a href="[^"]+" title="Definition of [^"]+")>'
+    r'<span (class="const token"(?: data-binding="const-[^"]+")?(?: data-verso-hover="[0-9]+")?)>'
+    r'([^<>]+)</span></a>'
+)
 BODY_END_RE = re.compile(r"</body\s*>", re.IGNORECASE)
 HEAD_END_RE = re.compile(r"</head\s*>", re.IGNORECASE)
 GOOGLE_SITE_VERIFICATION_CONTENT = "_r82oikN7_rmuMq-yxTixWGiNVPoxC-OJcNLDlO1Atk"
@@ -88,6 +103,36 @@ NAV_BOOTSTRAP_SCRIPT_RE = re.compile(
 NAV_STATE_SCRIPT = '<script id="clrs-nav-state-script" src="clrs-reader.js" defer></script>'
 
 
+def compact_lean_box(body: str) -> str:
+    """Reduce parsed nodes in plain Lean without deferring the source text."""
+    # Hover groups are scoped to one box, including adjacent commands. A
+    # singleton punctuation mark has no partner to highlight. The exact tag
+    # grammar excludes IDs, documentation, ARIA attributes and nested markup.
+    counts = Counter(SYNTAX_BINDING.findall(body))
+    body = PLAIN_SYNTAX.sub(
+        lambda m: m[0] if counts[m[1]] > 1 else m[2], body)
+    # A definition link can carry the token attributes itself. The actual
+    # declaration (span.const[id]) remains intact, as do its native bookmarks.
+    body = REFERENCE_TOKEN.sub(r'\1 \2>\3</a>', body)
+    # Keep command identifiers used by the declaration index. The remaining
+    # parser occurrence names are local equality keys, often longer than the
+    # highlighted code itself. Avoid collisions with an unfamiliar producer.
+    if counts and ' data-binding="k:' not in body:
+        # Keep the original name on every member of a group if even one
+        # carries additional markup, e.g. a hover target or an anchor.
+        candidates = Counter(m[2] for m in SYNTAX_TOKEN.finditer(body))
+        keys = {name: i for i, name in enumerate(candidates)
+                if candidates[name] == counts[name] and not name.startswith('kw-occ-Lean.Parser.Command.')}
+
+        def shorten(match: re.Match[str]) -> str:
+            if match[2] not in keys:
+                return match[0]
+            return f'{match[1]}k:{keys[match[2]]}{match[3]}'
+
+        body = SYNTAX_TOKEN.sub(shorten, body)
+    return body
+
+
 def reserve_code_heights(text: str) -> str:
     """Reserve lines for offscreen preformatted Lean without hiding any text."""
     def reserve(match: re.Match[str]) -> str:
@@ -109,7 +154,7 @@ def reserve_code_heights(text: str) -> str:
             end = block.end()
         if not lines or body[end:].strip():
             return match[0]
-        return f'<div class="code-box" style="--clrs-lines:{lines}">{body}</div>'
+        return f'<div class="code-box" style="--clrs-lines:{lines}">{compact_lean_box(body)}</div>'
 
     return CODE_BOX_RE.sub(reserve, text)
 
@@ -198,8 +243,6 @@ class VersoHtmlOptimizer(HTMLParser):
         self.deferred_scripts = 0
         self.removed_hover_scripts = 0
         self.removed_hover_stylesheets = 0
-        self.closed_nav_details = 0
-        self.module_tree_depth = 0
 
     def _attrs(self, tag: str, attrs: list[tuple[str, str | None]]) -> str:
         script_src = attr_value(attrs, "src")
@@ -244,10 +287,6 @@ class VersoHtmlOptimizer(HTMLParser):
             if ltag not in VOID_ELEMENTS:
                 self.skip_depth += 1
             return
-        entering_module_tree = ltag == "nav" and has_class(attrs, "module-tree")
-        if self.module_tree_depth and ltag == "details" and has_attr(attrs, "open"):
-            attrs = [(name, value) for name, value in attrs if name.lower() != "open"]
-            self.closed_nav_details += 1
         if self.disable_hover_features:
             if ltag == "script" and asset_name(attr_value(attrs, "src")) in HOVER_SCRIPT_SRCS:
                 self.removed_hover_scripts += 1
@@ -264,10 +303,6 @@ class VersoHtmlOptimizer(HTMLParser):
             self.tactic_toggles += 1
             return
         self._start(tag, attrs, closed=False)
-        if entering_module_tree:
-            self.module_tree_depth = 1
-        elif self.module_tree_depth and ltag not in VOID_ELEMENTS:
-            self.module_tree_depth += 1
         if ltag in RAW_TEXT_ELEMENTS:
             self.raw_text_depth += 1
 
@@ -296,8 +331,6 @@ class VersoHtmlOptimizer(HTMLParser):
             self.skip_depth -= 1
             return
         self.out.write(f"</{tag}>")
-        if self.module_tree_depth:
-            self.module_tree_depth -= 1
         if ltag in RAW_TEXT_ELEMENTS and self.raw_text_depth:
             self.raw_text_depth -= 1
 
@@ -432,38 +465,32 @@ def optimize_file(
     strip_attrs_min_bytes: int,
     *,
     canonical_url: str | None = None,
+    sidebar_cache: SidebarCache | None = None,
 ) -> PageStats:
     before = path.stat().st_size
     strip_editor_attrs = before >= strip_attrs_min_bytes
     disable_hover_features = strip_editor_attrs
     tmp = path.with_name(path.name + ".tmp")
 
-    with path.open("r", encoding="utf-8", errors="replace") as src, tmp.open(
-        "w", encoding="utf-8", newline=""
-    ) as out:
+    # Prune before the full parser sees thousands of hidden rows. Keep the
+    # original byte count for deciding whether to strip editor attributes.
+    original = path.read_text(encoding="utf-8", errors="replace")
+    sidebar = (sidebar_cache or SidebarCache(READER_PARENT_ROUTES)).prune(original)
+    updated_reader_navigation = sidebar.html != original
+    del original
+    with tmp.open("w", encoding="utf-8", newline="") as out:
         parser = VersoHtmlOptimizer(
             out,
             strip_editor_attrs=strip_editor_attrs,
             disable_hover_features=disable_hover_features,
         )
-        while True:
-            chunk = src.read(1024 * 1024)
-            if not chunk:
-                break
-            parser.feed(chunk)
+        parser.feed(sidebar.html)
         parser.close()
 
+    text = tmp.read_text(encoding="utf-8")
     removed_inline_hover_scripts = 0
     if disable_hover_features:
-        text = tmp.read_text(encoding="utf-8", errors="replace")
         text, removed_inline_hover_scripts = VERSO_HOVER_SCRIPT_RE.subn("", text, count=1)
-        if removed_inline_hover_scripts:
-            tmp.write_text(text, encoding="utf-8", newline="")
-
-    text = tmp.read_text(encoding="utf-8", errors="replace")
-    sidebar = prune_reader_sidebar(text, READER_PARENT_ROUTES)
-    updated_reader_navigation = sidebar.html != text
-    text = sidebar.html
     text, converted_progress_matrices = replace_progress_matrix(text)
     text, injected_nav_scripts = inject_nav_state_script(text)
     text, injected_verification_meta = inject_google_site_verification(text)
@@ -471,9 +498,7 @@ def optimize_file(
     if canonical_url is not None:
         text, injected_canonical_links = inject_canonical_link(text, canonical_url)
     if (
-        updated_reader_navigation
-        or sidebar.removed_modules
-        or sidebar.flattened_modules
+        removed_inline_hover_scripts
         or injected_nav_scripts
         or injected_verification_meta
         or injected_canonical_links
@@ -497,7 +522,7 @@ def optimize_file(
         injected_verification_meta=injected_verification_meta,
         injected_canonical_links=injected_canonical_links,
         converted_progress_matrices=converted_progress_matrices,
-        closed_nav_details=parser.closed_nav_details,
+        closed_nav_details=sidebar.closed_nav_details,
         removed_nav_modules=len(sidebar.removed_modules),
         flattened_nav_details=len(sidebar.flattened_modules),
         updated_reader_navigation=updated_reader_navigation,
@@ -539,9 +564,10 @@ def main() -> int:
     total_after = 0
     changed = 0
     files = 0
+    sidebar_cache = SidebarCache(READER_PARENT_ROUTES)
     for file in iter_html_files(args.paths):
         files += 1
-        stats = optimize_file(file, args.strip_attrs_min_bytes)
+        stats = optimize_file(file, args.strip_attrs_min_bytes, sidebar_cache=sidebar_cache)
         total_before += stats.before_bytes
         total_after += stats.after_bytes
         if stats.changed:

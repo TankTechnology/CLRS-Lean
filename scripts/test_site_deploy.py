@@ -61,6 +61,48 @@ class DeployTests(unittest.TestCase):
                      key=f'{family}-Linux-X64-{digest}-{self.base}')
                 for family in ('verso-renderer', 'verso-literate')]
 
+    def content_caches(self, binary=b'fine'):
+        digest = hashlib.sha256(binary).hexdigest()
+        platform = f'Linux-X64-{deploy.cache_fingerprint(self.root, self.base)}-sha256-{digest}'
+        return [dict(ref='refs/heads/main', size_in_bytes=1, key=key)
+                for key in (f'verso-renderer-{platform}', f'verso-literate-{platform}-{self.base}')]
+
+    def test_shared_renderer_pairs_only_with_exact_content_and_source_revision(self):
+        first, second = self.content_caches(), self.content_caches(b'other')
+        legacy = self.cache_records()
+        for records in [[first[0], second[1]], [first[0], legacy[1]], [legacy[0], first[1]],
+                        [first[0] | {'ref': 'refs/pull/1/merge'}, first[1]],
+                        [first[0], first[1] | {'key': first[1]['key'] + '-extra'}]]:
+            self.assertIsNone(deploy.compiled_cache_keys(self.root, records, self.base))
+        selected = deploy.compiled_cache_keys(self.root, first + legacy, self.base)
+        self.assertEqual(selected['lake_cache_key'], first[0]['key'])
+        self.assertEqual(selected['literate_cache_key'], first[1]['key'])
+        self.write('src/Proof.lean', 'changed proof')
+        self.base = self.commit()
+        other = self.content_caches()
+        self.assertEqual(other[0], first[0])
+        self.assertNotEqual(other[1], first[1])
+        self.assertIsNone(deploy.compiled_cache_keys(self.root, first, self.base))
+        selected = deploy.compiled_cache_keys(self.root, [first[0], other[1]], self.base)
+        self.assertEqual(selected['lake_cache_key'], first[0]['key'])
+
+    def test_cached_executable_bytes_are_rechecked_before_reuse(self):
+        gh = self.client(())
+        gh.caches.return_value = self.content_caches()
+        plan = deploy.create_plan(self.root, 'refresh', gh)
+        self.write('.lake/build/literate/Proof.json', '{}')
+        renderer = self.write(deploy.RENDERER, 'other')
+        restored = self.root / 'restored'
+        with patch.dict(deploy.os.environ, {'CLRS_RESTORED_LAKE_CACHE': plan['lake_cache_key'],
+                                           'CLRS_RESTORED_JSON_CACHE': plan['literate_cache_key']}):
+            with self.assertRaisesRegex(deploy.DeployError, 'renderer digest'):
+                deploy.restore_inputs(self.root, plan, gh, restored)
+            self.assertFalse(restored.exists())
+            renderer.write_bytes(b'fine')
+            inputs, compiled = deploy.restore_inputs(self.root, plan, gh, restored)
+            self.assertEqual(compiled, self.base)
+            self.assertEqual((inputs / deploy.RENDERER).read_bytes(), b'fine')
+
     def test_expired_inputs_can_use_exact_main_compilation_caches(self):
         self.write('literate.toml', 'hide_commands = []')
         self.commit()
@@ -324,6 +366,93 @@ class DeployTests(unittest.TestCase):
         gh.artifacts.return_value = {'reader-site'}
         self.assertEqual(deploy.create_plan(self.root, 'auto', gh)['mode'], 'full')
 
+    def test_raw_only_presentation_revalidates_run_and_expiration(self):
+        self.write('scripts/book_presentation.py', '# changed')
+        self.commit()
+        gh = self.client(('literate-raw',))
+        plan = deploy.create_plan(self.root, 'auto', gh)
+        self.assertEqual(plan['mode'], 'presentation')
+        self.assertEqual(plan['raw_sha'], self.base)
+        site = Path(self.temp.name) / 'restore'
+        with self.assertRaisesRegex(deploy.DeployError, 'provenance'):
+            deploy.refresh(self.root, plan | {'raw_run_id': 13}, site, gh)
+        gh.artifacts.return_value = set()
+        with self.assertRaisesRegex(deploy.DeployError, 'Raw artifact missing'):
+            deploy.refresh(self.root, plan, site, gh)
+        gh.download.assert_not_called()
+        self.assertFalse(site.exists())
+
+    @unittest.skipUnless(shutil.which('zstd') and shutil.which('tar'), 'requires zstd and tar')
+    def test_presentation_then_two_asset_refreshes_from_legacy_full_build(self):
+        original = self.base
+        self.write('scripts/prepare_literate_site.py',
+                   'from pathlib import Path\nimport sys, shutil\n'
+                   'source, output = map(Path, sys.argv[1:3])\n'
+                   'shutil.copytree(source, output)\n'
+                   '(output / "index.html").write_text((source / "index.html").read_text() + " assembled")\n'
+                   'shutil.copyfile("docs/literate/reader.css", output / "reader.css")\n')
+        presentation = self.commit()
+        tmp = Path(self.temp.name)
+        raw = tmp / 'raw'
+        raw.mkdir()
+        (raw / 'index.html').write_text('proof')
+        (raw / deploy.RAW_PROVENANCE).write_text(json.dumps(dict(raw_sha=original, compiled_sha=original)))
+        with tarfile.open(tmp / 'raw.tar.gz', 'w:gz') as tar:
+            tar.add(raw, arcname='.')
+        site = tmp / 'preview'
+        gh = self.client()
+        runs = {12: self.run_record()}
+        available = {12: {'reader-site', 'literate-raw'}}
+        gh.runs.side_effect = lambda: list(reversed(runs.values()))
+        gh.run.side_effect = runs.get
+        gh.artifacts.side_effect = available.get
+        downloads = []
+        def download(run_id, name, directory):
+            downloads.append((run_id, name))
+            directory.mkdir()
+            filename = {(12, 'literate-raw'): 'raw.tar.gz', (13, 'reader-site'): 'site.tar.zst'}[(run_id, name)]
+            shutil.copyfile(tmp / filename, directory / filename)
+        gh.download.side_effect = download
+        deploy.refresh(self.root, deploy.create_plan(self.root, 'auto', gh), site, gh)
+        self.assertEqual(downloads, [(12, 'literate-raw')])
+        self.assertEqual((site / 'index.html').read_text(), 'proof assembled')
+        subprocess.run(['tar', '-I', 'zstd -T2 -9', '-cf', tmp / 'site.tar.zst', '-C', site, '.'], check=True)
+        runs[13] = self.run_record(presentation) | {'id': 13}
+        available[13] = {'reader-site'}
+        for release in [14, 15]:
+            self.write('docs/literate/reader.css', f'css {release}')
+            head = self.commit()
+            plan = deploy.create_plan(self.root, 'refresh', gh)
+            self.assertEqual((plan['mode'], plan['baseline_run_id']), ('assets', 13))
+            deploy.refresh(self.root, plan, site, gh)
+            self.assertEqual(downloads[-1], (13, 'reader-site'))
+            self.assertEqual((site / 'reader.css').read_text(), f'css {release}')
+            self.assertEqual((site / 'index.html').read_text(), 'proof assembled')
+            self.assertEqual((site / 'compiled-revision.txt').read_text().strip(), original)
+            self.assertEqual((site / 'content-revision.txt').read_text().strip(), original)
+            self.assertEqual((site / 'revision.txt').read_text().strip(), head)
+            runs[release] = self.run_record(head) | {'id': release}
+            available[release] = set()  # The one-day transfer has expired.
+        gh.caches.assert_not_called()
+
+    @unittest.skipUnless(shutil.which('zstd'), 'requires zstd')
+    def test_compressed_snapshot_rejects_links_ambiguous_and_corrupt_archives(self):
+        tmp = Path(self.temp.name)
+        with tarfile.open(tmp / 'raw.tar', 'w') as tar:
+            link = tarfile.TarInfo('bad')
+            link.type, link.linkname = tarfile.SYMTYPE, '../other'
+            tar.addfile(link)
+        subprocess.run(['zstd', '-q', tmp / 'raw.tar'], check=True)
+        with self.assertRaisesRegex(deploy.DeployError, 'Unsafe archive member'):
+            deploy.extract_snapshot(tmp, 'raw', tmp / 'output')
+        self.assertFalse((tmp / 'output/bad').exists())
+        (tmp / 'raw.tar.zst').write_bytes(b'invalid compressed payload')
+        with self.assertRaisesRegex(deploy.DeployError, 'zstd failed'):
+            deploy.extract_snapshot(tmp, 'raw', tmp / 'output')
+        (tmp / 'raw.tar.gz').write_bytes(b'other')
+        with self.assertRaisesRegex(deploy.DeployError, 'exactly one'):
+            deploy.extract_snapshot(tmp, 'raw', tmp / 'output')
+
     def test_legacy_artifacts_are_supported(self):
         self.write('scripts/book_presentation.py', '# changed')
         self.commit()
@@ -331,6 +460,46 @@ class DeployTests(unittest.TestCase):
         plan = deploy.create_plan(self.root, 'refresh', self.client(names))
         self.assertEqual(plan['site_artifact'], 'github-pages')
         self.assertEqual(plan['raw_format'], 'legacy')
+
+    @unittest.skipUnless(shutil.which('zstd') and shutil.which('tar'), 'requires zstd and tar')
+    def test_restore_shard_sets_from_both_archive_generations(self):
+        self.write('scripts/merge_literate_shards.py',
+                   'from pathlib import Path\nimport sys\n'
+                   'manifest, output, *shards = map(Path, sys.argv[1:])\n'
+                   'assert manifest.read_text() == "plan"\n'
+                   'output.mkdir()\n'
+                   '(output / "index.html").write_text("".join((p / "proof").read_text() for p in shards))\n')
+        compiled = self.commit()
+        self.write('literate.toml', 'render again')
+        self.base = self.commit()
+        self.write('scripts/book_presentation.py', '# new presentation')
+        self.commit()
+        tmp = Path(self.temp.name)
+        inputs = tmp / 'inputs/.lake/build'
+        (inputs / 'literate-shards').mkdir(parents=True)
+        (inputs / 'literate-shards/manifest.json').write_text('plan')
+        (inputs / 'compiled-revision.txt').write_text(compiled)
+        gh = self.client(['literate-inputs', *(f'literate-shard-{i}' for i in range(4))])
+        plan = deploy.create_plan(self.root, 'refresh', gh)
+        for packed in (False, True):
+            def download(run_id, name, destination):
+                destination.mkdir(parents=True)
+                if name == 'literate-inputs':
+                    subprocess.run(['tar', '--zstd', '-cf', destination / 'literate-inputs.tar.zst',
+                                    '-C', tmp / 'inputs', '.'], check=True)
+                    return
+                i = name[-1]
+                shard = (tmp if packed else destination) / f'shard-{i}'
+                shard.mkdir()
+                (shard / 'proof').write_text(i)
+                if packed:
+                    subprocess.run(['tar', '-I', 'zstd -T2 -9', '-cf', destination / f'shard-{i}.tar.zst',
+                                    '-C', shard, '.'], check=True)
+            gh.download.side_effect = download
+            restored = deploy.restore_raw(self.root, plan, gh, tmp / f'restored-{packed}')
+            self.assertEqual((restored / 'index.html').read_text(), '0123')
+            self.assertEqual(deploy.raw_provenance(self.root, restored, self.base),
+                             {'compiled_sha': compiled, 'raw_sha': self.base})
 
     def test_config_refresh_selects_compiled_inputs_without_site_or_raw(self):
         self.write('literate.toml', 'hide_commands = []')
@@ -521,6 +690,8 @@ class DeployTests(unittest.TestCase):
         workflow = Path(deploy.__file__).resolve().parents[1] / deploy.WORKFLOW
         self.assertEqual(hashlib.sha256(workflow.read_bytes()).hexdigest(),
                          deploy.AUDITED_RENDER_WORKFLOW)
+        self.assertIn((deploy.RELEASE_22_WORKFLOW, deploy.PACKAGING_WORKFLOW),
+                      deploy.AUDITED_WORKFLOW_MIGRATIONS)
 
     def test_raw_provenance_keeps_original_compilation_and_render_revisions(self):
         import json

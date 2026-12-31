@@ -27,9 +27,10 @@ from scripts.generate_sitemap import (
     render_sitemap,
 )
 from scripts.optimize_literate_html import (
-    VERSO_HOVER_SCRIPT_RE, iter_html_files, optimize_file, reserve_code_heights,
+    READER_PARENT_ROUTES, VERSO_HOVER_SCRIPT_RE, iter_html_files, optimize_file, reserve_code_heights,
 )
 from scripts.inline_chapter_sections import compose_chapter_pages
+from scripts.literate_navigation import SidebarCache
 from scripts.reader_layout import reader_chrome, canonical_section_title
 from scripts.prepare_search_assets import prepare_search_assets, search_stylesheet
 from scripts.book_presentation import book_metadata, present_book
@@ -74,6 +75,8 @@ def prepare_hover_assets(site: Path) -> None:
 INERT_TOKEN = re.compile(
     r'<span class="(?:punctuation (?:bracket|operator|separator)|built-in delim) token">([^<>]*)</span>')
 VERSO_STYLE = re.compile(r'<style>(\s*\.hl\.lean\s*\{.*?)</style>', re.S)
+VERSO_MESSAGE = re.compile(r'<code class="verso-message [^"]+">.*?</code>', re.S)
+MESSAGE_TEXT = re.compile(r'(?:<span class="text">[^<>]*</span>){2,}')
 
 
 def share_stylesheet(text: str, site: Path) -> str:
@@ -97,6 +100,12 @@ def share_stylesheet(text: str, site: Path) -> str:
 
 def prepare_reader_html(text: str) -> str:
     """Trim inert markup before combining sections into the long chapter pages."""
+    def compact_message(match: re.Match[str]) -> str:
+        # Lean emits a separate text span for each fragment, including blank
+        # strings. Keep highlighting, line breaks and the whole diagnostic.
+        return MESSAGE_TEXT.sub(
+            lambda run: run[0].replace('</span><span class="text">', ''), match[0])
+
     def compact_block(match: re.Match[str]) -> str:
         block = match.group()
         if 'class="has-info' in block or '<script' in block or '<style' in block:
@@ -115,6 +124,7 @@ def prepare_reader_html(text: str) -> str:
             raise ValueError("Verso hover bootstrap changed")
         for name in HOVER_LIBRARIES:
             text = text.replace(f'<script src="{name}" defer="defer"></script>', '')
+    text = VERSO_MESSAGE.sub(compact_message, text)
     return reserve_code_heights(LEAN_BLOCK.sub(compact_block, search_stylesheet(text)))
 
 
@@ -171,6 +181,7 @@ def prepare_site(
 
     html_files = list(iter_html_files([destination]))
     optimized_pages = 0
+    sidebar_cache = SidebarCache(READER_PARENT_ROUTES)
     for html_file in html_files:
         canonical_url = (
             None
@@ -181,6 +192,7 @@ def prepare_site(
             html_file,
             strip_attrs_min_bytes,
             canonical_url=canonical_url,
+            sidebar_cache=sidebar_cache,
         ).changed:
             optimized_pages += 1
         route = html_file.relative_to(destination).as_posix()

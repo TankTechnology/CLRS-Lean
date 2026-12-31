@@ -49,16 +49,17 @@ def cover_art() -> str:
 def cover(heading: str) -> str:
     return (
         '<header class="clrs-book-cover"><div class="clrs-cover-copy">'
-        '<p class="clrs-book-eyebrow">An open formalization · CLRS, fourth edition</p>'
+        '<p class="clrs-book-eyebrow">An open formalization&nbsp;· CLRS, fourth edition</p>'
         f'{heading}<p class="clrs-cover-deck">Algorithms you can read.<br>Proofs Lean can check.</p>'
         '<p class="clrs-cover-description">Explore selected algorithms, their definitions '
         'and machine-checked proofs, chapter by chapter.</p>'
-        '<div class="clrs-book-actions">'
+        '<nav class="clrs-book-actions" aria-label="Start reading">'
         f'<a class="clrs-book-primary" href="{CONTENTS}">Open the book <span aria-hidden="true">↗</span></a>'
-        '<a href="experiments/">Explore experiments</a>'
-        '<a href="CLRSLean/Status/#proof-index">Browse the proof index</a></div>'
+        '<span class="clrs-book-links"><a href="experiments/">Explore experiments</a>'
+        '<a href="CLRSLean/Status/#proof-index">Browse the proof index</a></span></nav>'
+        f'</div>{cover_art()}'
         '<p class="clrs-cover-edition">35 chapter guides <span aria-hidden="true">/</span> Lean 4</p>'
-        '</div>' + cover_art() + '</header>'
+        '</header>'
     )
 
 

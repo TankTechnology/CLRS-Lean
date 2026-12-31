@@ -54,6 +54,15 @@ def check_budget(label: str, files: list[Path], kib: int) -> list[str]:
     return []
 
 
+def check_chapter_budget(label: str, path: Path) -> list[str]:
+    """Bound both transfer size and the HTML the browser must parse."""
+    errors = check_budget(label, [path], 512)
+    size = path.stat().st_size
+    if size > 10 * 1024 * 1024:
+        errors.append(f'{label}: {size} uncompressed HTML bytes exceeds 10 MiB budget')
+    return errors
+
+
 def check_reader_assets(site: Path) -> list[str]:
     assets = [*site.glob('clrs-*.js'), *site.glob('clrs-*.css')]
     errors = check_budget('reader scripts and styles', assets, 48)
@@ -110,7 +119,7 @@ def check_reader_site(site: Path) -> list[str]:
             errors.append(f'{module}: missing chapter page')
             continue
         text = path.read_text()
-        errors.extend(check_budget(module, [path], 1024))
+        errors.extend(check_chapter_budget(module, path))
         if 'src="clrs-progress.js"' not in text:
             errors.append(f'{module}: missing chapter progress script')
         if 'class="clrs-book-pagination"' not in text:

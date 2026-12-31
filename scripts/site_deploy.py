@@ -23,20 +23,24 @@ AUDITED_WORKFLOW_MIGRATION = (
     'e9bebfee64683d5e1fb2a904f03d60238723e484065ebe905ffcde266c0c5bd5',
 )
 PRE_PIN_RENDER_WORKFLOW = '60d03b3aa26587b7a54ee9d25e03eb3e242668f07567c54364ecb6f03d3c9802'
+# The migration from 445584c6 updates packaging, retention, cache storage and job permissions.
+# The Lean producer, patch set, rendering commands and validation gates are unchanged.
+RELEASE_22_WORKFLOW = '632ba581d1755b78956ee557e3d86eae082e28dac05eccf4f1c614c5437252d5'
+PACKAGING_WORKFLOW = 'caa7c275d4fbb06ed1fb7d8c414de27a513cbd958e63b0063ae1fd291597c6b1'
+AUDITED_RENDER_WORKFLOW = PACKAGING_WORKFLOW
 AUDITED_WORKFLOW_MIGRATIONS = {
     AUDITED_WORKFLOW_MIGRATION,
     (AUDITED_WORKFLOW_MIGRATION[0], PRE_PIN_RENDER_WORKFLOW),
     (AUDITED_WORKFLOW_MIGRATION[1], PRE_PIN_RENDER_WORKFLOW),
+    (RELEASE_22_WORKFLOW, PACKAGING_WORKFLOW),
 }
-# The experiment verification steps require a full build before any reuse.
-AUDITED_RENDER_WORKFLOW = '632ba581d1755b78956ee557e3d86eae082e28dac05eccf4f1c614c5437252d5'
 PRESENTATION = {
     'book_presentation.py', 'prepare_literate_site.py', 'optimize_literate_html.py',
     'reader_layout.py', 'inline_chapter_sections.py', 'literate_navigation.py',
     'reader_implementation.py', 'proof_index.py', 'experiment_pages.py',
     'prepare_search_assets.py', 'search_categories.py', 'generate_sitemap.py',
 }
-BENIGN_SCRIPTS = {'check_repository.py', 'check_reader_site.py', 'audit_reader_book.py',
+BENIGN_SCRIPTS = {'check_repository.py', 'check_reader_site.py', 'audit_reader_book.py', 'check_storage.py',
                   'smoke_reader_site.py', 'smoke_reader_book.py', 'site_deploy.py'}
 BENIGN_FILES = {'README.md', 'CLAUDE.md', '.gitignore', 'pyproject.toml', 'uv.lock'}
 RANK = {'assets': 0, 'presentation': 1, 'render': 2, 'full': 3}
@@ -187,7 +191,17 @@ def compiled_cache_keys(root, caches, sha):
     keys = {record['key'] for record in caches
             if record.get('ref') == 'refs/heads/main' and isinstance(record.get('key'), str)
             and isinstance(record.get('size_in_bytes'), int) and record['size_in_bytes'] > 0}
-    suffix = f'Linux-X64-{cache_fingerprint(root, sha)}-{sha}'
+    platform = f'Linux-X64-{cache_fingerprint(root, sha)}'
+    # Each revision-specific JSON key names the exact executable used for that build.
+    # Prefer complete pairs. Never mix a renderer from one format with JSON from another.
+    for key in sorted(keys):
+        match = re.fullmatch(rf'verso-literate-{platform}-sha256-([0-9a-f]{{64}})-{sha}', key)
+        if match:
+            renderer = f'verso-renderer-{platform}-sha256-{match[1]}'
+            if renderer in keys:
+                return {'lake_cache_key': renderer, 'literate_cache_key': key}
+    # CLRS-Lean 2.2 used the revision for both cache keys.
+    suffix = f'{platform}-{sha}'
     expected = {'lake_cache_key': f'verso-renderer-{suffix}',
                 'literate_cache_key': f'verso-literate-{suffix}'}
     return expected if keys.issuperset(expected.values()) else None
@@ -236,6 +250,9 @@ def create_plan(root, requested, github):
             return plan
     if plan and plan['mode'] == 'assets':
         return plan
+    if raw:
+        return dict(mode='presentation', head_sha=head, **raw,
+                    reason=f'Reassemble verified raw pages from main run {raw["raw_run_id"]}')
     if render:
         return render
     # The cache API is only necessary when all compatible archives have expired.
@@ -275,6 +292,21 @@ def safe_extract(archive, destination):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with tar.extractfile(member) as source, target.open('wb') as output:
                     shutil.copyfileobj(source, output)
+
+
+def extract_snapshot(download, name, destination):
+    """Read one zstd tar or a previous gzip tar. Never fall back after a corrupt download."""
+    compressed = download / f'{name}.tar.zst'
+    legacy = download / f'{name}.tar.gz'
+    if compressed.is_symlink() or legacy.is_symlink() or compressed.is_file() == legacy.is_file():
+        raise DeployError(f'Expected exactly one regular {name} archive')
+    if legacy.is_file():
+        safe_extract(legacy, destination)
+    else:
+        with tempfile.TemporaryDirectory(prefix='unpack-') as directory:
+            archive = Path(directory) / 'payload.tar'
+            command(['zstd', '-q', '-d', str(compressed), '-o', str(archive)])
+            safe_extract(archive, destination)
 
 
 def owned_assets(root, revision):
@@ -340,7 +372,7 @@ def restore_raw(root, plan, github, temp):
     if fmt == 'raw':
         download = temp / 'raw-download'
         github.download(run_id, 'literate-raw', download)
-        safe_extract(download / 'raw.tar.gz', raw)
+        extract_snapshot(download, 'raw', raw)
     else:
         download = temp / 'inputs-download'
         github.download(run_id, 'literate-inputs', download)
@@ -348,12 +380,22 @@ def restore_raw(root, plan, github, temp):
         command(['zstd', '-d', '-f', str(download / 'literate-inputs.tar.zst'), '-o', str(tar_path)])
         inputs = temp / 'inputs'
         safe_extract(tar_path, inputs)
-        shards = temp / 'shards'
+        shards = []
         for i in range(4):
-            github.download(run_id, f'literate-shard-{i}', shards)
+            download = temp / f'shard-download-{i}'
+            github.download(run_id, f'literate-shard-{i}', download)
+            shard = download / f'shard-{i}'
+            if shard.is_symlink() or (shard.is_dir() and (download / f'shard-{i}.tar.zst').exists()):
+                raise DeployError(f'Unexpected or ambiguous shard {i}')
+            if not shard.is_dir():
+                extract_snapshot(download, f'shard-{i}', shard)
+            shards.append(str(shard))
         command([sys.executable, str(root / 'scripts/merge_literate_shards.py'),
-                 str(inputs / '.lake/build/literate-shards/manifest.json'), str(raw),
-                 *(str(shards / f'shard-{i}') for i in range(4))], root)
+                 str(inputs / '.lake/build/literate-shards/manifest.json'), str(raw), *shards], root)
+        revision = inputs / INPUT_REVISION
+        if revision.is_file():
+            (raw / RAW_PROVENANCE).write_text(json.dumps(
+                dict(raw_sha=plan['raw_sha'], compiled_sha=revision.read_text().strip())) + '\n')
     return raw
 
 
@@ -408,6 +450,13 @@ def restore_inputs(root, plan, github, temp):
             if os.environ.get(env) != plan[key]:
                 raise DeployError('Compiled cache refresh requires exact CI cache restoration')
         validate_cached_inputs(root)
+        if '-sha256-' in keys['lake_cache_key']:
+            digest = hashlib.sha256()
+            with (root / RENDERER).open('rb') as binary:
+                for chunk in iter(lambda: binary.read(1024 * 1024), b''):
+                    digest.update(chunk)
+            if digest.hexdigest() != keys['lake_cache_key'].rsplit('-', 1)[1]:
+                raise DeployError('Cached renderer digest differs from the compiled JSON key')
         inputs = temp / 'inputs'
         for relative in ('.lake/build/literate', RENDERER):
             source, destination = root / relative, inputs / relative
@@ -468,7 +517,7 @@ def prepare_inputs(root, plan, output, github):
         inputs, compiled = restore_inputs(root, plan, github, Path(directory))
         plan_inputs(root, inputs, portable=True)
         output.parent.mkdir(parents=True, exist_ok=True)
-        command(['tar', '--zstd', '-cf', str(output), '-C', str(inputs),
+        command(['tar', '-I', 'zstd -T2 -9', '-cf', str(output), '-C', str(inputs),
                  '.lake/build/literate', INPUT_REVISION, RENDERER,
                  '.lake/build/literate-module-map', '.lake/build/literate-shards'])
     print(f'Prepared four shards from compiled revision {compiled} without Lean')
@@ -552,13 +601,21 @@ def refresh(root, plan, site, github, raw_output=None, inputs_output=None):
         raw = None
         if plan['mode'] == 'render':
             raw, record = render_inputs(root, plan, github, temp, inputs_output)
+        elif plan['mode'] == 'presentation':
+            # Assembly completely replaces the prepared tree. Download only its raw source.
+            raw = restore_raw(root, plan, github, temp)
+            record = raw_provenance(root, raw, plan['raw_sha'])
+            (raw / RAW_PROVENANCE).write_text(json.dumps(record) + '\n')
         else:
             artifacts = validate_plan_run(root, plan, 'baseline', github)
             name = plan.get('site_artifact')
             if name not in {'reader-site', 'github-pages'} or name not in artifacts:
                 raise DeployError('Site artifact missing or expired')
             github.download(plan['baseline_run_id'], name, download)
-            safe_extract(download / ('site.tar.gz' if name == 'reader-site' else 'artifact.tar'), staged)
+            if name == 'reader-site':
+                extract_snapshot(download, 'site', staged)
+            else:
+                safe_extract(download / 'artifact.tar', staged)
             revision = staged / 'revision.txt'
             if not revision.is_file() or revision.read_text().strip() != plan['baseline_sha']:
                 raise DeployError('Site artifact revision does not match trusted baseline SHA')
@@ -568,11 +625,9 @@ def refresh(root, plan, site, github, raw_output=None, inputs_output=None):
             compiled = compiled_revision.read_text().strip() if compiled_revision.is_file() else content
             record = dict(raw_sha=checked_revision(root, content, 'presentation', 'content'),
                           compiled_sha=checked_revision(root, compiled, 'render', 'compiled'))
-            if plan['mode'] == 'presentation' or (raw_output and name == 'github-pages' and plan.get('raw_run_id')):
+            if raw_output and name == 'github-pages' and plan.get('raw_run_id'):
                 raw = restore_raw(root, plan, github, temp)
                 raw_record = raw_provenance(root, raw, plan['raw_sha'])
-                if plan['mode'] == 'presentation':
-                    record = raw_record
                 (raw / RAW_PROVENANCE).write_text(json.dumps(raw_record) + '\n')
         if plan['mode'] in {'presentation', 'render'}:
             command([sys.executable, str(root / 'scripts/prepare_literate_site.py'), str(raw), str(staged)], root)

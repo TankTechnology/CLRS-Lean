@@ -32,6 +32,38 @@ class OptimizeLiterateHtmlTests(unittest.TestCase):
         self.assertEqual(expected, actual)
         self.assertEqual(actual, optimizer.reserve_code_heights(actual))
 
+    def test_compaction_preserves_pairing_across_commands_in_one_box(self):
+        pair = '<span class="punctuation bracket token" data-binding="kw-occ-pair">'
+        single = '<span class="built-in delim token" data-binding="kw-occ-single">&lt;</span>'
+        command = '<span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.def-3">def</span>'
+        body = (f'<code class="hl lean block">{command}{pair}(</span>{single}</code>'
+                f'<code class="hl lean block">{pair})</span></code>')
+        actual = optimizer.reserve_code_heights(f'<div class="code-box">{body}</div>')
+        expected = body.replace(single, '&lt;').replace('kw-occ-pair', 'k:1')
+        self.assertIn(expected, actual)
+        self.assertEqual(actual, optimizer.reserve_code_heights(actual))
+
+    def test_compaction_preserves_rich_groups_literals_and_unfamiliar_keys(self):
+        plain = '<span class="punctuation bracket token" data-binding="kw-occ-a">(</span>'
+        rich = plain.replace('">(', '" id="p" data-verso-hover="4">)')
+        literal = ' data-binding="kw-occ-string"'
+        keyword = '<span class="keyword token" data-binding="kw-occ-b">by</span>'
+        for body in (plain + rich, literal, keyword + '<span data-binding="k:0">x</span>',
+                     '<span class="wildcard token" aria-label="anonymous">_</span>'):
+            with self.subTest(body=body):
+                self.assertEqual(body, optimizer.compact_lean_box(body))
+
+    def test_only_plain_references_merge_into_their_link(self):
+        link = '<a href="A/#a" title="Definition of A.a"'
+        token = 'class="const token" data-binding="const-A.a" data-verso-hover="17"'
+        ref = f'{link}><span {token}>a&amp;b</span></a>'
+        self.assertEqual(optimizer.compact_lean_box(ref), f'{link} {token}>a&amp;b</a>')
+        for other in (ref.replace('<span ', '<span id="a" '),
+                      ref.replace('Definition of', 'Other'),
+                      ref.replace('a&amp;b', '<span>a</span>')):
+            with self.subTest(other=other):
+                self.assertEqual(other, optimizer.compact_lean_box(other))
+
     def test_unpredictable_box_layouts_keep_native_rendering(self) -> None:
         code = '<code class="hl lean block">def x := 1</code>'
         for body in (

@@ -12,8 +12,6 @@ on:
 permissions:
   contents: read
   actions: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -109,7 +107,9 @@ jobs:
         id: cache-identity
         run: |
           fingerprint=$(python3 scripts/site_deploy.py cache-key)
+          renderer=$(sha256sum "$VERSO_EXE")
           echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+          echo "renderer=${renderer%% *}" >> "$GITHUB_OUTPUT"
 
       - name: Restore CLRSLean build cache
         if: needs.plan.outputs.mode == 'full'
@@ -133,7 +133,7 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: .lake/build/literate
-          key: verso-literate-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
+          key: verso-literate-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-sha256-${{ steps.cache-identity.outputs.renderer }}-${{ github.sha }}
           restore-keys: |
             verso-literate-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-
 
@@ -168,21 +168,21 @@ jobs:
         with:
           lookup-only: true
           path: ${{ env.VERSO_EXE }}
-          key: verso-renderer-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
+          key: verso-renderer-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-sha256-${{ steps.cache-identity.outputs.renderer }}
 
       - name: Cache only the renderer for exact compiled input recovery
         if: needs.plan.outputs.mode == 'full' && steps.lookup-renderer.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
         with:
           path: ${{ env.VERSO_EXE }}
-          key: verso-renderer-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
+          key: verso-renderer-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-sha256-${{ steps.cache-identity.outputs.renderer }}
 
       - name: Save Verso literate JSON cache
         if: needs.plan.outputs.mode == 'full' && steps.restore-verso-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
         with:
           path: .lake/build/literate
-          key: verso-literate-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-${{ github.sha }}
+          key: verso-literate-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-identity.outputs.fingerprint }}-sha256-${{ steps.cache-identity.outputs.renderer }}-${{ github.sha }}
 
       - name: Save CLRSLean build cache
         if: needs.plan.outputs.mode == 'full' && steps.restore-build-cache.outputs.cache-hit != 'true'
@@ -201,7 +201,7 @@ jobs:
         if: needs.plan.outputs.mode == 'full'
         run: |
           git rev-parse HEAD > .lake/build/compiled-revision.txt
-          tar --zstd -cf literate-inputs.tar.zst \
+          tar -I 'zstd -T2 -9' -cf literate-inputs.tar.zst \
             .lake/build/compiled-revision.txt \
             .lake/build/literate \
             "$MODULE_MAP" \
@@ -249,7 +249,7 @@ jobs:
           path: literate-inputs.tar.zst
           compression-level: 0
           if-no-files-found: error
-          retention-days: 14
+          retention-days: ${{ needs.plan.outputs.mode == 'render' && needs.plan.outputs.inputs_source != 'cache' && 1 || 14 }}
 
   render:
     needs: [plan, prepare]
@@ -281,10 +281,16 @@ jobs:
             --shard-index "${{ matrix.shard }}" \
             --output "shard-output/shard-${{ matrix.shard }}"
 
+      - name: Pack the complete shard as one compressed stream
+        run: |
+          tar -I 'zstd -T2 -9' -cf "shard-${{ matrix.shard }}.tar.zst" \
+            -C "shard-output/shard-${{ matrix.shard }}" .
+
       - uses: actions/upload-artifact@v4
         with:
           name: literate-shard-${{ matrix.shard }}
-          path: shard-output
+          path: shard-${{ matrix.shard }}.tar.zst
+          compression-level: 0
           if-no-files-found: error
           retention-days: 1
 
@@ -310,6 +316,10 @@ jobs:
 
       - name: Validate and atomically merge shards
         run: |
+          for shard in 0 1 2 3; do
+            mkdir "shard-output/shard-$shard"
+            tar --zstd -xf "shard-output/shard-$shard.tar.zst" -C "shard-output/shard-$shard"
+          done
           python3 scripts/merge_literate_shards.py \
             "$SHARD_PLAN/manifest.json" \
             .lake/build/literate-html-merged \
@@ -354,21 +364,21 @@ jobs:
       - name: Pack reusable website artifacts
         run: |
           python3 scripts/check_storage.py --site _site
-          tar -czf site.tar.gz -C _site .
-          tar -czf raw.tar.gz -C .lake/build/literate-html-merged .
-          stat --format="%s bytes %n" site.tar.gz raw.tar.gz
+          tar -I 'zstd -T2 -9' -cf site.tar.zst -C _site .
+          tar -I 'zstd -T2 -9' -cf raw.tar.zst -C .lake/build/literate-html-merged .
+          stat --format="%s bytes %n" site.tar.zst raw.tar.zst
 
       - uses: actions/upload-artifact@v4
         with:
           name: reader-site
-          path: site.tar.gz
+          path: site.tar.zst
           compression-level: 0
           retention-days: 30
 
       - uses: actions/upload-artifact@v4
         with:
           name: literate-raw
-          path: raw.tar.gz
+          path: raw.tar.zst
           compression-level: 0
           retention-days: 14
 
@@ -396,7 +406,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/site_deploy.py refresh --plan plan.json \
-            --site _site --raw-output raw.tar.gz --inputs-output literate-inputs.tar.zst
+            --site _site
           python3 scripts/check_literate_rendering.py _site
           python3 scripts/check_reader_site.py _site
 
@@ -411,39 +421,24 @@ jobs:
           python3 scripts/smoke_reader_book.py --base-url http://127.0.0.1:8765/
           python3 scripts/smoke_experiments.py --base-url http://127.0.0.1:8765/
 
-      - name: Record and pack verified website
+      - name: Record and check verified website
         run: |
           git rev-parse HEAD > _site/revision.txt
           python3 scripts/check_storage.py --site _site
-          tar -czf site.tar.gz -C _site .
-          for archive in site.tar.gz raw.tar.gz literate-inputs.tar.zst; do
-            if test -f "$archive"; then
-              stat --format="%s bytes %n" "$archive"
-            fi
-          done
+
+      - name: Pack a new reader baseline only when HTML has changed
+        if: needs.plan.outputs.mode == 'presentation'
+        run: |
+          tar -I 'zstd -T2 -9' -cf site.tar.zst -C _site .
+          stat --format="%s bytes %n" site.tar.zst
 
       - uses: actions/upload-artifact@v4
+        if: needs.plan.outputs.mode == 'presentation'
         with:
           name: reader-site
-          path: site.tar.gz
+          path: site.tar.zst
           compression-level: 0
           retention-days: 30
-
-      - uses: actions/upload-artifact@v4
-        if: hashFiles('raw.tar.gz') != ''
-        with:
-          name: literate-raw
-          path: raw.tar.gz
-          compression-level: 0
-          retention-days: 14
-
-      - uses: actions/upload-artifact@v4
-        if: hashFiles('literate-inputs.tar.zst') != ''
-        with:
-          name: literate-inputs
-          path: literate-inputs.tar.zst
-          compression-level: 0
-          retention-days: 14
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -451,6 +446,11 @@ jobs:
           retention-days: 1
 
   deploy:
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
     needs: [merge, refresh]
     if: >-
       always() && !cancelled() && github.ref == 'refs/heads/main' &&

@@ -23,7 +23,15 @@
       const copy = command.cloneNode(true);
       for (const note of copy.querySelectorAll('.hover-container, .hover-info')) note.remove();
       for (const wrapper of copy.querySelectorAll('a, .has-info')) {
-        wrapper.replaceWith(...wrapper.childNodes);
+        if (wrapper.matches('a.const.token')) {
+          // Compact references carry their highlighting on the link itself.
+          const token = document.createElement('span');
+          token.className = 'const token';
+          token.append(...wrapper.childNodes);
+          wrapper.replaceWith(token);
+        } else {
+          wrapper.replaceWith(...wrapper.childNodes);
+        }
       }
       for (const token of copy.querySelectorAll('[id], [data-binding], [data-verso-hover], .binding-hl')) {
         if (selected && token.id === selected.id) token.classList.add('clrs-code-selected');

@@ -78,6 +78,15 @@ class PrepareLiterateSiteTests(unittest.TestCase):
         actual = preparer.prepare_reader_html(other + block + token + space + '</code>')
         self.assertEqual(actual, other + block + token + '  \n\t</code>')
 
+    def test_only_adjacent_plain_diagnostic_fragments_share_a_span(self):
+        prepare = load_preparer().prepare_reader_html
+        first = '<span class="text">use &lt;</span><span class="text">\n</span>'
+        marked = '<span class="text" id="anchor">marked</span><span class="text">end</span>'
+        message = '<code class="verso-message warning">' + first + marked + '</code>'
+        result = prepare(first + message)
+        self.assertEqual(result, first + message.replace(first, '<span class="text">use &lt;\n</span>'))
+        self.assertEqual(result, prepare(result))
+
     def test_share_only_identical_self_contained_code_styles(self):
         preparer = load_preparer()
         rules = ".hl.lean { color: green }"

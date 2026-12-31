@@ -1,13 +1,14 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.literate_navigation import is_reader_sidebar_module, prune_reader_sidebar
+from scripts.literate_navigation import SidebarCache, is_reader_sidebar_module, prune_reader_sidebar
 
 
 MODULE_TREE = """<nav class="module-tree">
@@ -76,6 +77,59 @@ class ReaderSidebarModuleTests(unittest.TestCase):
         self.assertFalse(is_reader_sidebar_module("Other.Root"))
         self.assertFalse(is_reader_sidebar_module("CLRSLean.Chapter_22.Helper"))
         self.assertFalse(is_reader_sidebar_module("CLRSLean.NotAReaderPage"))
+
+
+class SidebarCacheTests(unittest.TestCase):
+    chapter = "CLRSLean.FourthEdition.Chapter_07"
+    section = chapter + ".Section_07_1_Description_Of_Quicksort"
+
+    def page(self, current, opens=0):
+        def entry(module, kind="leaf"):
+            title = module.rsplit(".", 1)[-1]
+            anchor = f'<a href="{module.replace(".", "/")}/" title="{module}" class="custom-title">{title}</a>'
+            if kind == "summary":
+                attr = ' class="current"' if module == current else ""
+                return f'<summary{attr}>{anchor}</summary>'
+            attr = " current" if module == current else ""
+            return f'<div class="{kind}{attr}">\n  {anchor}</div>'
+
+        nav = (
+            '<nav class="module-tree" aria-label="Module navigation">'
+            + entry("CLRSLean", "nav-title")
+            + "<details>" + entry("CLRSLean.FourthEdition", "summary")
+            + "<details>" + entry(self.chapter, "summary")
+            + "<details>" + entry(self.section, "summary")
+            + entry(self.section + ".Proof") + entry(self.section + ".Proof2")
+            + "</details></details></details>"
+            + entry("CLRSLean.Chapter_07") + entry("CLRSLean.Status")
+            + "</nav>"
+        )
+        return "<html>" + nav.replace("<details>", '<details open="">', opens) + f"<main>{current}</main></html>"
+
+    def test_reuses_only_the_navigation_and_restores_each_current_target(self):
+        routes = {"CLRSLean.Chapter_07": self.chapter}
+        cache = SidebarCache(routes)
+        for name in ("CLRSLean", "CLRSLean.FourthEdition", self.chapter,
+                     self.section, "CLRSLean.Chapter_07", "CLRSLean.Status"):
+            page = self.page(name, 2)
+            self.assertEqual(cache.prune(page), prune_reader_sidebar(page, routes))
+        first = self.page(self.section + ".Proof", 3)
+        second = self.page(self.section + ".Proof2", 1)
+        with patch("scripts.literate_navigation.prune_reader_sidebar", wraps=prune_reader_sidebar) as prune:
+            self.assertEqual(cache.prune(first), prune_reader_sidebar(first, routes))
+            self.assertEqual(cache.prune(second), prune_reader_sidebar(second, routes))
+            self.assertEqual(prune.call_count, 1)
+
+    def test_template_changes_and_unrecognized_markup_do_not_share_results(self):
+        cache = SidebarCache()
+        source = self.page(self.chapter, 2)
+        cache.prune(source)
+        for page in (source.replace(">Status</a>", ">New title</a>"),
+                     source.replace('open=""', "open"),
+                     source.replace('class="leaf"', 'class="leaf current"', 1),
+                     source.replace('<summary>', '<summary data-extra="x">'),
+                     MODULE_TREE, "<p>No navigation</p>"):
+            self.assertEqual(cache.prune(page), prune_reader_sidebar(page))
 
 
 class ReaderSidebarRewriteTests(unittest.TestCase):

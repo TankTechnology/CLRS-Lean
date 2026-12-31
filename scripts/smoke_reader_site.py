@@ -30,6 +30,31 @@ def check_hover(page: Page) -> None:
     page.keyboard.press('Escape')
     popup.wait_for(state='hidden')
     page.mouse.move(0, 0)
+    # The definition link itself now carries the token. Keyboard focus must
+    # still open its documentation and the reader must keep the same source.
+    ref = page.locator('main .code-box a.const.token[data-verso-hover]').first
+    ref.scroll_into_view_if_needed()
+    ref.focus()
+    popup.wait_for(state='visible')
+    assert popup.inner_text().strip() and 'unavailable' not in popup.inner_text()
+    page.keyboard.press('Escape')
+    popup.wait_for(state='hidden')
+    box = ref.locator('xpath=ancestor::div[@class="code-box"][1]')
+    source = box.locator(':scope > code.hl.lean.block').all_text_contents()
+    box.locator('.clrs-code-expand').click()
+    view = page.locator('dialog[open] .clrs-code-view')
+    assert view.text_content() == ''.join(
+        s if i == len(source) - 1 or s.endswith('\n') else s + '\n' for i, s in enumerate(source))
+    assert view.locator('span.const.token').count()
+    assert not view.locator('a, [data-binding], [data-verso-hover]').count()
+    page.keyboard.press('Escape')
+    pair = page.locator('main .code-box .punctuation[data-binding^="k:"]').first
+    pair.hover()
+    assert pair.evaluate("""token => {
+        const group = token.closest('.code-box').querySelectorAll('.binding-hl');
+        return group.length >= 2 && [...group].every(t => t.dataset.binding === token.dataset.binding);
+    }""")
+    page.mouse.move(0, 0)
     check_reading_requests(page)
 
 
@@ -54,6 +79,45 @@ def check_header(page: Page, *, javascript: bool = True) -> None:
         }""")
         assert metrics['crumbs'] and metrics['overlap'] <= 1 and metrics['overflow'] <= 1, (where, metrics)
     page.set_viewport_size(viewport)
+
+
+def check_cover_links(page: Page, base: str, screenshots: Path | None = None) -> None:
+    """Check the first screen before Playwright can scroll any link into view."""
+    actions = page.locator('.clrs-book-cover .clrs-book-actions a')
+    destinations = ['CLRSLean/FourthEdition/', 'experiments/', 'CLRSLean/Status/#proof-index']
+    expected = [base + route for route in destinations]
+    original = page.viewport_size
+    try:
+        for width, height in ((1440, 900), (1366, 768), (1280, 720), (1024, 768),
+                              (390, 844), (375, 667), (320, 480)):
+            page.set_viewport_size({'width': width, 'height': height})
+            where = f'{page.url} at {width}x{height}'
+            metrics = actions.evaluate_all("""links => {
+                const reader = document.querySelector('main .content-wrapper > .code-content');
+                const root = document.documentElement;
+                return {
+                    overflow: Math.max(root.scrollWidth - innerWidth, reader.scrollWidth - reader.clientWidth),
+                    links: links.map(a => {
+                        const b = a.getBoundingClientRect();
+                        const hit = document.elementFromPoint(b.left + b.width/2, b.top + b.height/2);
+                        return {
+                            href: a.href, width: b.width, height: b.height,
+                            inside: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight,
+                            reachable: hit?.closest('a') === a,
+                        };
+                    }),
+                };
+            }""")
+            assert metrics['overflow'] <= 1, (where, metrics)
+            assert [link['href'] for link in metrics['links']] == expected, (where, metrics)
+            for link in metrics['links']:
+                assert link['width'] >= 44 and link['height'] >= 44, (where, link)
+                assert link['inside'] and link['reachable'], (where, link)
+            if screenshots and width in (1440, 390):
+                name = 'home-desktop.png' if width == 1440 else 'home-mobile.png'
+                page.screenshot(path=str(screenshots / name))
+    finally:
+        page.set_viewport_size(original)
 
 
 def check_resume(page: Page, base: str, url: str, screenshots: Path) -> None:
@@ -173,7 +237,7 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         for n in range(1, 36):
             link = page.locator(f'.module-tree a[title="CLRSLean.FourthEdition.Chapter_{n:02d}"]')
             assert link.count() == 1 and link.is_visible(), n
-        page.screenshot(path=str(screenshots / 'home-desktop.png'))
+        check_cover_links(page, base, screenshots)
         page.get_by_role('link', name='Open the book').click()
         page.wait_for_load_state('networkidle')
         assert page.locator('main[data-clrs-book="contents"]').count() == 1
@@ -348,7 +412,7 @@ def run(base: str, browser_path: str | None, screenshots: Path) -> None:
         nojs = offline.new_page()
         nojs.goto(base, wait_until='load')
         assert nojs.locator('.clrs-book-cover img').is_visible()
-        assert nojs.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+        check_cover_links(nojs, base)
         nojs.goto(base + 'CLRSLean/FourthEdition/', wait_until='load')
         assert nojs.locator('main a[href*="/Chapter_"]').count() >= 35
         nojs.goto(url, wait_until='load')

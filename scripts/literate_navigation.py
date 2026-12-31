@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -108,6 +108,7 @@ class SidebarRewrite:
     removed_modules: tuple[str, ...]
     flattened_modules: tuple[str, ...]
     unclassified_hrefs: tuple[str, ...]
+    closed_nav_details: int = 0
 
 
 @dataclass
@@ -129,8 +130,11 @@ class _ModuleTreeParser(HTMLParser):
         super().__init__(convert_charrefs=False)
         self.root = _Element("", [], [])
         self.stack = [self.root]
+        self.open_details = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "details" and any(name == "open" for name, _ in attrs):
+            self.open_details += 1
         element = _Element(tag, attrs, [])
         self.stack[-1].children.append(element)
         if tag.lower() not in VOID_ELEMENTS:
@@ -366,6 +370,7 @@ def prune_reader_sidebar(
     pruner.rewrite_container(nav)
     if pruner.hidden_current_target and not pruner.has_current(nav):
         pruner.mark_current(nav, pruner.hidden_current_target)
+
     def establish_open_state(element: _Element) -> bool:
         current = "current" in _classes(element)
         for child in element.children:
@@ -378,13 +383,94 @@ def prune_reader_sidebar(
         return current
 
     establish_open_state(nav)
-    changed = _render(nav) != match.group(0)
-    if changed:
-        fragment = _render(nav)
+    fragment = _render(nav)
+    if fragment != match.group(0):
         document = f"{document[:match.start()]}{fragment}{document[match.end():]}"
     return SidebarRewrite(
         document,
         tuple(pruner.removed_modules),
         tuple(pruner.flattened_modules),
         tuple(pruner.unclassified_hrefs),
+        parser.open_details,
     )
+
+
+_NAV_START = '<nav class="module-tree" aria-label="Module navigation">'
+_OPEN = '<details open="">'
+_CURRENT = re.compile(
+    r'(?P<owner><div class="(?:leaf|nav-title) current">|<summary class="current">)'
+    r'\s*<a href="CLRSLean/[\w/]*" title="(?P<module>CLRSLean[.\w]*)" class="custom-title">'
+)
+_VERSO_LINK = r'<a href="CLRSLean/[\w/]*" title="CLRSLean[.\w]*" class="custom-title">[^<]*</a>'
+_VERSO_ENTRY = re.compile(
+    rf'<details><summary>(?:{_VERSO_LINK}|[^<]*)</summary>|</details>'
+    rf'|<div class="(?:leaf|nav-title)">\s*{_VERSO_LINK}</div>'
+)
+
+
+def _known_template(template: str) -> bool:
+    """Recognize only the generated title, leaf and summary vocabulary."""
+    body = template[len(_NAV_START):-len("</nav>")]
+    if _VERSO_ENTRY.sub("", body).strip():
+        return False
+    titles = re.findall(r' title="([^"]+)"', body)
+    return len(titles) == len(set(titles))
+
+
+class SidebarCache:
+    """Reuse a single Verso navigation template during one site build.
+
+    Pass the original page to prune() before optimizing the rest of its HTML.
+    The resulting details already have their final open state. Never retain a
+    page body, and never reuse a fragment after the template changes.
+    """
+
+    def __init__(self, reader_parent_routes: dict[str, str] | None = None) -> None:
+        self.routes = dict(reader_parent_routes or {})
+        self._template = ""
+        self._results: dict[tuple[str, str | None], SidebarRewrite] = {}
+
+    def prune(self, document: str) -> SidebarRewrite:
+        """Return the same navigation, counters and audit trail as the full pruner."""
+        start = document.find(_NAV_START)
+        end = document.find("</nav>", start) if start >= 0 else -1
+        if end < 0 or "<nav" in document[:start].lower():
+            return prune_reader_sidebar(document, self.routes)
+        end += len("</nav>")
+        nav = document[start:end]
+        current = _CURRENT.search(nav)
+        if not current:
+            return prune_reader_sidebar(document, self.routes)
+
+        # Verso varies only the active entry and the disclosure state. Keep
+        # everything else, including whitespace, in the exact comparison.
+        owner, module = current.group("owner", "module")
+        plain = owner.replace(' class="current"', '').replace(' current"', '"')
+        template = nav.replace(owner, plain, 1).replace(_OPEN, "<details>")
+        if template != self._template:
+            if not _known_template(template):
+                return prune_reader_sidebar(document, self.routes)
+            self._template = template
+            self._results.clear()
+
+        # Hidden owners are discarded. Their only effect is the visible
+        # parent selected by the pruner. Keep title and visible entries apart.
+        key: tuple[str, str | None]
+        if owner.startswith('<div class="nav-title'):
+            key = ("title", module)
+        elif is_reader_sidebar_module(module):
+            key = (owner, module)
+        else:
+            key = ("hidden", reader_parent_for_module(module, self.routes))
+        result = self._results.get(key)
+        if result is None:
+            result = prune_reader_sidebar(nav, self.routes)
+            # Each visible chapter/section may be selected directly or by
+            # a hidden descendant. Beyond this limit fall back to pruning.
+            if len(self._results) < 320:
+                self._results[key] = result
+        return replace(
+            result,
+            html=document[:start] + result.html + document[end:],
+            closed_nav_details=nav.count(_OPEN),
+        )

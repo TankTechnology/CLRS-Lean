@@ -557,6 +557,11 @@ a {
     padding-right: 36px;
 }
 
+/* Plain punctuation shares the same typeface as the surrounding Lean. */
+.code-box > code.hl.lean.block {
+    font-family: var(--verso-code-font-family);
+}
+
 .imports-list {
     margin-bottom: 24px;
 }
