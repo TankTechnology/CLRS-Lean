@@ -7,7 +7,7 @@ workstream tackles **34 proof goals** that would change what the library can
 certify. A new test alone cannot establish any of those goals.
 
 This is a planning snapshot of commit
-`77c5f7bb4239977f8ad90f1bb09dea13340be5a3`, after the
+`fb54c3e448c88caf083be01aed6fcf3f8711a571`, after the
 [section audit](../section-proof-contracts/results.md). At that point the
 [live registry](../../literate/proof-contracts.csv) contained 174 contracts.
 The [implementation results](results.md) reconcile this snapshot with the
@@ -340,7 +340,7 @@ lake env python3 scripts/check_lean_tests.py --review --prebuilt
 lake env python3 scripts/check_contract_uses.py --jobs 4 --report /tmp/clrs-depth-uses.csv
 lake env python3 scripts/check_lean_tests.py --all --prebuilt
 python3 scripts/check_semantics.py --report /tmp/clrs-depth-semantics.csv
-git diff --check 77c5f7bb4239977f8ad90f1bb09dea13340be5a3 HEAD
+git diff --check fb54c3e448c88caf083be01aed6fcf3f8711a571 HEAD
 ```
 
 ## How the planning snapshot was measured

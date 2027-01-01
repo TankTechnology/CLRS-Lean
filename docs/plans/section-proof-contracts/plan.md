@@ -1,6 +1,6 @@
 # Proof contracts for every main-text section
 
-**Planning baseline** `43a3a83bb79c300ec0562a059a659eace9e3418b` on `codex/whole-book-reader-audit`.
+**Planning baseline** `4fc25d9337c7889cd55302ecfc9ad1f3490bc5a8` on `codex/whole-book-reader-audit`.
 
 **Completed in six batches.** The [results](results.md) cover all 135 theorem-bearing sections of Chapters 2–35. The [live registry](../../literate/proof-contracts.csv) retains all 57 original contracts and includes all [117 planned additions](candidates.csv). The worklist below records the original scope and acceptance criteria.
 
@@ -157,7 +157,7 @@ lake env python3 scripts/check_lean_tests.py --review --prebuilt
 lake env python3 scripts/check_contract_uses.py --jobs 4 --report /tmp/clrs-contract-uses.csv
 lake env python3 scripts/check_lean_tests.py --all --prebuilt
 python3 scripts/check_semantics.py --report /tmp/clrs-contract-semantics.csv
-git diff --check 43a3a83bb79c300ec0562a059a659eace9e3418b HEAD
+git diff --check 4fc25d9337c7889cd55302ecfc9ad1f3490bc5a8 HEAD
 ```
 
 Derive the final counts from actual files. The proposed mapping predicts 92 distinct linked files and 95 files in the review selection, including independent boundary cases. The full suite must still include every standalone test. Reconcile all selected names, owners and type hashes with the baseline. Require zero missing sections, missing planned triples, lost baseline contracts, stale reviews, unreviewed signals or failing tests. Review changed warnings and any new semantic signals individually.

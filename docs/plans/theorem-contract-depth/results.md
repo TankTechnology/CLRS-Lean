@@ -6,8 +6,8 @@ supplemental declarations. All 140 proposed registrations were accepted.
 The three waves of proof work added another 54 contracts. All 34 chapter
 targets have a proof or a composition of existing results and a test.
 
-The implementation revision is `52da7bee121be59c63cc623e854c0e3f7a795223`.
-The [plan](plan.md) was committed in `92a09a4d5a48ec459d869d468c62d582d5bb5396`.
+The implementation revision is `fe4f70da63e21039cc378b80d4c363b0c3a2a195`.
+The [plan](plan.md) was committed in `c361b971ca72a8986d51ebb936326138ecedb35b`.
 Its original tables record the pre-implementation assessment. Chapter 1 is
 expository. This review covers the selected scope of Chapters 2–35.
 

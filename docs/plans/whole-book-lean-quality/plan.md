@@ -1,6 +1,6 @@
 # Whole-book Lean quality plan
 
-**Baseline** `f3471557a7ffc83f7b95b81e60b64b40a8fb5e76` on `codex/whole-book-reader-audit`.
+**Baseline** `169e3ce655e1362385d07fdb5e53218008219c06` on `codex/whole-book-reader-audit`.
 
 **Deliverable** One locally verified revision with a section-by-section account of what the Lean results establish, six strengthened proof families and regression coverage for the public claims. [The worklist](sections.csv) gives each mapped section its own review question. The [completion report](results.md) summarizes the checked results and model limits. Baseline counts remain in the ledger for comparison.
 
@@ -120,7 +120,7 @@ python3 scripts/check_v1_trust_gate.py
 lake env python3 scripts/check_lean_tests.py --review --prebuilt
 lake env python3 scripts/check_lean_tests.py --all --prebuilt
 python3 scripts/check_semantics.py --report /tmp/clrs-lean-quality.csv
-git diff --check f3471557a7ffc83f7b95b81e60b64b40a8fb5e76 HEAD
+git diff --check 169e3ce655e1362385d07fdb5e53218008219c06 HEAD
 ```
 
 Report the exact base and head, full diff, test results, remaining limitations and any work excluded from the claims. If publication is requested, prepare one review package with the exact target repository and branches, PR title and body, intended remote actions and PR state. Wait for explicit approval of that version and those operations before any push or PR action.
