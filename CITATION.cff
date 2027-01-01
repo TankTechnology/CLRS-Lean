@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+type: software
+license: Apache-2.0
+title: CLRS-Lean
+message: >-
+  If you use CLRS-Lean in your research, please cite the software.
+  For reproducibility, also report the Git commit you used.
+authors:
+  - given-names: Anjie
+    family-names: Xu
+    affiliation: Peking University
+  - given-names: Chenye
+    family-names: Zhang
+    affiliation: Peking University
+  - given-names: Boyan
+    family-names: Liu
+    affiliation: Tsinghua University
+date-released: "2026-06-23"
+repository-code: "https://github.com/TankTechnology/CLRS-Lean"
+url: "https://tanktechnology.github.io/CLRS-Lean/"
+abstract: >-
+  CLRS-Lean formalizes selected algorithms from the fourth edition of
+  Introduction to Algorithms in Lean 4. The library connects executable
+  definitions to machine-checked proofs of correctness and complexity bounds.

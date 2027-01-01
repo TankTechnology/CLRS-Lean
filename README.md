@@ -9,6 +9,8 @@ Algorithms*, fourth edition, in Lean 4. The book website connects chapter
 guides to executable definitions, correctness proofs, invariants, and cost
 bounds.
 
+[Cite CLRS-Lean](#citation) · [BibTeX](CITATION.bib) · [License](#license)
+
 The book has 35 chapter guides. Chapter 1 is expository. Chapters 2–35
 account for [1,689 named theorems](docs/clrs-theorems.csv) in the selected
 inventory. The [print audit](docs/audits/printed-coverage.md) places 1,677
@@ -254,6 +256,41 @@ local and GitHub Pages pipeline, rendering checks, and recovery steps.
 For proof development, use the narrow-to-wide loop documented in
 [`docs/workflows/lean-fast-verification.md`](docs/workflows/lean-fast-verification.md)
 before running a full library build.
+
+## Citation
+
+If you use CLRS-Lean in your research, please cite the software. For
+reproducibility, report the Git commit you used and, when discussing a
+specific proof, its fully qualified Lean declaration name.
+
+- **Anjie Xu** and **Chenye Zhang** (Peking University)
+- **Boyan Liu** (Tsinghua University)
+
+[BibTeX file](CITATION.bib) · [Citation metadata](CITATION.cff)
+
+```bibtex
+@misc{xu2026clrslean,
+  author       = {Xu, Anjie and Zhang, Chenye and Liu, Boyan},
+  title        = {{CLRS-Lean}},
+  year         = {2026},
+  howpublished = {Lean 4 proof library, {GitHub} repository {TankTechnology/CLRS-Lean}},
+  url          = {https://github.com/TankTechnology/CLRS-Lean}
+}
+```
+
+## License
+
+We license our original Lean formalizations, tests and build tools under
+the [Apache License, Version 2.0](LICENSE) to the extent we hold the
+rights to do so. See [NOTICE](NOTICE) for attribution.
+
+The textbook *Introduction to Algorithms*, artwork and third-party
+materials are outside this grant. Dependencies retain their own licenses.
+We have yet to confirm Apache-2.0 permission for the contributions from
+`caiwei2026` in [PR #5](https://github.com/TankTechnology/CLRS-Lean/pull/5)
+and the portions of [PR #85](https://github.com/TankTechnology/CLRS-Lean/pull/85)
+incorporated into this repository. Those contributions are excluded from
+this grant pending confirmation.
 
 ## Contribution Contract
 

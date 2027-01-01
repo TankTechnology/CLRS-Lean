@@ -9,6 +9,7 @@ maintained sources behind it.
 | I want to… | Start here |
 | --- | --- |
 | Browse the 35 chapters | [Chapter index](https://tanktechnology.github.io/CLRS-Lean/CLRSLean/FourthEdition/) |
+| Cite the software | [Citation guide](../README.md#citation) · [BibTeX](../CITATION.bib) · [Citation metadata](../CITATION.cff) |
 | Understand what “complete” means | [Project scope](scope.md) and [Proof Status](../src/CLRSLean/Status.lean) |
 | Check chapter coverage | [Progress Dashboard](../src/CLRSLean/Progress.lean), generated from the [chapter ledger](clrs-proof-progress.csv) |
 | Find exact theorem statements | [Chapter guides](../src/CLRSLean/FourthEdition/) and [interface tests](../tests/) |

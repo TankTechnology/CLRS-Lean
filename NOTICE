@@ -1,0 +1,14 @@
+CLRS-Lean
+https://github.com/TankTechnology/CLRS-Lean
+Copyright 2026-2027 the CLRS-Lean contributors
+
+Contributions by caiwei2026 include work on probability, merge sort,
+string matching and computational geometry.
+
+The patches in patches/verso modify the Verso literate HTML renderer
+to control inline proof states and render the book in shards.
+They include context from Verso's LiterateHtmlMain.lean.
+Copyright (c) 2025 Lean FRO LLC. All rights reserved.
+Author: David Thrane Christiansen
+Licensed under the Apache License, Version 2.0.
+https://github.com/leanprover/verso/blob/963f9471a25dd9bd492766aa9d8c6406a015f38e/src/verso-literate-html/LiterateHtmlMain.lean
